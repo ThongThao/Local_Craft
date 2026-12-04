@@ -30,6 +30,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
 
 class ProductVariantSerializer(serializers.ModelSerializer):
     product_id = serializers.IntegerField(source='product.product_id', read_only=True)
+    product_name = serializers.CharField(source='product.product_name', read_only=True)
     quantity = serializers.SerializerMethodField()
     reserved_quantity = serializers.SerializerMethodField()
     sellable_quantity = serializers.SerializerMethodField()
@@ -39,6 +40,7 @@ class ProductVariantSerializer(serializers.ModelSerializer):
         fields = [
             'variant_id',
             'product_id',
+            'product_name',
             'sku',
             'variant_name',
             'color',

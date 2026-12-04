@@ -14,6 +14,7 @@ export interface ProductImageDto {
 export interface ProductVariantDto {
   variant_id: number;
   product_id?: number;
+  product_name?: string;
   sku: string;
   variant_name: string;
   color?: string;
@@ -165,6 +166,12 @@ export const productsApi = {
       method: 'DELETE',
       requiresAuth: true,
     });
+  },
+
+  // Get all variants across all products of the managed craft village
+  getAllVariants: async (productId?: number | string): Promise<ApiResponse<ProductVariantDto[]>> => {
+    const qs = productId && productId !== 'ALL' ? `?product_id=${productId}` : '';
+    return apiClient(`/products/variants/${qs}`, { requiresAuth: true });
   },
 
   // Get variants of a product

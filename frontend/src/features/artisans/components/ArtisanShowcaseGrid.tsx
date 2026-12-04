@@ -42,10 +42,10 @@ export const ArtisanShowcaseGrid: React.FC<ArtisanShowcaseGridProps> = ({
           type="button"
           className="showcase-manage-link"
           onClick={onManageAll}
-          title="Xem danh sách đầy đủ tại V05 - Quản lý sản phẩm"
+          title="Xem danh sách đầy đủ tại mục Quản lý sản phẩm"
         >
           <span>Xem tất cả</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </button>
@@ -81,9 +81,9 @@ export const ArtisanShowcaseGrid: React.FC<ArtisanShowcaseGridProps> = ({
               <img src={item.image} alt={item.name} className="showcase-img" />
 
               {/* Status Badge */}
-              <span className={`showcase-badge-top ${item.statusClass}`}>
+              {/* <span className={`showcase-badge-top ${item.statusClass}`}>
                 {item.statusLabel}
-              </span>
+              </span> */}
 
               {/* Stock Note Badge */}
               <span className="showcase-badge-bottom">
@@ -107,9 +107,15 @@ export const ArtisanShowcaseGrid: React.FC<ArtisanShowcaseGridProps> = ({
                   <span className="price-label">Đơn giá niêm yết:</span>
                   <span className="price-val">{item.price}</span>
                 </div>
-                <span className="showcase-count-pill" title={`Đã giao thành công ${item.salesCount} tác phẩm`}>
-                  Đã bán {item.salesCount}
-                </span>
+                {typeof item.salesCount === 'number' ? (
+                  <span className="showcase-count-pill" title={`Đã giao thành công ${item.salesCount} tác phẩm`}>
+                    Đã bán {item.salesCount}
+                  </span>
+                ) : item.category ? (
+                  <span className="showcase-count-pill" title={item.category}>
+                    {item.category}
+                  </span>
+                ) : null}
               </div>
             </div>
           </div>

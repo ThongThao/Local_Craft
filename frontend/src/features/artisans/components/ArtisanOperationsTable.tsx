@@ -1,12 +1,15 @@
 import React from 'react';
 
 export interface OperationBookingItem {
+  bookingId: number;
   id: string;
+  createdAtFormatted?: string;
   customerName: string;
-  customerCountry: string;
+  customerCountry?: string;
   customerAvatarBg?: string;
   customerInitials?: string;
   workshopName: string;
+  artisanName?: string;
   workshopNote?: string;
   scheduleTime: string;
   participantsCount: string;
@@ -17,15 +20,13 @@ export interface OperationBookingItem {
 
 interface ArtisanOperationsTableProps {
   onViewAll?: () => void;
-  onViewBookingDetail?: (bookingId: string) => void;
-  onPrintReceipt?: (bookingId: string) => void;
+  onViewBookingDetail?: (bookingId: number) => void;
   bookings?: OperationBookingItem[];
 }
 
 export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
   onViewAll,
   onViewBookingDetail,
-  onPrintReceipt,
   bookings: dynamicBookings,
 }) => {
   const recentBookings = dynamicBookings !== undefined ? dynamicBookings : [];
@@ -42,7 +43,7 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
             </span>
           </div>
           <p className="operations-card-subtitle">
-            Danh sách du khách đăng ký tham gia lớp học làm gốm tại xưởng làng nghề
+            Danh sách du khách đăng ký tham gia các buổi trải nghiệm workshop tại làng nghề
           </p>
         </div>
 
@@ -60,24 +61,23 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
         </button>
       </div>
 
-      {/* Table Container: 7 Cột rõ ràng, chuẩn phong cách di sản */}
+      {/* Table Container: 6 Cột rõ ràng, chuẩn phong cách di sản */}
       <div className="operations-table-wrap">
         <table className="operations-table">
           <thead>
             <tr>
               <th style={{ width: '22%' }}>KHÁCH HÀNG</th>
-              <th style={{ width: '28%' }}>WORKSHOP</th>
-              <th style={{ width: '16%' }}>THỜI GIAN</th>
+              <th style={{ width: '30%' }}>WORKSHOP &amp; NGHỆ NHÂN</th>
+              <th style={{ width: '15%' }}>LỊCH THAM GIA</th>
               <th style={{ width: '10%' }}>SỐ LƯỢNG</th>
-              <th style={{ width: '12%' }}>TỔNG TIỀN</th>
+              <th style={{ width: '11%' }}>TỔNG TIỀN</th>
               <th style={{ width: '12%' }}>TRẠNG THÁI</th>
-              <th style={{ width: '8%', textAlign: 'center' }}>THAO TÁC</th>
             </tr>
           </thead>
           <tbody>
             {recentBookings.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
+                <td colSpan={6} style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5">
                       <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -93,12 +93,12 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
             ) : (
               recentBookings.map((row) => (
               <tr
-                key={row.id}
-                onClick={() => onViewBookingDetail?.(row.id)}
+                key={row.bookingId || row.id}
+                onClick={() => onViewBookingDetail?.(row.bookingId)}
                 className="clickable-table-row"
                 title="Bấm để xem chi tiết lượt đặt (V12)"
               >
-                {/* 1. Khách hàng */}
+                {/* 1. Khách hàng & Mã đặt chỗ */}
                 <td>
                   <div className="guest-info-cell">
                     <div
@@ -110,22 +110,31 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
                     <div className="guest-texts">
                       <div className="guest-name-row">
                         <strong className="guest-name">{row.customerName}</strong>
-                        <span className="guest-country-tag">{row.customerCountry}</span>
                       </div>
-                      <div className="guest-code">{row.id}</div>
+                      <div className="guest-code">
+                        {row.id}
+                        {row.createdAtFormatted ? ` · ${row.createdAtFormatted}` : ''}
+                      </div>
                     </div>
                   </div>
                 </td>
 
-                {/* 2. Workshop */}
+                {/* 2. Workshop & Nghệ nhân */}
                 <td>
                   <div className="workshop-info-cell">
                     <strong className="workshop-name">{row.workshopName}</strong>
-                    <div className="workshop-note">{row.workshopNote}</div>
+                    {row.artisanName && (
+                      <div className="workshop-note">
+                        Nghệ nhân: <strong>{row.artisanName}</strong>
+                      </div>
+                    )}
+                    {!row.artisanName && row.workshopNote && (
+                      <div className="workshop-note">{row.workshopNote}</div>
+                    )}
                   </div>
                 </td>
 
-                {/* 3. Thời gian */}
+                {/* 3. Lịch tham gia */}
                 <td>
                   <div className="time-cell">{row.scheduleTime}</div>
                 </td>
@@ -140,54 +149,62 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
                   <div className="total-amount-cell">{row.totalAmountFormatted}</div>
                 </td>
 
-                {/* 6. Trạng thái */}
+                {/* 6. Trạng thái (Đủ 6 trạng thái thực tế của WorkshopBooking) */}
                 <td>
-                  {row.status === 'CHECKED_IN' && (
-                    <span className="status-badge-v2 checked-in">
-                      {row.statusLabel}
-                    </span>
-                  )}
-                  {row.status === 'PENDING' && (
-                    <span className="status-badge-v2 pending">
-                      {row.statusLabel}
-                    </span>
-                  )}
-                  {row.status === 'DEPOSIT_CONFIRMED' && (
-                    <span className="status-badge-v2 deposit">
-                      <span className="dot" />
-                      {row.statusLabel}
-                    </span>
-                  )}
-                </td>
-
-                {/* 7. Thao tác */}
-                <td style={{ textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
-                  <div className="action-buttons-cell">
-                    <button
-                      type="button"
-                      className="table-action-icon-btn"
-                      title="Xem chi tiết lượt đặt (V12)"
-                      onClick={() => onViewBookingDetail?.(row.id)}
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="table-action-icon-btn"
-                      title="In phiếu đón tiếp"
-                      onClick={() => onPrintReceipt?.(row.id)}
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="6 9 6 2 18 2 18 9" />
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                        <rect x="6" y="14" width="12" height="8" />
-                      </svg>
-                    </button>
-                  </div>
+                  {(() => {
+                    switch (row.status) {
+                      case 'CONFIRMED':
+                        return (
+                          <span className="status-badge-v2 confirmed" title="Đã xác nhận và giữ chỗ">
+                            <span className="dot" />
+                            {row.statusLabel || 'Đã xác nhận'}
+                          </span>
+                        );
+                      case 'PENDING':
+                        return (
+                          <span className="status-badge-v2 pending" title="Đang chờ xác nhận / thanh toán">
+                            <span className="dot" />
+                            {row.statusLabel || 'Chờ xác nhận'}
+                          </span>
+                        );
+                      case 'COMPLETED':
+                      case 'CHECKED_IN':
+                        return (
+                          <span className="status-badge-v2 completed" title="Khách đã tham gia buổi trải nghiệm">
+                            <span className="dot" />
+                            {row.statusLabel || 'Hoàn thành'}
+                          </span>
+                        );
+                      case 'CANCELLED':
+                        return (
+                          <span className="status-badge-v2 cancelled" title="Lượt đặt đã hủy">
+                            <span className="dot" />
+                            {row.statusLabel || 'Đã hủy'}
+                          </span>
+                        );
+                      case 'NO_SHOW':
+                        return (
+                          <span className="status-badge-v2 neutral" title="Khách không đến tham gia">
+                            <span className="dot" />
+                            {row.statusLabel || 'Vắng mặt'}
+                          </span>
+                        );
+                      case 'EXPIRED':
+                        return (
+                          <span className="status-badge-v2 neutral" title="Hết hạn giữ chỗ">
+                            <span className="dot" />
+                            {row.statusLabel || 'Hết hạn'}
+                          </span>
+                        );
+                      default:
+                        return (
+                          <span className="status-badge-v2 neutral">
+                            <span className="dot" />
+                            {row.statusLabel || row.status}
+                          </span>
+                        );
+                    }
+                  })()}
                 </td>
               </tr>
             ))
@@ -199,7 +216,9 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
       {/* Table Footer Helper */}
       <div className="operations-simple-footer">
         <span className="operations-footer-note">
-          Hiển thị 4 lượt đặt gần nhất · Bấm vào từng lượt đặt để xem chi tiết (V12)
+          {recentBookings.length > 0
+            ? `Hiển thị ${recentBookings.length} lượt đặt gần nhất · Bấm vào từng lượt đặt để xem chi tiết`
+            : 'Chưa có lượt đặt workshop nào phát sinh'}
         </span>
       </div>
     </div>

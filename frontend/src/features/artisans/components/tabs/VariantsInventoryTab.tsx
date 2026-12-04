@@ -12,7 +12,7 @@ import { LocalCraftPagination } from '../LocalCraftPagination';
 interface VariantsInventoryTabProps {
   product: ProductDto | null;
   onBackToProducts: () => void;
-  onSelectProduct?: (product: ProductDto) => void;
+  onSelectProduct?: (product: ProductDto | null) => void;
   showToast?: (message: string) => void;
   villageId?: number;
 }
@@ -64,6 +64,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
     isOpen: boolean;
     mode: 'create' | 'edit';
     variant: ProductVariantDto | null;
+    targetProductId: number | '';
     sku: string;
     variant_name: string;
     color: string;
@@ -79,6 +80,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
     isOpen: false,
     mode: 'create',
     variant: null,
+    targetProductId: '',
     sku: '',
     variant_name: '',
     color: '',
@@ -92,14 +94,35 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
     error: null,
   });
 
+  const isAllProducts = !selectedProduct;
+
+  const productMap = useMemo(() => {
+    const map = new Map<number, ProductDto>();
+    availableProducts.forEach((p) => map.set(p.product_id, p));
+    if (selectedProduct) {
+      map.set(selectedProduct.product_id, selectedProduct);
+    }
+    return map;
+  }, [availableProducts, selectedProduct]);
+
+  const getVariantProductName = useCallback(
+    (v?: ProductVariantDto | null): string => {
+      if (!v) return selectedProduct?.product_name || '—';
+      if (v.product_name) return v.product_name;
+      if (v.product_id && productMap.has(v.product_id)) {
+        return productMap.get(v.product_id)!.product_name;
+      }
+      return selectedProduct?.product_name || '—';
+    },
+    [productMap, selectedProduct]
+  );
+
   // Sync selectedProduct if prop changes
   useEffect(() => {
-    if (product) {
-      setSelectedProduct(product);
-    }
+    setSelectedProduct(product);
   }, [product]);
 
-  // If no product is selected, fetch village products to allow selection
+  // Load village products for product switcher dropdown
   useEffect(() => {
     let isMounted = true;
     const loadVillageProducts = async () => {
@@ -107,10 +130,6 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
         const res = await productsApi.getAll();
         if (res.success && Array.isArray(res.data) && isMounted) {
           setAvailableProducts(res.data);
-          if (!selectedProduct && res.data.length > 0) {
-            setSelectedProduct(res.data[0]);
-            onSelectProduct?.(res.data[0]);
-          }
         }
       } catch (err) {
         console.warn('Could not load products for selection:', err);
@@ -123,19 +142,16 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
     };
   }, []);
 
-  // Fetch variants from Backend API whenever selectedProduct changes
+  // Fetch variants from Backend API whenever selectedProduct changes (single product or ALL products)
   const fetchVariants = useCallback(async () => {
-    if (!selectedProduct?.product_id) {
-      setIsLoading(false);
-      setVariants([]);
-      return;
-    }
-
     setIsLoading(true);
     setErrorMessage(null);
 
     try {
-      const res = await productsApi.getVariants(selectedProduct.product_id);
+      const res = selectedProduct?.product_id
+        ? await productsApi.getVariants(selectedProduct.product_id)
+        : await productsApi.getAllVariants();
+
       if (res.success && Array.isArray(res.data)) {
         setVariants(res.data);
       } else {
@@ -179,12 +195,13 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
   // Filtered variants
   const filteredVariants = useMemo(() => {
     return variants.filter((v) => {
-      // Search by SKU or variant_name
+      // Search by SKU, variant_name, or product_name
       if (searchTerm.trim()) {
         const query = searchTerm.toLowerCase().trim();
         const matchSku = v.sku.toLowerCase().includes(query);
         const matchName = v.variant_name.toLowerCase().includes(query);
-        if (!matchSku && !matchName) return false;
+        const matchProduct = getVariantProductName(v).toLowerCase().includes(query);
+        if (!matchSku && !matchName && !matchProduct) return false;
       }
 
       // Filter by is_active status
@@ -193,7 +210,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
 
       return true;
     });
-  }, [variants, searchTerm, statusFilter]);
+  }, [variants, searchTerm, statusFilter, getVariantProductName]);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -219,18 +236,25 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
 
   // Open Create Variant Modal
   const handleOpenCreateModal = () => {
-    if (!selectedProduct) return;
-    // Auto-generate suggested SKU based on product id
-    const baseSku = `SKU-${selectedProduct.product_id}-V${variants.length + 1}`;
+    const defaultTargetProduct = selectedProduct || availableProducts[0] || null;
+    if (!defaultTargetProduct) {
+      showToast?.('Vui lòng tạo ít nhất một sản phẩm trước khi thêm biến thể.');
+      return;
+    }
+    const existingForProductCount = variants.filter(
+      (item) => item.product_id === defaultTargetProduct.product_id
+    ).length;
+    const baseSku = `SKU-${defaultTargetProduct.product_id}-V${existingForProductCount + 1}`;
     setVariantFormModal({
       isOpen: true,
       mode: 'create',
       variant: null,
+      targetProductId: defaultTargetProduct.product_id,
       sku: baseSku,
       variant_name: '',
       color: '',
       size: '',
-      price: selectedProduct.base_price ? Number(selectedProduct.base_price) : '',
+      price: defaultTargetProduct.base_price ? Number(defaultTargetProduct.base_price) : '',
       weight_gram: '',
       is_active: true,
       initial_quantity: 0,
@@ -254,6 +278,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
       isOpen: true,
       mode: 'edit',
       variant: v,
+      targetProductId: v.product_id ?? selectedProduct?.product_id ?? '',
       sku: v.sku,
       variant_name: v.variant_name,
       color: v.color || '',
@@ -379,10 +404,31 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
   // Save Variant Form (Create or Edit)
   const handleSaveVariantForm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedProduct) return;
 
-    const { mode, variant, sku, variant_name, color, size, price, weight_gram, is_active, initial_quantity, attributes } =
-      variantFormModal;
+    const {
+      mode,
+      variant,
+      targetProductId,
+      sku,
+      variant_name,
+      color,
+      size,
+      price,
+      weight_gram,
+      is_active,
+      initial_quantity,
+      attributes,
+    } = variantFormModal;
+
+    const resolvedProductId =
+      mode === 'create'
+        ? selectedProduct?.product_id ?? (targetProductId ? Number(targetProductId) : null)
+        : variant?.product_id ?? selectedProduct?.product_id ?? null;
+
+    if (mode === 'create' && !resolvedProductId) {
+      setVariantFormModal((prev) => ({ ...prev, error: 'Vui lòng chọn sản phẩm cần thêm biến thể.' }));
+      return;
+    }
 
     // Validation
     const trimmedSku = sku.trim().toUpperCase();
@@ -422,7 +468,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
     setVariantFormModal((prev) => ({ ...prev, isSaving: true, error: null }));
 
     try {
-      if (mode === 'create') {
+      if (mode === 'create' && resolvedProductId) {
         const payload: CreateVariantPayload = {
           sku: trimmedSku,
           variant_name: trimmedName,
@@ -435,7 +481,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
           initial_quantity: Number(initial_quantity) || 0,
         };
 
-        const res = await productsApi.createVariant(selectedProduct.product_id, payload);
+        const res = await productsApi.createVariant(resolvedProductId, payload);
         if (res.success && res.data) {
           const created = res.data;
           setVariants((prev) => [...prev, created]);
@@ -498,9 +544,10 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
     return (
       <div className="v07-attr-chips-wrap">
         {visibleEntries.map(([k, v], idx) => (
-          <span key={idx} className="v07-attr-chip" title={`${k}: ${v}`}>
-            <span className="chip-key">{k}:</span> {String(v)}
-          </span>
+          <div key={idx} className="v07-attr-chip" title={`${k}: ${v}`}>
+            <span className="chip-key">{k}:</span>
+            <span className="chip-val">{String(v)}</span>
+          </div>
         ))}
         {extraCount > 0 && (
           <span
@@ -520,7 +567,10 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
 
     let isDirty = false;
     if (variantFormModal.mode === 'create') {
-      const basePrice = selectedProduct?.base_price ? Number(selectedProduct.base_price) : '';
+      const targetProd =
+        selectedProduct ||
+        (variantFormModal.targetProductId ? productMap.get(Number(variantFormModal.targetProductId)) : null);
+      const basePrice = targetProd?.base_price ? Number(targetProd.base_price) : '';
       isDirty =
         Boolean(variantFormModal.variant_name.trim()) ||
         Boolean(variantFormModal.color.trim()) ||
@@ -581,23 +631,30 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
             Thiết lập các phiên bản quy cách (màu sắc, kích thước, thuộc tính) và theo dõi số lượng tồn kho khả dụng theo từng biến thể.
           </p>
 
-          {/* Product Switcher Dropdown (Seamless product switching) */}
-          {availableProducts.length > 1 && (
+          {/* Product Switcher Dropdown (Tất cả sản phẩm + Seamless product switching) */}
+          {availableProducts.length > 0 && (
             <div className="v07-header-back-row" style={{ marginTop: '10px' }}>
               <div className="v07-product-switcher">
                 <label className="v07-switcher-label">Chọn sản phẩm:</label>
                 <select
                   className="v03-select-box v07-switcher-select"
-                  value={selectedProduct?.product_id || ''}
-                  title={selectedProduct?.product_name || 'Chọn sản phẩm'}
+                  value={selectedProduct?.product_id ? String(selectedProduct.product_id) : 'ALL'}
+                  title={selectedProduct?.product_name || 'Tất cả sản phẩm'}
                   onChange={(e) => {
-                    const found = availableProducts.find((p) => p.product_id === Number(e.target.value));
+                    const val = e.target.value;
+                    if (val === 'ALL') {
+                      setSelectedProduct(null);
+                      onSelectProduct?.(null);
+                      return;
+                    }
+                    const found = availableProducts.find((p) => p.product_id === Number(val));
                     if (found) {
                       setSelectedProduct(found);
                       onSelectProduct?.(found);
                     }
                   }}
                 >
+                  <option value="ALL">Tất cả sản phẩm ({availableProducts.length})</option>
                   {availableProducts.map((p) => (
                     <option key={p.product_id} value={p.product_id} title={p.product_name}>
                       {p.product_name}
@@ -614,8 +671,12 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
             type="button"
             className="v03-btn-add-artisan"
             onClick={handleOpenCreateModal}
-            disabled={!selectedProduct || isLoading}
-            title="Thêm biến thể mới cho sản phẩm này"
+            disabled={availableProducts.length === 0 || isLoading}
+            title={
+              selectedProduct
+                ? 'Thêm biến thể mới cho sản phẩm này'
+                : 'Thêm biến thể mới cho sản phẩm trong làng nghề'
+            }
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
               <line x1="12" y1="5" x2="12" y2="19" />
@@ -629,7 +690,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
       {/* ========================================================================= */}
       {/* 2. PRODUCT CONTEXT CARD (SECTION 10)                                      */}
       {/* ========================================================================= */}
-      {selectedProduct && (
+      {selectedProduct ? (
         <div className="v07-product-context-card">
           <div className="v07-context-left">
             <div className="v07-context-badge-tag">QUẢN LÝ BIẾN THỂ</div>
@@ -672,6 +733,27 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
             </span>
           </div>
         </div>
+      ) : (
+        <div className="v07-product-context-card">
+          <div className="v07-context-left">
+            <div className="v07-context-badge-tag">TOÀN BỘ KHO HÀNG LÀNG NGHỀ</div>
+            <h3 className="v07-context-product-title">
+              Tất cả sản phẩm ({availableProducts.length} sản phẩm)
+            </h3>
+            <div className="v07-context-artisan-line">
+              <span className="label">Phạm vi hiển thị:</span>
+              <strong className="name">
+                Tổng hợp toàn bộ biến thể quy cách &amp; tồn kho khả dụng của làng nghề
+              </strong>
+            </div>
+          </div>
+
+          <div className="v07-context-right">
+            <span className="v05-category-badge">
+              {availableProducts.length} sản phẩm
+            </span>
+          </div>
+        </div>
       )}
 
       {/* ========================================================================= */}
@@ -690,7 +772,9 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Tổng biến thể</span>
             <div className="v03-kpi-value">{isLoading ? '—' : kpiStats.total}</div>
-            <span className="v03-kpi-sub">Quy cách định danh của sản phẩm</span>
+            <span className="v03-kpi-sub">
+              {isAllProducts ? 'Quy cách trên toàn bộ sản phẩm' : 'Quy cách định danh của sản phẩm'}
+            </span>
           </div>
         </div>
 
@@ -765,7 +849,11 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
           <input
             type="text"
             className="v03-search-input"
-            placeholder="Tìm theo SKU hoặc tên biến thể..."
+            placeholder={
+              isAllProducts
+                ? 'Tìm theo SKU, tên biến thể hoặc tên sản phẩm...'
+                : 'Tìm theo SKU hoặc tên biến thể...'
+            }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -882,12 +970,15 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                 Chưa có biến thể
               </h3>
               <p style={{ color: '#64748b', fontSize: '13.5px', marginBottom: '20px' }}>
-                Sản phẩm này chưa được thiết lập biến thể quy cách và tồn kho tương ứng.
+                {isAllProducts
+                  ? 'Các sản phẩm của làng nghề hiện chưa được thiết lập biến thể quy cách và tồn kho.'
+                  : 'Sản phẩm này chưa được thiết lập biến thể quy cách và tồn kho tương ứng.'}
               </p>
               <button
                 type="button"
                 className="v03-btn-add-artisan"
                 onClick={handleOpenCreateModal}
+                disabled={availableProducts.length === 0}
                 style={{ margin: '0 auto' }}
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
@@ -905,9 +996,10 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
             <table className="v03-artisans-table v07-table">
               <thead>
                 <tr>
-                  <th style={{ minWidth: '120px' }}>SKU</th>
+                  <th style={{ minWidth: '100px' }}>SKU</th>
+                  {isAllProducts && <th style={{ minWidth: '200px' }}>SẢN PHẨM</th>}
                   <th style={{ minWidth: '170px' }}>BIẾN THỂ</th>
-                  <th style={{ minWidth: '160px' }}>THUỘC TÍNH</th>
+                  <th style={{ minWidth: '170px' }}>THUỘC TÍNH</th>
                   <th style={{ minWidth: '110px' }}>GIÁ BÁN</th>
                   <th style={{ minWidth: '110px' }}>TỒN KHO</th>
                   <th style={{ minWidth: '100px' }}>CÓ THỂ BÁN</th>
@@ -920,6 +1012,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                   const qty = Number(v.quantity ?? 0);
                   const reserved = Number(v.reserved_quantity ?? 0);
                   const sellable = Math.max(0, qty - reserved);
+                  const variantProductName = getVariantProductName(v);
 
                   return (
                     <tr key={v.variant_id} className="v03-table-row">
@@ -930,6 +1023,36 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                         </span>
                       </td>
 
+                      {/* 1.5. CỘT SẢN PHẨM (chỉ hiện khi xem Tất cả sản phẩm) */}
+                      {isAllProducts && (
+                        <td>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (v.product_id && productMap.has(v.product_id)) {
+                                const prod = productMap.get(v.product_id)!;
+                                setSelectedProduct(prod);
+                                onSelectProduct?.(prod);
+                              }
+                            }}
+                            title={`Lọc theo sản phẩm: ${variantProductName}`}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              padding: 0,
+                              textAlign: 'left',
+                              color: '#1C3B32',
+                              fontWeight: 600,
+                              fontSize: '13px',
+                              cursor: v.product_id && productMap.has(v.product_id) ? 'pointer' : 'default',
+                              lineHeight: 1.4,
+                            }}
+                          >
+                            {variantProductName}
+                          </button>
+                        </td>
+                      )}
+
                       {/* 2. CỘT BIẾN THỂ */}
                       <td>
                         <div className="v07-variant-cell">
@@ -938,8 +1061,8 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                           </strong>
                           {(v.color || v.size) && (
                             <div className="v07-variant-submeta">
-                              {v.color && <span className="sub-item">Màu: {v.color}</span>}
-                              {v.size && <span className="sub-item">Size: {v.size}</span>}
+                              {v.color && <div className="sub-item">Màu: {v.color}</div>}
+                              {v.size && <div className="sub-item">Size: {v.size}</div>}
                             </div>
                           )}
                         </div>
@@ -1117,7 +1240,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                     </div> */}
                     <h3 className="v06-modal-title">{quickViewVariant.variant_name}</h3>
                     <p className="v06-modal-sub">
-                      Sản phẩm: <strong>{selectedProduct?.product_name || '—'}</strong>
+                      Sản phẩm: <strong>{getVariantProductName(quickViewVariant)}</strong>
                     </p>
                   </div>
 
@@ -1323,7 +1446,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                   <div className="v07-inv-context-block" style={{ marginBottom: '16px' }}>
                     <div className="v07-inv-row">
                       <span className="label">Sản phẩm:</span>
-                      <strong className="val">{selectedProduct?.product_name}</strong>
+                      <strong className="val">{getVariantProductName(inventoryModal.variant)}</strong>
                     </div>
                     <div className="v07-inv-row">
                       <span className="label">Biến thể:</span>
@@ -1479,7 +1602,16 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                       {variantFormModal.mode === 'create' ? 'Thêm Biến Thể Sản Phẩm Mới' : 'Chỉnh Sửa Biến Thể Sản Phẩm'}
                     </h3>
                     <p className="v06-modal-sub">
-                      Sản phẩm: <strong>{selectedProduct?.product_name || 'Chưa chọn'}</strong> 
+                      Sản phẩm:{' '}
+                      <strong>
+                        {variantFormModal.mode === 'edit'
+                          ? getVariantProductName(variantFormModal.variant)
+                          : selectedProduct?.product_name ||
+                            (variantFormModal.targetProductId
+                              ? productMap.get(Number(variantFormModal.targetProductId))?.product_name
+                              : '') ||
+                            'Chưa chọn'}
+                      </strong>
                     </p>
                   </div>
 
@@ -1516,13 +1648,53 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                     </div>
                   )}
 
-                  {/* SECTION 1: THÔNG TIN ĐỊNH DANH BIẾN THỂ */}
+                    {/* SECTION 1: THÔNG TIN ĐỊNH DANH BIẾN THỂ */}
                   <div className="v07-modal-section-card">
                     <div className="v07-modal-section-header">
                       <span className="v07-modal-section-title">
                         1. Thông Tin Định Danh Biến Thể
                       </span>
                     </div>
+
+                    {/* Chọn sản phẩm áp dụng (khi đang ở chế độ Tất cả sản phẩm & tạo mới) */}
+                    {variantFormModal.mode === 'create' && isAllProducts && (
+                      <div className="v06-form-group">
+                        <div className="v06-label-row">
+                          <label className="v06-field-label">
+                            Sản phẩm áp dụng <span className="v06-required-star">*</span>
+                          </label>
+                        </div>
+                        <select
+                          className="v06-input"
+                          value={variantFormModal.targetProductId}
+                          onChange={(e) => {
+                            const nextId = e.target.value ? Number(e.target.value) : '';
+                            const targetProd = nextId ? productMap.get(nextId) : null;
+                            const existingCount = nextId
+                              ? variants.filter((item) => item.product_id === nextId).length
+                              : 0;
+                            setVariantFormModal((prev) => ({
+                              ...prev,
+                              targetProductId: nextId,
+                              sku: targetProd ? `SKU-${targetProd.product_id}-V${existingCount + 1}` : prev.sku,
+                              price: targetProd?.base_price ? Number(targetProd.base_price) : prev.price,
+                              error: null,
+                            }));
+                          }}
+                          required
+                        >
+                          <option value="">-- Chọn sản phẩm --</option>
+                          {availableProducts.map((p) => (
+                            <option key={p.product_id} value={p.product_id}>
+                              {p.product_name}
+                            </option>
+                          ))}
+                        </select>
+                        <span className="v06-field-hint">
+                          Chọn sản phẩm mà biến thể mới này sẽ trực thuộc.
+                        </span>
+                      </div>
+                    )}
 
                     {/* Tên biến thể */}
                     <div className="v06-form-group">

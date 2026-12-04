@@ -592,7 +592,7 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
       </div>
 
       {/* 2.1. Thanh chi tiết Tài chính & Điểm danh (F05.11 Detailed Financial & Attendance Ribbon) */}
-      <div
+      <div 
         style={{
           background: '#FAFAF7',
           border: '1px solid #ECE7DE',
@@ -607,27 +607,27 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
           color: '#5C6F68',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           <span style={{ fontWeight: 600, color: '#1C3B32' }}>Giá trị đơn đặt:</span>
           <span style={{ fontWeight: 700, color: '#0A1E18' }}>{formatCurrency(kpis.totalBookingValue)}</span>
         </div>
         <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Tiền đã thu (Cổng/Tiền mặt):</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Tiền đã thu:</span>
           <span style={{ fontWeight: 700, color: '#059669' }}>{formatCurrency(kpis.successfulPayments)}</span>
         </div>
         <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           <span style={{ fontWeight: 600, color: '#1C3B32' }}>Tiền hoàn trả:</span>
           <span style={{ fontWeight: 700, color: '#DC2626' }}>{formatCurrency(kpis.successfulRefunds)}</span>
         </div>
         <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           <span style={{ fontWeight: 600, color: '#1C3B32' }}>Đã hoàn thành điểm danh:</span>
           <span style={{ fontWeight: 700, color: '#047857' }}>{summaryData?.attendance.completed_bookings ?? 0} đơn ({kpis.attendedParticipants} người)</span>
         </div>
         <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           <span style={{ fontWeight: 600, color: '#1C3B32' }}>Vắng mặt (No-show):</span>
           <span style={{ fontWeight: 700, color: '#B45309' }}>{summaryData?.attendance.no_show_bookings ?? 0} đơn ({kpis.noShowParticipants} người)</span>
         </div>

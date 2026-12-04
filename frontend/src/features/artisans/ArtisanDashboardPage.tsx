@@ -38,7 +38,9 @@ import ActivityStatisticsTab from './components/tabs/ActivityStatisticsTab';
 import AddArtisanModal from './components/modals/AddArtisanModal';
 import AddProductModal from './components/modals/AddProductModal';
 import AddWorkshopModal from './components/modals/AddWorkshopModal';
+import BookingDetailModal from './components/modals/BookingDetailModal';
 import PublicPreviewModal from './components/modals/PublicPreviewModal';
+import { BookingDto } from '@/services/api/bookings';
 import {
   authApi,
   artisansApi,
@@ -120,6 +122,8 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
   const [workshopRefreshTrigger, setWorkshopRefreshTrigger] = useState<number>(0);
 
   const [previewModalOpen, setPreviewModalOpen] = useState<boolean>(false);
+  const [selectedOverviewBookingId, setSelectedOverviewBookingId] = useState<number | null>(null);
+  const [isOverviewBookingModalOpen, setIsOverviewBookingModalOpen] = useState<boolean>(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
 
   // Toast feedback state
@@ -253,25 +257,69 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
       }
 
       if (bkRes.status === 'fulfilled' && bkRes.value.success && Array.isArray(bkRes.value.data)) {
-        const bkList = bkRes.value.data;
+        const bkList: BookingDto[] = bkRes.value.data;
 
-        const mappedOps: OperationBookingItem[] = bkList.slice(0, 4).map((b: any) => ({
-          id: b.booking_code || `WS-${b.booking_id}`,
-          customerName: b.customer_name || b.user_name || 'Du khách',
-          customerCountry: 'Việt Nam',
-          customerAvatarBg: '#FFDBCF',
-          customerInitials: (b.customer_name || b.user_name || 'D').slice(0, 2).toUpperCase(),
-          workshopName: b.workshop_name || 'Trải nghiệm làng nghề',
-          workshopNote: b.special_request || 'Yêu cầu: Hướng dẫn viên làng nghề',
-          scheduleTime: b.start_at ? new Date(b.start_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'Hôm nay',
-          participantsCount: `${String(b.participant_count || 1).padStart(2, '0')} người`,
-          totalAmountFormatted: `${Number(b.total_amount || 0).toLocaleString('vi-VN')} ₫`,
-          status: b.status,
-          statusLabel: b.status === 'CONFIRMED' ? 'Đã xác nhận cọc' : b.status === 'COMPLETED' ? 'Hoàn thành' : b.status === 'CHECKED_IN' ? 'Đã check-in' : 'Chờ đón khách',
-        }));
+        const getInitials = (fullName: string): string => {
+          const parts = fullName.trim().split(/\s+/).filter(Boolean);
+          if (parts.length >= 2) {
+            return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+          }
+          return (parts[0] || 'K').slice(0, 2).toUpperCase();
+        };
+
+        const getBookingStatusLabel = (status: string): string => {
+          switch (status) {
+            case 'CONFIRMED':
+              return 'Đã xác nhận';
+            case 'PENDING':
+              return 'Chờ xác nhận';
+            case 'COMPLETED':
+              return 'Hoàn thành';
+            case 'CANCELLED':
+              return 'Đã hủy';
+            case 'NO_SHOW':
+              return 'Vắng mặt';
+            case 'EXPIRED':
+              return 'Hết hạn';
+            default:
+              return status || 'Không xác định';
+          }
+        };
+
+        const formatBookingDateTime = (dateStr?: string): string => {
+          if (!dateStr) return '---';
+          try {
+            return new Date(dateStr).toLocaleString('vi-VN', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            });
+          } catch {
+            return dateStr;
+          }
+        };
+
+        const mappedOps: OperationBookingItem[] = bkList.slice(0, 4).map((b) => {
+          const customerDisplayName = b.customer_name || b.user_name || 'Khách đặt chỗ';
+          return {
+            bookingId: b.booking_id,
+            id: b.booking_code || `WS-${b.booking_id}`,
+            createdAtFormatted: b.created_at ? formatBookingDateTime(b.created_at) : undefined,
+            customerName: customerDisplayName,
+            customerAvatarBg: '#FFDBCF',
+            customerInitials: getInitials(customerDisplayName),
+            workshopName: b.workshop_name || 'Trải nghiệm làng nghề',
+            artisanName: b.artisan_name || '',
+            scheduleTime: formatBookingDateTime(b.start_at),
+            participantsCount: `${b.participant_count ?? 0} khách`,
+            totalAmountFormatted: `${Number(b.total_amount || 0).toLocaleString('vi-VN')} ₫`,
+            status: b.status,
+            statusLabel: getBookingStatusLabel(b.status),
+          };
+        });
         setOverviewRecentBookings(mappedOps);
-
-
       }
 
       // 6. Reviews (Database-aggregated KPI from reviewsApi.getSummary)
@@ -690,12 +738,14 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
                 onSelectItem={(id) => showToast(`Xem chi tiết tác phẩm: ${id}`)}
               />
 
-              {/* F. Lượt đặt workshop gần đây (4 lượt, 7 cột, "Xem tất cả" dẫn tới V11, chi tiết V12) */}
+              {/* F. Lượt đặt workshop gần đây (4 lượt, 6 cột, "Xem tất cả" dẫn tới V11, chi tiết V12) */}
               <ArtisanOperationsTable
                 bookings={overviewRecentBookings}
                 onViewAll={() => setActiveTab('bookings')}
-                onViewBookingDetail={(id) => showToast(`Xem chi tiết lượt đặt: ${id} (V12)`)}
-                onPrintReceipt={(id) => showToast(`Đang kết nối máy in phiếu đón tiếp cho mã ${id}...`)}
+                onViewBookingDetail={(bookingId) => {
+                  setSelectedOverviewBookingId(bookingId);
+                  setIsOverviewBookingModalOpen(true);
+                }}
               />
 
               {/* G. Hoạt động gần đây (5 hoạt động mới nhất) */}
@@ -751,11 +801,11 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
               onNavigateToSchedules={(workshopId) => {
                 setSelectedWorkshopForSchedulesId(workshopId);
                 setActiveTab('schedules');
-                showToast(`Chuyển đến V10 – Quản lý lịch cho workshop #${workshopId}`);
+                showToast(`Chuyển đến mục – Quản lý lịch cho workshop #${workshopId}`);
               }}
               onNavigateToBookings={(_workshopId) => {
                 setActiveTab('bookings');
-                showToast('Chuyển đến V11 – Quản lý lượt đặt');
+                showToast('Chuyển đến mục – Quản lý lượt đặt');
               }}
               showToast={showToast}
               villageId={selectedVillage.villageId}
@@ -772,7 +822,7 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
               onNavigateToBookings={(workshopId) => {
                 setSelectedWorkshopForBookingsId(workshopId || null);
                 setActiveTab('bookings');
-                showToast('Chuyển đến V11 – Quản lý lượt đặt');
+                showToast('Chuyển đến mục – Quản lý lượt đặt');
               }}
               showToast={showToast}
               villageId={selectedVillage.villageId}
@@ -906,6 +956,23 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
       />
 
 
+
+      <BookingDetailModal
+        isOpen={isOverviewBookingModalOpen}
+        bookingId={selectedOverviewBookingId}
+        onClose={() => {
+          setIsOverviewBookingModalOpen(false);
+          setSelectedOverviewBookingId(null);
+        }}
+        onBookingCancelled={() => {
+          loadSidebarCounts();
+          showToast('Đã cập nhật trạng thái đơn đặt.');
+        }}
+        onBookingUpdated={() => {
+          loadSidebarCounts();
+        }}
+        showToast={showToast}
+      />
 
       <PublicPreviewModal
         isOpen={previewModalOpen}

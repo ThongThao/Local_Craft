@@ -275,6 +275,48 @@ class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
         return api_success(data=None, message="Xóa sản phẩm thành công!")
 
 
+class VillageVariantListView(generics.GenericAPIView):
+    """
+    GET /api/v1/products/variants/
+    List all variants across all products of the managed craft village (or all/filtered for Admin).
+    """
+    permission_classes = [permissions.IsAuthenticated, IsVillageManager]
+
+    def get(self, request):
+        user = request.user
+        is_admin = user_has_role(user, 'ADMIN')
+
+        qs = ProductVariant.objects.select_related(
+            'product',
+            'product__village',
+            'inventory',
+        )
+
+        if is_admin:
+            village_id = request.query_params.get('village_id')
+            if village_id and str(village_id).isdigit():
+                qs = qs.filter(product__village_id=int(village_id))
+        else:
+            if (
+                not hasattr(user, 'managed_village')
+                or not user.managed_village
+                or getattr(user.managed_village, 'status', None) != 'ACTIVE'
+            ):
+                return api_error(
+                    message="Bạn không có quyền quản lý biến thể vì tài khoản chưa gắn với làng nghề đang hoạt động.",
+                    status_code=403,
+                )
+            qs = qs.filter(product__village=user.managed_village)
+
+        product_id = request.query_params.get('product_id')
+        if product_id and product_id != 'ALL' and str(product_id).isdigit():
+            qs = qs.filter(product_id=int(product_id))
+
+        qs = qs.order_by('product_id', 'variant_id')
+        serializer = ProductVariantSerializer(qs, many=True)
+        return api_success(data=serializer.data, message="Lấy danh sách tất cả biến thể thành công")
+
+
 class ProductVariantListCreateView(generics.GenericAPIView):
     """
     GET /api/v1/products/<int:product_id>/variants/

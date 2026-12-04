@@ -842,7 +842,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                           type="button"
                           className="v05-action-btn edit"
                           onClick={() => onEditProduct?.(p)}
-                          title="Chỉnh sửa thông tin sản phẩm (V06)"
+                          title="Chỉnh sửa thông tin sản phẩm "
                           aria-label="Chỉnh sửa sản phẩm"
                         >
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
