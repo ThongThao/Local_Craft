@@ -459,4 +459,250 @@ export const adminApi = {
       requiresAuth: true,
     });
   },
+
+  getProducts: async (params?: {
+    search?: string;
+    status?: string;
+    village_id?: number | string;
+    category_id?: number | string;
+    ordering?: string;
+  }): Promise<ApiResponse<AdminProductsListResponseDto>> => {
+    const query = new URLSearchParams();
+    if (params?.search?.trim()) query.set('search', params.search.trim());
+    if (params?.status && params.status !== 'ALL') query.set('status', params.status);
+    if (params?.village_id && params.village_id !== 'ALL') {
+      query.set('village_id', String(params.village_id));
+    }
+    if (params?.category_id && params.category_id !== 'ALL') {
+      query.set('category_id', String(params.category_id));
+    }
+    if (params?.ordering) query.set('ordering', params.ordering);
+    const qs = query.toString() ? `?${query.toString()}` : '';
+    return apiClient<AdminProductsListResponseDto>(`/admin/products/${qs}`, {
+      method: 'GET',
+      requiresAuth: true,
+    });
+  },
+
+  getProductDetail: async (productId: number): Promise<ApiResponse<AdminProductDetailDto>> => {
+    return apiClient<AdminProductDetailDto>(`/admin/products/${productId}/`, {
+      method: 'GET',
+      requiresAuth: true,
+    });
+  },
+
+  moderateProduct: async (
+    productId: number,
+    action: AdminProductModerationAction,
+    moderationNote?: string
+  ): Promise<ApiResponse<AdminProductDetailDto>> => {
+    const body: Record<string, string> = { action };
+    if (moderationNote !== undefined) {
+      body.moderation_note = moderationNote;
+    }
+    return apiClient<AdminProductDetailDto>(`/admin/products/${productId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+      requiresAuth: true,
+    });
+  },
+
+  getWorkshops: async (params?: {
+    search?: string;
+    status?: string;
+    village_id?: number | string;
+    category_id?: number | string;
+    ordering?: string;
+  }): Promise<ApiResponse<AdminWorkshopsListResponseDto>> => {
+    const query = new URLSearchParams();
+    if (params?.search?.trim()) query.set('search', params.search.trim());
+    if (params?.status && params.status !== 'ALL') query.set('status', params.status);
+    if (params?.village_id && params.village_id !== 'ALL') {
+      query.set('village_id', String(params.village_id));
+    }
+    if (params?.category_id && params.category_id !== 'ALL') {
+      query.set('category_id', String(params.category_id));
+    }
+    if (params?.ordering) query.set('ordering', params.ordering);
+    const qs = query.toString() ? `?${query.toString()}` : '';
+    return apiClient<AdminWorkshopsListResponseDto>(`/admin/workshops/${qs}`, {
+      method: 'GET',
+      requiresAuth: true,
+    });
+  },
+
+  getWorkshopDetail: async (workshopId: number): Promise<ApiResponse<AdminWorkshopDetailDto>> => {
+    return apiClient<AdminWorkshopDetailDto>(`/admin/workshops/${workshopId}/`, {
+      method: 'GET',
+      requiresAuth: true,
+    });
+  },
+
+  moderateWorkshop: async (
+    workshopId: number,
+    action: AdminProductModerationAction,
+    moderationNote?: string
+  ): Promise<ApiResponse<AdminWorkshopDetailDto>> => {
+    const body: Record<string, string> = { action };
+    if (moderationNote !== undefined) {
+      body.moderation_note = moderationNote;
+    }
+    return apiClient<AdminWorkshopDetailDto>(`/admin/workshops/${workshopId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+      requiresAuth: true,
+    });
+  },
 };
+
+export type AdminProductStatusCode = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN';
+export type AdminProductModerationAction = 'APPROVE' | 'REJECT' | 'HIDE' | 'UNHIDE';
+
+export interface AdminProductsSummaryDto {
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+  hidden: number;
+  draft: number;
+}
+
+export interface AdminProductImageDto {
+  product_image_id: number;
+  image_url: string;
+  sort_order: number;
+}
+
+export interface AdminProductVariantDto {
+  variant_id: number;
+  sku: string;
+  variant_name: string;
+  color: string;
+  size: string;
+  price: number;
+  weight_gram?: number | null;
+  is_active: boolean;
+  attributes: Record<string, string>;
+  stock_quantity: number;
+  reserved_quantity: number;
+  available_quantity: number;
+}
+
+export interface AdminProductDto {
+  product_id: number;
+  product_name: string;
+  slug: string;
+  base_price: number;
+  min_price: number;
+  max_price: number;
+  cover_image_url?: string | null;
+  status: AdminProductStatusCode;
+  moderation_note: string;
+  published_at?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  village_id: number;
+  village_name: string;
+  village_slug: string;
+  village_status: string;
+  village_province: string;
+  artisan_id?: number | null;
+  artisan_name: string;
+  category_id: number;
+  category_name: string;
+  variants_count: number;
+  active_variants_count: number;
+  total_stock: number;
+  total_available: number;
+  images_count: number;
+  sold_count: number;
+  average_rating: number;
+  reviews_count: number;
+}
+
+export interface AdminProductDetailDto extends AdminProductDto {
+  description: string;
+  artisan_avatar_url?: string | null;
+  artisan_verification_status?: string | null;
+  images: AdminProductImageDto[];
+  variants: AdminProductVariantDto[];
+}
+
+export interface AdminProductsListResponseDto {
+  summary: AdminProductsSummaryDto;
+  villages: Array<{ village_id: number; village_name: string }>;
+  categories: Array<{ category_id: number; category_name: string }>;
+  products: AdminProductDto[];
+}
+
+export type AdminWorkshopStatusCode = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN';
+
+export interface AdminWorkshopsSummaryDto {
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+  hidden: number;
+  draft: number;
+}
+
+export interface AdminWorkshopSessionDto {
+  session_id: number;
+  start_at?: string | null;
+  end_at?: string | null;
+  capacity: number;
+  booked_participants: number;
+  remaining_seats: number;
+  price_per_person: number;
+  shift_label: string;
+  session_focus: string;
+  status: string;
+}
+
+export interface AdminWorkshopDto {
+  workshop_id: number;
+  workshop_name: string;
+  slug: string;
+  duration_minutes: number;
+  price_per_person: number;
+  min_participants: number;
+  location_address: string;
+  cover_image_url?: string | null;
+  status: AdminWorkshopStatusCode;
+  created_at?: string | null;
+  updated_at?: string | null;
+  village_id: number;
+  village_name: string;
+  village_slug: string;
+  village_status: string;
+  village_province: string;
+  artisan_id?: number | null;
+  artisan_name: string;
+  category_id?: number | null;
+  category_name: string;
+  sessions_count: number;
+  open_upcoming_sessions_count: number;
+  next_session_at?: string | null;
+  total_bookings: number;
+  total_participants: number;
+  average_rating: number;
+  reviews_count: number;
+}
+
+export interface AdminWorkshopDetailDto extends AdminWorkshopDto {
+  description: string;
+  artisan_avatar_url?: string | null;
+  artisan_verification_status?: string | null;
+  takeaway_summary: string;
+  included_summary: string;
+  participant_eligibility: string;
+  gallery_images: string[];
+  sessions: AdminWorkshopSessionDto[];
+}
+
+export interface AdminWorkshopsListResponseDto {
+  summary: AdminWorkshopsSummaryDto;
+  villages: Array<{ village_id: number; village_name: string }>;
+  categories: Array<{ category_id: number; category_name: string }>;
+  workshops: AdminWorkshopDto[];
+}

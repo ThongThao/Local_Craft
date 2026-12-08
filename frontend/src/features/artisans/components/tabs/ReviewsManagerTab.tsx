@@ -174,8 +174,10 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
     }
   }, [villageId]);
 
-  // 2. Fetch Reviews List with Backend Filters
+  // 2. Fetch Reviews List with Backend Filters (race-condition guarded)
+  const latestReviewReqRef = React.useRef(0);
   const fetchReviews = useCallback(async () => {
+    const reqId = ++latestReviewReqRef.current;
     setIsLoading(true);
     setErrorMessage(null);
     try {
@@ -191,17 +193,21 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
       };
 
       const res = await reviewsApi.getAll(params);
+      if (reqId !== latestReviewReqRef.current) return;
       if (res.success && Array.isArray(res.data)) {
         setReviews(res.data);
       } else {
         setReviews([]);
       }
     } catch (err: unknown) {
+      if (reqId !== latestReviewReqRef.current) return;
       const msg = err instanceof Error ? err.message : 'Không thể tải danh sách đánh giá từ máy chủ.';
       setErrorMessage(msg);
       setReviews([]);
     } finally {
-      setIsLoading(false);
+      if (reqId === latestReviewReqRef.current) {
+        setIsLoading(false);
+      }
     }
   }, [villageId, filterType, filterRating, filterStatus, filterReplyStatus, searchTerm, fromDate, toDate]);
 
@@ -210,8 +216,11 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
   }, [fetchSummary]);
 
   useEffect(() => {
-    fetchReviews();
-    setCurrentPage(1);
+    const timer = window.setTimeout(() => {
+      fetchReviews();
+      setCurrentPage(1);
+    }, 280);
+    return () => window.clearTimeout(timer);
   }, [fetchReviews]);
 
   // Client-side pagination over server-filtered reviews
@@ -221,6 +230,11 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
   }, [reviews, currentPage, pageSize]);
 
   const totalPages = Math.ceil(reviews.length / pageSize) || 1;
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(Math.max(1, totalPages));
+    }
+  }, [currentPage, totalPages]);
 
   const handleResetFilters = () => {
     setFilterType('ALL');
@@ -417,9 +431,14 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
             {summary ? summary.average_rating.toFixed(1) : '5.0'}
           </div>
           <div className="v15-hero-stars">
-            {[1, 2, 3, 4, 5].map((s) => (
-              <IconStar key={s} size={20} />
-            ))}
+            {[1, 2, 3, 4, 5].map((s) => {
+              const filled = s <= Math.round(summary?.average_rating ?? 0);
+              return (
+                <span key={s} style={{ opacity: filled ? 1 : 0.25 }}>
+                  <IconStar size={20} />
+                </span>
+              );
+            })}
           </div>
           <div className="v15-hero-sub">
             {summary ? `Tổng hợp từ ${summary.total_reviews} phản hồi` : 'Chưa có đánh giá'}

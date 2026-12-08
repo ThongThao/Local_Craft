@@ -29,6 +29,8 @@ export interface NavbarProps {
     avatarUrl?: string;
     avatar_url?: string;
     roles?: string[];
+    managedVillageId?: number | null;
+    managedVillageStatus?: string | null;
   } | null;
   isLanding?: boolean;
 }
@@ -163,10 +165,31 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const unreadNotifCount = notifications.filter((n) => !n.is_read).length;
 
+  const isAdminRole = Boolean(
+    currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')
+  );
+  const isCraftVillageRole = Boolean(
+    !isAdminRole &&
+      (currentUser?.roles?.includes('CRAFT_VILLAGE') || dbUser?.roles?.includes('CRAFT_VILLAGE'))
+  );
+  const managedVillageStatus =
+    currentUser?.managedVillageStatus ?? dbUser?.managed_village_status ?? null;
+  const isActiveCraftVillage = isCraftVillageRole && managedVillageStatus === 'ACTIVE';
+
   const handleOpenNotificationsPage = () => {
     setNotificationsOpen(false);
     setUserDropdownOpen(false);
     setMobileMenuOpen(false);
+    if (isCraftVillageRole) {
+      if (isActiveCraftVillage) {
+        window.dispatchEvent(
+          new CustomEvent('lc:navigate-artisan-dashboard', { detail: { tab: 'notifications' } })
+        );
+      } else {
+        window.dispatchEvent(new CustomEvent('lc:navigate-village-onboarding'));
+      }
+      return;
+    }
     window.dispatchEvent(new CustomEvent('lc:navigate-notifications'));
   };
 
@@ -180,8 +203,36 @@ export const Navbar: React.FC<NavbarProps> = ({
       notificationsApi.markAsRead(notif.notification_id).catch(() => {});
     }
     const targetType = (notif.target_type || '').toUpperCase();
+    const notifType = (notif.notification_type || '').toUpperCase();
     const targetId = notif.target_id ? Number(notif.target_id) : null;
     setNotificationsOpen(false);
+
+    // CRAFT_VILLAGE always routes strictly inside the Village Portal (never Tourist screens)
+    if (isCraftVillageRole) {
+      if (!isActiveCraftVillage) {
+        window.dispatchEvent(new CustomEvent('lc:navigate-village-onboarding'));
+        return;
+      }
+      let tab = 'notifications';
+      if (targetType === 'ORDER' || targetType === 'VENDOR_ORDER' || notifType.includes('ORDER')) {
+        tab = 'orders';
+      } else if (targetType === 'BOOKING' || targetType === 'WORKSHOP_BOOKING' || notifType.includes('BOOKING')) {
+        tab = 'bookings';
+      } else if (targetType === 'WORKSHOP' || notifType.includes('WORKSHOP')) {
+        tab = 'workshops';
+      } else if (targetType === 'PRODUCT' || notifType.includes('PRODUCT')) {
+        tab = 'products';
+      } else if (targetType === 'REVIEW' || notifType.includes('REVIEW')) {
+        tab = 'reviews';
+      } else if (targetType === 'STORY' || notifType.includes('STORY')) {
+        tab = 'stories';
+      } else if (targetType === 'VILLAGE' || notifType.includes('VILLAGE')) {
+        tab = 'settings';
+      }
+      window.dispatchEvent(new CustomEvent('lc:navigate-artisan-dashboard', { detail: { tab } }));
+      return;
+    }
+
     if (targetType === 'ORDER') {
       if (targetId && targetId > 0) {
         window.dispatchEvent(new CustomEvent('lc:navigate-order', { detail: { orderId: targetId } }));
@@ -333,6 +384,39 @@ export const Navbar: React.FC<NavbarProps> = ({
                 display: 'inline-flex',
               }}
             >
+              {/* Prominent 1-click portal button for CRAFT_VILLAGE browsing public pages */}
+              {isCraftVillageRole && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent(
+                        isActiveCraftVillage
+                          ? 'lc:navigate-artisan-dashboard'
+                          : 'lc:navigate-village-onboarding'
+                      )
+                    )
+                  }
+                  style={{
+                    height: 36,
+                    padding: '0 14px',
+                    borderRadius: 999,
+                    border: 'none',
+                    background: isActiveCraftVillage ? '#002720' : '#984628',
+                    color: '#FCF9F3',
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  {isActiveCraftVillage ? 'Cổng Làng nghề →' : 'Hồ sơ Làng nghề →'}
+                </button>
+              )}
+
               {/* 1. Action / Search Trigger Button: 40x40 circle */}
               <div
                 onClick={onOpenSearch}
@@ -746,15 +830,54 @@ export const Navbar: React.FC<NavbarProps> = ({
                         Trang quản trị (Admin)
                       </button>
                     )}
+                    {(currentUser?.roles?.includes('CRAFT_VILLAGE') || dbUser?.roles?.includes('CRAFT_VILLAGE')) &&
+                      !(currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')) && (() => {
+                        const mvStatus =
+                          currentUser?.managedVillageStatus ?? dbUser?.managed_village_status ?? null;
+                        const isActiveVillage = mvStatus === 'ACTIVE';
+                        return (
+                          <button
+                            type="button"
+                            className="navbar-dropdown-item"
+                            style={{ color: '#984628', fontWeight: 700, background: '#fcf4ee' }}
+                            onClick={() => {
+                              setUserDropdownOpen(false);
+                              window.dispatchEvent(
+                                new CustomEvent(
+                                  isActiveVillage
+                                    ? 'lc:navigate-artisan-dashboard'
+                                    : 'lc:navigate-village-onboarding'
+                                )
+                              );
+                            }}
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                              <polyline points="9 22 9 12 15 12 15 22" />
+                            </svg>
+                            {isActiveVillage ? 'Cổng Quản lý Làng nghề' : 'Hồ sơ Làng nghề'}
+                          </button>
+                        );
+                      })()}
                     <button
                       type="button"
                       className="navbar-dropdown-item"
                       onClick={() => {
                         setUserDropdownOpen(false);
-                        if (currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')) {
+                        if (isAdminRole) {
                           window.dispatchEvent(
                             new CustomEvent('lc:navigate-admin', { detail: { section: 'profile' } })
                           );
+                        } else if (isCraftVillageRole) {
+                          if (isActiveCraftVillage) {
+                            window.dispatchEvent(
+                              new CustomEvent('lc:navigate-artisan-dashboard', { detail: { tab: 'account' } })
+                            );
+                          } else {
+                            window.dispatchEvent(
+                              new CustomEvent('lc:navigate-village-onboarding', { detail: { viewMode: 'account' } })
+                            );
+                          }
                         } else {
                           onOpenProfile?.();
                         }
@@ -764,8 +887,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                         <circle cx="12" cy="7" r="4" />
                       </svg>
-                      {currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')
+                      {isAdminRole
                         ? 'Hồ sơ quản trị viên'
+                        : isCraftVillageRole
+                        ? 'Tài khoản quản lý'
                         : 'Hồ sơ cá nhân'}
                     </button>
                     <button
@@ -929,23 +1054,60 @@ export const Navbar: React.FC<NavbarProps> = ({
                     Trang quản trị (Admin)
                   </Button>
                 )}
+                {(currentUser?.roles?.includes('CRAFT_VILLAGE') || dbUser?.roles?.includes('CRAFT_VILLAGE')) &&
+                  !(currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')) && (() => {
+                    const mvStatus =
+                      currentUser?.managedVillageStatus ?? dbUser?.managed_village_status ?? null;
+                    const isActiveVillage = mvStatus === 'ACTIVE';
+                    return (
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        fullWidth
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          window.dispatchEvent(
+                            new CustomEvent(
+                              isActiveVillage
+                                ? 'lc:navigate-artisan-dashboard'
+                                : 'lc:navigate-village-onboarding'
+                            )
+                          );
+                        }}
+                      >
+                        {isActiveVillage ? 'Cổng Quản lý Làng nghề' : 'Hồ sơ Làng nghề'}
+                      </Button>
+                    );
+                  })()}
                 <Button
                   variant="primary"
                   size="md"
                   fullWidth
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    if (currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')) {
+                    if (isAdminRole) {
                       window.dispatchEvent(
                         new CustomEvent('lc:navigate-admin', { detail: { section: 'profile' } })
                       );
+                    } else if (isCraftVillageRole) {
+                      if (isActiveCraftVillage) {
+                        window.dispatchEvent(
+                          new CustomEvent('lc:navigate-artisan-dashboard', { detail: { tab: 'account' } })
+                        );
+                      } else {
+                        window.dispatchEvent(
+                          new CustomEvent('lc:navigate-village-onboarding', { detail: { viewMode: 'account' } })
+                        );
+                      }
                     } else {
                       onOpenProfile?.();
                     }
                   }}
                 >
-                  {currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')
+                  {isAdminRole
                     ? 'Hồ sơ quản trị viên'
+                    : isCraftVillageRole
+                    ? 'Tài khoản quản lý'
                     : 'Hồ sơ cá nhân'}
                 </Button>
                 <Button

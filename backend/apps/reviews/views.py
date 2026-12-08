@@ -317,13 +317,13 @@ class ReviewDetailView(generics.GenericAPIView):
             return api_error(message="Không tìm thấy đánh giá.", status_code=status.HTTP_404_NOT_FOUND)
 
         if is_village_manager and not is_admin:
-            if not hasattr(user, 'managed_village') or not user.managed_village:
+            managed_village = getattr(user, 'managed_village', None)
+            if not managed_village or managed_village.status != 'ACTIVE':
                 return api_error(
-                    message="Tài khoản chưa được liên kết với làng nghề.",
-                    status_code=status.HTTP_403_FORBIDDEN
+                    message="Làng nghề chưa được kích hoạt hoặc tài khoản chưa liên kết với làng nghề.",
+                    status_code=status.HTTP_403_FORBIDDEN,
                 )
-
-            managed_village_id = user.managed_village.village_id
+            managed_village_id = managed_village.village_id
             review_village_id = None
             if review.product_id and review.product:
                 review_village_id = review.product.village_id
@@ -414,13 +414,13 @@ class ReviewReplyView(generics.GenericAPIView):
         # Scoping check for Craft Village Manager
         village_name = "Làng nghề"
         if is_village_manager and not is_admin:
-            if not hasattr(user, 'managed_village') or not user.managed_village:
+            managed_village = getattr(user, 'managed_village', None)
+            if not managed_village or managed_village.status != 'ACTIVE':
                 return api_error(
-                    message="Tài khoản chưa được liên kết với làng nghề.",
-                    status_code=status.HTTP_403_FORBIDDEN
+                    message="Làng nghề chưa được kích hoạt hoặc tài khoản chưa liên kết với làng nghề.",
+                    status_code=status.HTTP_403_FORBIDDEN,
                 )
-
-            managed_village_id = user.managed_village.village_id
+            managed_village_id = managed_village.village_id
             review_village_id = None
             if review.product_id and review.product:
                 review_village_id = review.product.village_id

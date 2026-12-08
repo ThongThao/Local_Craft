@@ -102,7 +102,6 @@ class WorkshopBookingListSerializer(serializers.ModelSerializer):
             'contact_name',
             'contact_phone',
             'contact_email',
-            'special_request',
             'expires_at',
             'cancelled_at',
             'created_at',
@@ -323,7 +322,7 @@ class WorkshopBookingDetailSerializer(WorkshopBookingListSerializer):
 
             refund_agg = Refund.objects.filter(
                 payment__booking=obj,
-                status__in=[Refund.RefundStatus.COMPLETED, Refund.RefundStatus.APPROVED, Refund.RefundStatus.PROCESSING]
+                status__in=[Refund.RefundStatus.COMPLETED, Refund.RefundStatus.PROCESSING]
             ).aggregate(t=Sum('amount_approved'))['t'] or Decimal('0.00')
 
             refundable = max(Decimal('0.00'), paid_agg - refund_agg)

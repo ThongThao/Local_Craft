@@ -115,6 +115,11 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
   // 3. Pagination slices
   const totalItems = filteredArtisans.length;
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(Math.max(1, totalPages));
+    }
+  }, [currentPage, totalPages]);
   const paginatedArtisans = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return filteredArtisans.slice(start, start + pageSize);

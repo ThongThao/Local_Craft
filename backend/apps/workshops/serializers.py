@@ -115,6 +115,12 @@ class WorkshopSessionCreateUpdateSerializer(serializers.ModelSerializer):
                 'status': f"Không thể chỉnh sửa buổi workshop đang ở trạng thái {self.instance.get_status_display()}."
             })
 
+        # 1b. Disallow directly setting CANCELLED via edit; must go through /sessions/<pk>/cancel/
+        if attrs.get('status') == WorkshopSession.SessionStatus.CANCELLED:
+            raise serializers.ValidationError({
+                'status': "Vui lòng sử dụng chức năng 'Hủy buổi workshop' để hủy lịch và tự động hoàn chỗ/hoàn tiền cho khách."
+            })
+
         # 2. Logic check: end_at must be strictly greater than start_at
         if start_at and end_at and end_at <= start_at:
             raise serializers.ValidationError({

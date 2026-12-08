@@ -4,7 +4,8 @@ export type ProductStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'HID
 export type BusinessState = 'SELLING' | 'OUT_OF_STOCK' | 'NOT_READY' | 'HIDDEN';
 
 export interface ProductImageDto {
-  image_id: number;
+  product_image_id?: number;
+  image_id?: number;
   image_url: string;
   alt_text?: string;
   display_order: number;

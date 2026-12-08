@@ -355,9 +355,10 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
       }
     } catch (err: any) {
       console.error('Lỗi khi lưu workshop:', err);
-      setGeneralError(
-        err?.message || 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại đường truyền mạng.'
-      );
+      handleApiErrors({
+        message: err?.message || 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại đường truyền mạng.',
+        errors: err?.errors,
+      });
     } finally {
       setIsSubmitting(false);
     }

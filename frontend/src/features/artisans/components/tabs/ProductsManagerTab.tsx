@@ -187,8 +187,14 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
   }, [fetchProductsData]);
 
   // Pagination calculation
+  const [failedImgIds, setFailedImgIds] = useState<Record<number, boolean>>({});
   const totalItems = products.length;
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(Math.max(1, totalPages));
+    }
+  }, [currentPage, totalPages]);
   const paginatedProducts = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return products.slice(start, start + pageSize);
@@ -727,34 +733,21 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                     <td>
                       <div className="v05-product-cell">
                         <div className="v05-product-thumb-wrap">
-                          {p.cover_image_url ? (
+                          {p.cover_image_url && !failedImgIds[p.product_id] ? (
                             <img
                               src={p.cover_image_url}
                               alt={p.product_name}
                               className="v05-product-thumb"
-                              onError={(e) => {
-                                (e.target as HTMLElement).style.display = 'none';
-                                const parent = (e.target as HTMLElement).parentElement;
-                                if (parent) {
-                                  parent.innerHTML = `
-                                    <div class="v05-product-thumb-placeholder">
-                                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                                        <polyline points="21 15 16 10 5 21"/>
-                                      </svg>
-                                      <span>Ảnh lỗi</span>
-                                    </div>
-                                  `;
-                                }
-                              }}
+                              onError={() =>
+                                setFailedImgIds((prev) => ({ ...prev, [p.product_id]: true }))
+                              }
                             />
                           ) : (
                             <div className="v05-product-thumb-placeholder">
                               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                                 <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                               </svg>
-                              <span>Chưa có ảnh</span>
+                              <span>{failedImgIds[p.product_id] ? 'Ảnh lỗi' : 'Chưa có ảnh'}</span>
                             </div>
                           )}
                         </div>
@@ -933,34 +926,21 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
               <div key={p.product_id} className="v05-card-item">
                 {/* Cover Image Wrap with Badges */}
                 <div className="v05-card-img-wrap">
-                  {p.cover_image_url ? (
+                  {p.cover_image_url && !failedImgIds[p.product_id] ? (
                     <img
                       src={p.cover_image_url}
                       alt={p.product_name}
                       className="v05-card-img"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = 'none';
-                        const parent = (e.target as HTMLElement).parentElement;
-                        if (parent) {
-                          parent.innerHTML = `
-                            <div class="v05-product-thumb-placeholder" style="width: 100%; height: 100%;">
-                              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                <circle cx="8.5" cy="8.5" r="1.5"/>
-                                <polyline points="21 15 16 10 5 21"/>
-                              </svg>
-                              <span>Không tải được ảnh</span>
-                            </div>
-                          `;
-                        }
-                      }}
+                      onError={() =>
+                        setFailedImgIds((prev) => ({ ...prev, [p.product_id]: true }))
+                      }
                     />
                   ) : (
                     <div className="v05-product-thumb-placeholder" style={{ width: '100%', height: '100%' }}>
                       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                         <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                       </svg>
-                      <span>Chưa có ảnh</span>
+                      <span>{failedImgIds[p.product_id] ? 'Không tải được ảnh' : 'Chưa có ảnh'}</span>
                     </div>
                   )}
 

@@ -119,19 +119,29 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
     }
   }, []);
 
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
+  const latestOrdersReqRef = React.useRef(0);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => window.clearTimeout(t);
+  }, [searchQuery]);
+
   // Load Orders from Backend
   const loadOrders = useCallback(async () => {
+    const reqId = ++latestOrdersReqRef.current;
     setIsLoading(true);
     setError(null);
     try {
       const res = await ordersApi.getVendorOrders({
         status: statusFilter !== 'ALL' ? statusFilter : undefined,
         payment_status: paymentStatusFilter !== 'ALL' ? paymentStatusFilter : undefined,
-        search: searchQuery.trim() || undefined,
+        search: debouncedSearch.trim() || undefined,
         from_date: fromDate || undefined,
         to_date: toDate || undefined,
       });
 
+      if (reqId !== latestOrdersReqRef.current) return;
       if (res.success && Array.isArray(res.data)) {
         setOrders(res.data);
       } else {
@@ -141,18 +151,24 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
         }
       }
     } catch (err: unknown) {
+      if (reqId !== latestOrdersReqRef.current) return;
       const msg = err instanceof Error ? err.message : 'Lỗi kết nối khi tải danh sách đơn hàng.';
       setError(msg);
       setOrders([]);
     } finally {
-      setIsLoading(false);
+      if (reqId === latestOrdersReqRef.current) {
+        setIsLoading(false);
+      }
     }
-  }, [statusFilter, paymentStatusFilter, searchQuery, fromDate, toDate]);
+  }, [statusFilter, paymentStatusFilter, debouncedSearch, fromDate, toDate]);
 
   useEffect(() => {
     loadOrders();
+  }, [loadOrders, villageId]);
+
+  useEffect(() => {
     loadSummary();
-  }, [loadOrders, loadSummary, villageId]);
+  }, [loadSummary, villageId]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
@@ -184,7 +200,14 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
     showToast?.('Đã làm mới dữ liệu đơn hàng');
   };
 
-  // Paginated client slice
+  // Paginated client slice (clamp currentPage when totalPages shrinks)
+  const totalPages = Math.ceil(orders.length / pageSize) || 1;
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(Math.max(1, totalPages));
+    }
+  }, [currentPage, totalPages]);
+
   const paginatedOrders = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return orders.slice(start, start + pageSize);
@@ -389,7 +412,7 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
           <div className="v03-kpi-content">
             <span className="v03-kpi-label" title="Đang chế tác">Đang chế tác</span>
             <div className="v03-kpi-value" style={{ color: '#0284c7' }}>
-              {isLoading ? '...' : ((summary?.confirmed_orders ?? 0) + (summary?.processing_orders ?? 0))}
+              {isLoading ? '...' : (summary?.confirmed_orders ?? 0)}
             </div>
             <span className="v03-kpi-sub" title="Chuẩn bị tác phẩm">Chuẩn bị tác phẩm</span>
           </div>
@@ -417,7 +440,7 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
           <div className="v03-kpi-content">
             <span className="v03-kpi-label" title="Đã hoàn tất">Đã hoàn tất</span>
             <div className="v03-kpi-value public-val">
-              {isLoading ? '...' : ((summary?.delivered_orders ?? 0) + (summary?.completed_orders ?? 0))}
+              {isLoading ? '...' : (summary?.completed_orders ?? 0)}
             </div>
             <span className="v03-kpi-sub" title="Giao thành công">Giao thành công</span>
           </div>
@@ -585,10 +608,8 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
             >
               <option value="ALL">Tất cả</option>
               <option value="PENDING">Chờ xác nhận</option>
-              <option value="CONFIRMED">Đã xác nhận</option>
-              <option value="PROCESSING">Đang chế tác</option>
+              <option value="CONFIRMED">Đã xác nhận & Đang chuẩn bị</option>
               <option value="SHIPPED">Đang giao hàng</option>
-              <option value="DELIVERED">Đã giao hàng</option>
               <option value="COMPLETED">Đã hoàn tất</option>
               <option value="CANCELLED">Đã hủy</option>
             </select>
@@ -607,10 +628,10 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
               title="Lọc theo trạng thái thanh toán"
             >
               <option value="ALL">Tất cả</option>
-              <option value="PAID">Đã thanh toán </option>
-              <option value="UNPAID">Chưa thanh toán </option>
-              <option value="PENDING">Chờ xử lý </option>
-              <option value="REFUNDED">Đã hoàn tiền </option>
+              <option value="PAID">Đã thanh toán</option>
+              <option value="UNPAID">Chưa thanh toán</option>
+              <option value="PARTIALLY_REFUNDED">Hoàn tiền một phần</option>
+              <option value="REFUNDED">Đã hoàn tiền</option>
             </select>
           </div>
 
@@ -773,7 +794,23 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
 
                       {/* Cột 6: Thanh toán */}
                       <td>
-                        {getPaymentStatusBadge(o.payment_status)}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                          {getPaymentStatusBadge(o.payment_status)}
+                          {o.payment_method && (
+                            <span
+                              style={{
+                                fontSize: '10.5px',
+                                fontWeight: 700,
+                                padding: '1px 6px',
+                                borderRadius: '5px',
+                                background: o.payment_method === 'COD' ? '#fef3c7' : '#e0f2fe',
+                                color: o.payment_method === 'COD' ? '#92400e' : '#0369a1',
+                              }}
+                            >
+                              {o.payment_method === 'COD' ? 'COD' : 'VNPay'}
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       {/* Cột 7: Thao tác mở V14 */}

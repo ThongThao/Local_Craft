@@ -1,5 +1,5 @@
 import React from 'react';
-import AppIcon from '@/components/ui/AppIcon';
+import pavilionEmblem from '@/assets/Logo/LocalCraft Pavilion Emblem.png';
 
 export type SidebarTabKey =
   | 'overview'
@@ -13,7 +13,9 @@ export type SidebarTabKey =
   | 'artisans'
   | 'reviews'
   | 'stories'
-  | 'settings';
+  | 'settings'
+  | 'notifications'
+  | 'account';
 
 export interface SidebarNavCounts {
   artisans?: number;
@@ -29,6 +31,7 @@ interface ArtisanSidebarProps {
   activeTab: SidebarTabKey;
   onSelectTab: (tab: SidebarTabKey) => void;
   onBackToHome?: () => void;
+  onExitToPublicHome?: () => void;
   counts?: SidebarNavCounts;
   villageName?: string;
   villageSubtitle?: string;
@@ -51,6 +54,7 @@ export const ArtisanSidebar: React.FC<ArtisanSidebarProps> = ({
   activeTab,
   onSelectTab,
   onBackToHome,
+  onExitToPublicHome,
   counts,
   villageName,
   villageSubtitle,
@@ -121,8 +125,7 @@ export const ArtisanSidebar: React.FC<ArtisanSidebarProps> = ({
         },
         {
           id: 'variants',
-          label: 'Quản lý biến thể & tồn kho',
-          badge: counts?.products !== undefined ? String(counts.products) : undefined,
+          label: 'Quản lý biến thể & tồn kho',
           icon: (
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -234,6 +237,31 @@ export const ArtisanSidebar: React.FC<ArtisanSidebarProps> = ({
         },
       ],
     },
+    {
+      groupTitle: 'HỆ THỐNG',
+      items: [
+        {
+          id: 'notifications',
+          label: 'Thông báo làng nghề',
+          icon: (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          ),
+        },
+        {
+          id: 'account',
+          label: 'Tài khoản quản lý',
+          icon: (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          ),
+        },
+      ],
+    },
   ];
 
   return (
@@ -241,8 +269,12 @@ export const ArtisanSidebar: React.FC<ArtisanSidebarProps> = ({
       {/* Brand Header */}
       <div className="artisan-v2-sidebar-brand-row">
         <div className="artisan-v2-sidebar-brand" onClick={onBackToHome} role="button" tabIndex={0}>
-          <div className="artisan-v2-brand-emblem">
-            <AppIcon name="pottery" size={20} />
+          <div className="artisan-v2-brand-emblem" style={{ background: '#FCF9F3', padding: 4, overflow: 'hidden' }}>
+            <img
+              src={pavilionEmblem}
+              alt="LocalCraft"
+              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            />
           </div>
           <div className="artisan-v2-brand-texts">
             <span className="artisan-v2-brand-title">LocalCraft</span>
@@ -305,19 +337,52 @@ export const ArtisanSidebar: React.FC<ArtisanSidebarProps> = ({
       </nav>
 
       {/* Bottom Heritage Card */}
-      <div className="artisan-v2-sidebar-footer">
-        <div className="artisan-v2-heritage-pill">
-          <div className="artisan-v2-heritage-icon">
-            <AppIcon name="pottery" size={14} />
+      <div className="artisan-v2-sidebar-footer" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div
+          className="artisan-v2-heritage-pill"
+          onClick={() => onSelectTab('settings')}
+          role="button"
+          tabIndex={0}
+          style={{ cursor: 'pointer' }}
+          title="Mở Hồ sơ làng nghề"
+        >
+          <div className="artisan-v2-heritage-icon" style={{ background: '#FCF9F3', padding: 3, overflow: 'hidden' }}>
+            <img
+              src={pavilionEmblem}
+              alt="LocalCraft"
+              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            />
           </div>
           <div className="artisan-v2-heritage-text">
             <span className="title">{villageName || 'Di sản làng nghề'}</span>
-            {/* <span className="sub">Cơ sở làng nghề #{String(villageId || 1).padStart(3, '0')}</span> */}
           </div>
-          <button type="button" className="artisan-v2-heritage-info-btn" title="Thông tin cơ sở di sản">
-            ⓘ
-          </button>
+          <span className="artisan-v2-heritage-info-btn" aria-hidden="true">
+            →
+          </span>
         </div>
+        {onExitToPublicHome && (
+          <button
+            type="button"
+            onClick={onExitToPublicHome}
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              borderRadius: 10,
+              border: '1px solid rgba(255, 255, 255, 0.16)',
+              background: 'rgba(255, 255, 255, 0.06)',
+              color: 'rgba(252, 249, 243, 0.86)',
+              fontSize: 12.5,
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+            }}
+          >
+            ← Về trang chủ LocalCraft
+          </button>
+        )}
       </div>
     </aside>
   );

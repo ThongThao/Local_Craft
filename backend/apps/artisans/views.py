@@ -18,7 +18,7 @@ class ArtisanListView(generics.ListCreateAPIView):
 
     def get_permissions(self):
         if self.request.method == 'POST':
-            return [permissions.IsAuthenticated(), IsCraftVillage()]
+            return [permissions.IsAuthenticated(), IsVillageManager()]
         return [permissions.AllowAny()]
 
     def get_queryset(self):
@@ -160,14 +160,19 @@ class ArtisanDetailView(generics.RetrieveUpdateDestroyAPIView):
         is_admin = user_has_role(user, 'ADMIN')
 
         # Prevent changing village to another village for village managers
+        was_rejected = instance.verification_status == ArtisanProfile.VerificationStatus.REJECTED
         if not is_admin:
             if 'village' in data:
                 data['village'] = instance.village_id
             # Non-admin cannot unilaterally APPROVE or edit verification_note
-            if 'verification_status' in data and data['verification_status'] == ArtisanProfile.VerificationStatus.APPROVED:
-                data['verification_status'] = instance.verification_status
-            if 'verification_note' in data:
-                data['verification_note'] = instance.verification_note
+            if was_rejected:
+                data['verification_status'] = ArtisanProfile.VerificationStatus.PENDING
+                data['verification_note'] = None
+            else:
+                if 'verification_status' in data and data['verification_status'] == ArtisanProfile.VerificationStatus.APPROVED:
+                    data['verification_status'] = instance.verification_status
+                if 'verification_note' in data:
+                    data['verification_note'] = instance.verification_note
 
         # Duplicate check if display_name changed
         display_name = data.get('display_name')

@@ -128,8 +128,8 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
       newErrors.experienceYears = 'Số năm thâm niên không hợp lý (tối đa 100 năm).';
     }
 
-    // 3. Avatar URL (nếu nhập tay thì phải là http/https hợp lệ, không chấp nhận blob)
-    if (uploadMode === 'url' && avatarUrl.trim()) {
+    // 3. Avatar URL (bất kể tab nào, nếu có URL thì phải là http/https hợp lệ, không chấp nhận blob)
+    if (avatarUrl.trim()) {
       if (avatarUrl.trim().startsWith('blob:')) {
         newErrors.avatarUrl = 'Không chấp nhận đường dẫn ảnh cục bộ blob. Vui lòng tải ảnh lên Cloudinary.';
       } else if (!/^https?:\/\/.+/i.test(avatarUrl.trim())) {
@@ -155,9 +155,9 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
     try {
       const payload: Partial<ArtisanProfileItem> = {
         displayName: displayName.trim(),
-        avatarUrl: avatarUrl.trim() || undefined,
+        avatarUrl: avatarUrl.trim(),
         experienceYears: Number(experienceYears),
-        bio: bio.trim() || undefined,
+        bio: bio.trim(),
       };
 
       const result = await onSave(payload);
@@ -172,7 +172,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
   };
 
   return createPortal(
-    <div className="artisan-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <div className="artisan-modal-overlay" onClick={() => { if (!isSubmitting && !isUploading) onClose(); }} role="dialog" aria-modal="true">
       <div className="v04-form-modal-box" onClick={(e) => e.stopPropagation()}>
         <form onSubmit={handleSubmit} className="v04-modal-form-wrapper" noValidate>
           {/* 1. Header */}

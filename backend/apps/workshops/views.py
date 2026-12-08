@@ -90,10 +90,6 @@ class WorkshopListView(generics.ListCreateAPIView):
         if artisan_id and str(artisan_id).isdigit():
             qs = qs.filter(artisan_id=int(artisan_id))
 
-        village_id = self.request.query_params.get('village_id')
-        if village_id and str(village_id).isdigit():
-            qs = qs.filter(village_id=int(village_id))
-
         min_price = self.request.query_params.get('min_price')
         if min_price:
             try:
@@ -186,19 +182,7 @@ class WorkshopDetailView(generics.RetrieveUpdateDestroyAPIView):
             'category',
             'detail',
         ).prefetch_related('sessions')
-        if self.request.method not in permissions.SAFE_METHODS:
-            return qs
-        user = self.request.user
-        if user and user.is_authenticated and user_has_role(user, 'ADMIN'):
-            return qs
-        if user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE'):
-            managed_village = getattr(user, 'managed_village', None)
-            if managed_village:
-                return qs.filter(
-                    Q(status=Workshop.WorkshopStatus.APPROVED)
-                    | Q(village_id=managed_village.village_id)
-                )
-        return qs.filter(status=Workshop.WorkshopStatus.APPROVED)
+        return qs
 
     def get_permissions(self):
         if self.request.method in permissions.SAFE_METHODS:
@@ -293,8 +277,9 @@ class WorkshopSessionsListCreateView(generics.GenericAPIView):
             return False
         if user_has_role(user, 'ADMIN'):
             return True
-        if user_has_role(user, 'CRAFT_VILLAGE') and hasattr(user, 'managed_village') and user.managed_village:
-            return workshop.village_id == user.managed_village.village_id
+        if user_has_role(user, 'CRAFT_VILLAGE'):
+            mv = getattr(user, 'managed_village', None)
+            return bool(mv and mv.status == 'ACTIVE' and workshop.village_id == mv.village_id)
         return False
 
     def get(self, request, pk):
@@ -514,16 +499,43 @@ class WorkshopSessionCancelView(generics.GenericAPIView):
             locked_session.status = WorkshopSession.SessionStatus.CANCELLED
             locked_session.save(update_fields=['status', 'booked_participants', 'updated_at'])
 
-            # 7. Transition active bookings to CANCELLED with timestamp
+            # 7. Transition active bookings to CANCELLED with timestamp + trigger 100% refunds for paid bookings
+            from apps.payments.models import Payment
+            from apps.payments.refund_services import create_or_update_refund_request
+
             now = timezone.now()
+            formatted_start = locked_session.start_at.strftime('%H:%M ngày %d/%m/%Y')
             for b in active_bookings:
                 b.status = WorkshopBooking.BookingStatus.CANCELLED
                 b.cancelled_at = now
                 b.save(update_fields=['status', 'cancelled_at', 'updated_at'])
 
+                # Cancel any pending payments
+                Payment.objects.filter(
+                    booking=b,
+                    status=Payment.PaymentRecordStatus.PENDING,
+                ).update(status=Payment.PaymentRecordStatus.CANCELLED)
+
+                # Trigger 100% village-fault refund request for paid bookings
+                paid_payment = (
+                    Payment.objects.filter(booking=b, status=Payment.PaymentRecordStatus.SUCCESS)
+                    .order_by('-paid_at', '-created_at')
+                    .first()
+                )
+                if paid_payment:
+                    create_or_update_refund_request(
+                        payment=paid_payment,
+                        requested_by=b.user,
+                        reason=(
+                            f"[Hoàn 100% - Làng nghề hủy ca] Buổi workshop "
+                            f"\"{locked_session.workshop.workshop_name}\" lúc {formatted_start} đã bị hủy."
+                        ),
+                        amount_requested=paid_payment.amount,
+                        notify=True,
+                    )
+
             # 8. Create in-app notifications with idempotency check
             notifs_to_create = []
-            formatted_start = locked_session.start_at.strftime('%H:%M ngày %d/%m/%Y')
             for b in active_bookings:
                 already_notified = Notification.objects.filter(
                     user=b.user,

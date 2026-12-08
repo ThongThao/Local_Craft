@@ -133,7 +133,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
         password,
         full_name: fullName.trim(),
         phone: phone.trim(),
-        gender: gender as any,
+        gender: (accountRole === 'CRAFT_VILLAGE' ? 'OTHER' : gender) as any,
         role: accountRole,
       });
 

@@ -334,22 +334,6 @@ class OrderDetailView(generics.RetrieveAPIView):
         )
         return api_success(data=serializer.data, message="Lấy chi tiết đơn hàng thành công")
 
-    def patch(self, request, *args, **kwargs):
-        instance = self.get_object()
-        new_status = request.data.get('status')
-        if new_status == Order.OrderStatus.CANCELLED:
-            try:
-                cancelled_order = cancel_parent_order(instance, user=request.user)
-                return api_success(
-                    data=self.get_serializer(cancelled_order).data,
-                    message="Hủy đơn hàng và hoàn trả tồn kho thành công!"
-                )
-            except ValidationError as err:
-                msg = err.message if hasattr(err, 'message') else str(err)
-                return api_error(message=msg, status_code=400)
-
-        return api_error(message="Cập nhật trạng thái không được hỗ trợ", status_code=400)
-
 
 class OrderCancelView(generics.GenericAPIView):
     """
@@ -555,26 +539,22 @@ class VillageOrderListView(generics.ListAPIView):
         if payment_status_param and payment_status_param != 'ALL':
             qs = qs.filter(payment_status=payment_status_param)
 
-        # Search by order code, vendor order code, recipient name, phone, customer email/name
+        # Search by order code, recipient name, phone, customer email/name
         search_param = (self.request.query_params.get('search') or self.request.query_params.get('q') or '').strip()
         if search_param:
             qs = qs.filter(
-                models.Q(vendor_order_code__icontains=search_param) |
-                models.Q(order__order_code__icontains=search_param) |
-                models.Q(recipient_name__icontains=search_param) |
-                models.Q(recipient_phone__icontains=search_param) |
-                models.Q(order__user__first_name__icontains=search_param) |
-                models.Q(order__user__last_name__icontains=search_param) |
-                models.Q(order__user__email__icontains=search_param)
+                Q(order_code__icontains=search_param)
+                | Q(recipient_name__icontains=search_param)
+                | Q(recipient_phone__icontains=search_param)
+                | Q(user__full_name__icontains=search_param)
+                | Q(user__email__icontains=search_param)
+                | Q(tracking_code__icontains=search_param)
             )
 
         # Order code exact or partial
         order_code_param = (self.request.query_params.get('order_code') or '').strip()
         if order_code_param:
-            qs = qs.filter(
-                models.Q(order__order_code__icontains=order_code_param) |
-                models.Q(vendor_order_code__icontains=order_code_param)
-            )
+            qs = qs.filter(order_code__icontains=order_code_param)
 
         # Date range filtering
         from_date = self.request.query_params.get('from_date') or self.request.query_params.get('start_date')
@@ -588,6 +568,7 @@ class VillageOrderListView(generics.ListAPIView):
         return qs.order_by('-created_at')
 
     def list(self, request, *args, **kwargs):
+        expire_unpaid_orders()
         serializer = self.get_serializer(self.get_queryset(), many=True)
         return api_success(data=serializer.data, message="Lấy danh sách đơn hàng làng nghề thành công")
 
@@ -807,6 +788,7 @@ class VendorOrderListView(generics.ListAPIView):
         return qs.order_by('-created_at')
 
     def list(self, request, *args, **kwargs):
+        expire_unpaid_orders()
         serializer = self.get_serializer(self.get_queryset(), many=True)
         return api_success(data=serializer.data, message="Lấy danh sách đơn hàng làng nghề thành công")
 
@@ -889,9 +871,9 @@ class VendorOrderSummaryView(generics.GenericAPIView):
             'total_items_quantity': total_items_quantity,
             'pending_orders': pending_orders,
             'confirmed_orders': confirmed_orders,
-            'processing_orders': confirmed_orders,
+            'processing_orders': 0,
             'shipped_orders': shipping_orders,
-            'delivered_orders': completed_orders,
+            'delivered_orders': 0,
             'completed_orders': completed_orders,
             'cancelled_orders': cancelled_orders,
             'total_subtotal': total_subtotal,
@@ -910,7 +892,7 @@ class VendorOrderDetailView(generics.RetrieveAPIView):
     """
     GET /api/v1/vendor-orders/<id>/
     """
-    permission_classes = [permissions.IsAuthenticated, IsCraftVillage]
+    permission_classes = [permissions.IsAuthenticated, IsVillageManager]
     serializer_class = VendorOrderDetailSerializer
 
     def get_queryset(self):
@@ -924,6 +906,7 @@ class VendorOrderDetailView(generics.RetrieveAPIView):
         return qs.filter(village=managed_village)
 
     def retrieve(self, request, *args, **kwargs):
+        expire_unpaid_orders()
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         return api_success(data=serializer.data, message="Lấy chi tiết đơn hàng làng nghề thành công")
@@ -932,9 +915,9 @@ class VendorOrderDetailView(generics.RetrieveAPIView):
 class VendorOrderStatusUpdateView(generics.GenericAPIView):
     """
     PATCH /api/v1/vendor-orders/<id>/status/
-    Updates per-village Order status (accepts both normalized SHIPPING/COMPLETED and legacy SHIPPED/DELIVERED/PROCESSING).
+    Updates per-village Order status (accepts normalized PENDING->CONFIRMED->SHIPPED->COMPLETED/CANCELLED).
     """
-    permission_classes = [permissions.IsAuthenticated, IsCraftVillage]
+    permission_classes = [permissions.IsAuthenticated, IsVillageManager]
 
     def patch(self, request, pk):
         raw_status = str(request.data.get('status') or '').strip().upper()

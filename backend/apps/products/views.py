@@ -36,7 +36,7 @@ class ProductListView(generics.ListCreateAPIView):
 
     def get_permissions(self):
         if self.request.method == 'POST':
-            return [permissions.IsAuthenticated(), IsCraftVillage()]
+            return [permissions.IsAuthenticated(), IsVillageManager()]
         return [permissions.AllowAny()]
 
     def get_queryset(self):
@@ -187,12 +187,18 @@ class ProductListView(generics.ListCreateAPIView):
         user = request.user
         data = request.data.copy()
 
-        # Enforce village ownership & moderation: village managers cannot self-approve products
+        # Enforce village ownership & moderation: village managers can save DRAFT or submit PENDING
         if not user_has_role(user, 'ADMIN'):
-            if not hasattr(user, 'managed_village') or not user.managed_village:
-                return api_error(message="Tài khoản chưa quản lý làng nghề nào.", status_code=403)
-            data['village'] = user.managed_village.village_id
-            data['status'] = Product.ProductStatus.PENDING
+            managed_village = getattr(user, 'managed_village', None)
+            if not managed_village or managed_village.status != 'ACTIVE':
+                return api_error(message="Làng nghề chưa được kích hoạt hoặc tài khoản chưa quản lý làng nghề.", status_code=403)
+            data['village'] = managed_village.village_id
+            requested_status = str(data.get('status') or '').strip().upper()
+            data['status'] = (
+                Product.ProductStatus.DRAFT
+                if requested_status == Product.ProductStatus.DRAFT
+                else Product.ProductStatus.PENDING
+            )
 
         serializer = self.get_serializer(data=data)
         serializer.is_valid(raise_exception=True)
@@ -294,10 +300,12 @@ class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
         instance = self.get_object()
         user = request.user
 
-        # Object-level permission check: if Village Manager, must manage this village
+        # Object-level permission check: Village Manager can view own products (any status) or other villages' APPROVED products
         if user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE') and not user_has_role(user, 'ADMIN'):
-            if not hasattr(user, 'managed_village') or not user.managed_village or instance.village_id != user.managed_village.village_id:
-                return api_error(message="Bạn không có quyền xem sản phẩm của làng nghề khác.", status_code=403)
+            managed_village = getattr(user, 'managed_village', None)
+            is_own = bool(managed_village and instance.village_id == managed_village.village_id)
+            if not is_own and instance.status != Product.ProductStatus.APPROVED:
+                return api_error(message="Bạn không có quyền xem sản phẩm chưa công khai của làng nghề khác.", status_code=403)
         elif not (user and user.is_authenticated and user_has_role(user, 'ADMIN')):
             if instance.status != Product.ProductStatus.APPROVED:
                 return api_error(message="Sản phẩm không khả dụng hoặc chưa được duyệt.", status_code=404)
@@ -414,8 +422,6 @@ class ProductVariantListCreateView(generics.GenericAPIView):
     Manage variants of a specific product with strict village manager ownership.
     """
     def get_permissions(self):
-        if self.request.method == 'GET':
-            return [permissions.IsAuthenticated()]
         return [permissions.IsAuthenticated(), IsVillageManager()]
 
     def get_product(self, product_id):

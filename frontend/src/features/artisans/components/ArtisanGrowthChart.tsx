@@ -138,8 +138,10 @@ export const ArtisanGrowthChart: React.FC<ArtisanGrowthChartProps> = ({
         if (selectedMetric === 'revenue') {
           return Math.max(Number(p.product_revenue || 0), Number(p.workshop_revenue || 0), Number(p.total_revenue || 0));
         }
-        if (selectedMetric === 'orders') return Number(p.orders_count || 0);
-        return Number(p.bookings_count || 0);
+        if (selectedMetric === 'orders') {
+          return Math.max(Number(p.orders_count || 0), Number(p.completed_orders_count || 0));
+        }
+        return Math.max(Number(p.bookings_count || 0), Number(p.attended_participants_count || 0));
       }),
       0
     );
@@ -186,10 +188,10 @@ export const ArtisanGrowthChart: React.FC<ArtisanGrowthChartProps> = ({
         val2 = Number(p.workshop_revenue || 0);
       } else if (selectedMetric === 'orders') {
         val1 = Number(p.orders_count || 0);
-        val2 = Math.round(Number(p.orders_count || 0) * 0.7);
+        val2 = Number(p.completed_orders_count || 0);
       } else {
         val1 = Number(p.bookings_count || 0);
-        val2 = Math.round(Number(p.bookings_count || 0) * 0.8);
+        val2 = Number(p.attended_participants_count || 0);
       }
 
       const y1 = maxPrimaryVal > 0 ? baselineY - (val1 / maxPrimaryVal) * rangeY : baselineY;

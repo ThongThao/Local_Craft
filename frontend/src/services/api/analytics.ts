@@ -125,7 +125,9 @@ export interface ChartPointDto {
   workshop_revenue: number;
   total_revenue: number;
   orders_count: number;
+  completed_orders_count?: number;
   bookings_count: number;
+  attended_participants_count?: number;
 }
 
 export interface ActivityFilterDto {

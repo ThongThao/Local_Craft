@@ -8,10 +8,11 @@ export interface ArtisanMetricData {
   productsCount?: number;
   averageRating?: number;
   reviewsCount?: number;
+  positivePercentage?: number;
 }
 
 interface ArtisanMetricCardsProps {
-  onSelectMetricTab?: (tab: 'revenue' | 'orders' | 'workshops' | 'products' | 'reviews') => void;
+  onSelectMetricTab?: (tab: 'revenue' | 'orders' | 'workshops' | 'bookings' | 'products' | 'reviews') => void;
   metrics?: ArtisanMetricData;
 }
 
@@ -19,8 +20,19 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
   onSelectMetricTab,
   metrics,
 }) => {
-  const ratingScore = metrics?.averageRating !== undefined && metrics.averageRating > 0 ? metrics.averageRating.toFixed(1) : '5.0';
-  const reviewsCountText = metrics?.reviewsCount !== undefined ? `${metrics.reviewsCount} đánh giá khách hàng` : '0 đánh giá khách hàng';
+  const hasReviews = Boolean(metrics?.reviewsCount && metrics.reviewsCount > 0);
+  const ratingScore =
+    hasReviews && metrics?.averageRating !== undefined && metrics.averageRating > 0
+      ? metrics.averageRating.toFixed(1)
+      : '—';
+  const reviewsCountText =
+    metrics?.reviewsCount !== undefined
+      ? `${metrics.reviewsCount} đánh giá khách hàng`
+      : '0 đánh giá khách hàng';
+  const positiveSuffix =
+    hasReviews && metrics?.positivePercentage !== undefined
+      ? ` (${Math.round(metrics.positivePercentage)}% hài lòng)`
+      : '';
   const revenueText = metrics?.revenueFormatted || '0 ₫';
   const ordersText = metrics?.ordersCount !== undefined ? `${metrics.ordersCount} đơn` : '0 đơn';
   const workshopsText = metrics?.workshopsCount !== undefined ? `${metrics.workshopsCount} workshop` : '0 workshop';
@@ -45,9 +57,9 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
           </span>
-          <span className="rating-score">{ratingScore} / 5.0</span>
+          <span className="rating-score">{hasReviews ? `${ratingScore} / 5.0` : 'Chưa có đánh giá'}</span>
           <span className="rating-count-sep">·</span>
-          <span className="rating-text">{reviewsCountText} (100% hài lòng)</span>
+          <span className="rating-text">{reviewsCountText}{positiveSuffix}</span>
         </div>
       </div>
 
@@ -161,7 +173,7 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
         {/* 4. LƯỢT ĐẶT */}
         <div
           className="artisan-v2-metric-card"
-          onClick={() => onSelectMetricTab?.('orders')}
+          onClick={() => onSelectMetricTab?.('bookings')}
           title="Chuyển tới màn hình V11 – Quản lý lượt đặt workshop"
           role="button"
           tabIndex={0}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { villagesApi, uploadApi } from '@/services/api';
+import VnAddressFields from '@/components/ui/VnAddressSelector';
 import { VillageLocationMap } from './VillageLocationMap';
 
 export interface VillageFormData {
@@ -13,7 +14,20 @@ export interface VillageFormData {
   latitude: number | string;
   longitude: number | string;
   cover_image_url: string;
-  status: 'ACTIVE' | 'INACTIVE';
+  status: 'ACTIVE' | 'PENDING' | 'REJECTED' | 'INACTIVE';
+  tagline: string;
+  heritage_badge: string;
+  founded_era: string;
+  about_headline: string;
+  craft_specialty: string;
+  craft_specialty_note: string;
+  signature_feature: string;
+  signature_feature_note: string;
+  location_highlight: string;
+  nearby_landmarks: string;
+  opening_hours: string;
+  best_visit_time: string;
+  travel_guide: string;
 }
 
 export interface FormErrors {
@@ -53,12 +67,28 @@ export const VillageProfileTab: React.FC<VillageProfileTabProps> = ({
     latitude: village?.latitude !== undefined && village?.latitude !== null ? village.latitude : '',
     longitude: village?.longitude !== undefined && village?.longitude !== null ? village.longitude : '',
     cover_image_url: village?.coverImage || village?.cover_image_url || '',
-    status:
-      village?.status?.toUpperCase() === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
+    status: (['ACTIVE', 'PENDING', 'REJECTED', 'INACTIVE'].includes(
+      String(village?.status || '').toUpperCase()
+    )
+      ? String(village?.status).toUpperCase()
+      : 'ACTIVE') as VillageFormData['status'],
+    tagline: village?.tagline || '',
+    heritage_badge: village?.heritage_badge || '',
+    founded_era: village?.founded_era || '',
+    about_headline: village?.about_headline || '',
+    craft_specialty: village?.craft_specialty || '',
+    craft_specialty_note: village?.craft_specialty_note || '',
+    signature_feature: village?.signature_feature || '',
+    signature_feature_note: village?.signature_feature_note || '',
+    location_highlight: village?.location_highlight || '',
+    nearby_landmarks: village?.nearby_landmarks || '',
+    opening_hours: village?.opening_hours || '',
+    best_visit_time: village?.best_visit_time || '',
+    travel_guide: village?.travel_guide || '',
   });
 
   // Track original data for cancel/revert
-  const [initialData, setInitialData] = useState<VillageFormData | null>(null);
+  const [, setInitialData] = useState<VillageFormData | null>(null);
 
   // Status & Feedback States
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -100,7 +130,24 @@ export const VillageProfileTab: React.FC<VillageProfileTabProps> = ({
           ? Number(data.longitude)
           : '',
       cover_image_url: data.cover_image_url || '',
-      status: data.status?.toUpperCase() === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
+      status: (['ACTIVE', 'PENDING', 'REJECTED', 'INACTIVE'].includes(
+        String(data.status || '').toUpperCase()
+      )
+        ? String(data.status).toUpperCase()
+        : 'ACTIVE') as VillageFormData['status'],
+      tagline: data.tagline || '',
+      heritage_badge: data.heritage_badge || '',
+      founded_era: data.founded_era || '',
+      about_headline: data.about_headline || '',
+      craft_specialty: data.craft_specialty || '',
+      craft_specialty_note: data.craft_specialty_note || '',
+      signature_feature: data.signature_feature || '',
+      signature_feature_note: data.signature_feature_note || '',
+      location_highlight: data.location_highlight || '',
+      nearby_landmarks: data.nearby_landmarks || '',
+      opening_hours: data.opening_hours || '',
+      best_visit_time: data.best_visit_time || '',
+      travel_guide: data.travel_guide || '',
     };
   };
 
@@ -358,6 +405,19 @@ export const VillageProfileTab: React.FC<VillageProfileTabProps> = ({
           ? Number(form.longitude)
           : null,
       cover_image_url: safeCoverUrl,
+      tagline: form.tagline?.trim() || '',
+      heritage_badge: form.heritage_badge?.trim() || '',
+      founded_era: form.founded_era?.trim() || '',
+      about_headline: form.about_headline?.trim() || '',
+      craft_specialty: form.craft_specialty?.trim() || '',
+      craft_specialty_note: form.craft_specialty_note?.trim() || '',
+      signature_feature: form.signature_feature?.trim() || '',
+      signature_feature_note: form.signature_feature_note?.trim() || '',
+      location_highlight: form.location_highlight?.trim() || '',
+      nearby_landmarks: form.nearby_landmarks?.trim() || '',
+      opening_hours: form.opening_hours?.trim() || '',
+      best_visit_time: form.best_visit_time?.trim() || '',
+      travel_guide: form.travel_guide?.trim() || '',
       status: form.status,
     };
   };
@@ -386,23 +446,17 @@ export const VillageProfileTab: React.FC<VillageProfileTabProps> = ({
         setFormData(updated);
         setInitialData(updated);
 
-        // Notify parent with synced fields
+        // Notify parent with synced fields (preserve villageId!)
         onSaveVillage?.({
           ...updated,
+          villageId: updated.village_id,
           name: updated.village_name,
           coverImage: updated.cover_image_url,
         });
 
         showToast?.('Đã lưu thay đổi hồ sơ làng nghề thành công!');
       } else {
-        // Fallback update if API response was partial
-        setInitialData(formData);
-        onSaveVillage?.({
-          ...formData,
-          name: formData.village_name,
-          coverImage: formData.cover_image_url,
-        });
-        showToast?.('Đã lưu thay đổi hồ sơ làng nghề thành công!');
+        showToast?.(apiRes.message || 'Không thể lưu thay đổi hồ sơ làng nghề.');
       }
     } catch (err: any) {
       console.error('Lỗi khi lưu hồ sơ làng nghề:', err);
@@ -413,18 +467,16 @@ export const VillageProfileTab: React.FC<VillageProfileTabProps> = ({
   };
 
   // Handle Refresh
-  const handleRefresh = () => {
-    if (initialData) {
-      setFormData(initialData);
-    }
+  const handleRefresh = async () => {
     setErrors({});
-    loadMyVillage();
+    await loadMyVillage();
     showToast?.('Đã làm mới dữ liệu làng nghề');
   };
 
   // Copy Public Link Helper
   const handleCopyPublicLink = () => {
-    const publicUrl = `https://localcraft.vn/villages/${formData.slug || 'bat-trang'}`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://localcraft.vn';
+    const publicUrl = `${origin}/villages/${formData.slug || 'lang-nghe'}`;
     navigator.clipboard?.writeText(publicUrl);
     showToast?.(`Đã sao chép liên kết công khai: ${publicUrl}`);
   };
@@ -722,54 +774,23 @@ export const VillageProfileTab: React.FC<VillageProfileTabProps> = ({
         </div>
 
         <div className="form-fields-grid">
-          {/* Tỉnh / Thành phố */}
-          <div className="form-group-luxury">
-            <label className="field-label">
-              Tỉnh / Thành phố <span className="req-star">*</span>
-            </label>
-            <input
-              type="text"
-              className={`field-input-luxury ${errors.province ? 'has-error' : ''}`}
-              placeholder="Ví dụ: Hà Nội"
-              value={formData.province}
-              onChange={(e) => handleChange('province', e.target.value)}
-              maxLength={100}
-            />
-            {errors.province && (
-              <div className="field-error-text">{errors.province}</div>
-            )}
-          </div>
-
-          {/* Quận / Huyện */}
-          <div className="form-group-luxury">
-            <label className="field-label">Quận / Huyện</label>
-            <input
-              type="text"
-              className={`field-input-luxury ${errors.district ? 'has-error' : ''}`}
-              placeholder="Ví dụ: Gia Lâm"
-              value={formData.district}
-              onChange={(e) => handleChange('district', e.target.value)}
-              maxLength={100}
-            />
-            {errors.district && (
-              <div className="field-error-text">{errors.district}</div>
-            )}
-          </div>
-
-          {/* Địa chỉ chi tiết (Full Width) */}
+          {/* Chọn tự động Tỉnh / Thành phố -> Phường / Xã -> Địa chỉ cụ thể */}
           <div className="form-group-luxury full-width">
-            <label className="field-label">Địa chỉ cụ thể</label>
-            <input
-              type="text"
-              className={`field-input-luxury ${errors.address ? 'has-error' : ''}`}
-              placeholder="Ví dụ: Xóm 1, Làng cổ Bát Tràng, Huyện Gia Lâm, TP. Hà Nội"
-              value={formData.address}
-              onChange={(e) => handleChange('address', e.target.value)}
-              maxLength={255}
+            <VnAddressFields
+              idPrefix="village-profile-addr"
+              province={formData.province}
+              ward={formData.district}
+              detail={formData.address}
+              onProvinceChange={(val) => handleChange('province', val)}
+              onWardChange={(val) => handleChange('district', val)}
+              onDetailChange={(val) => handleChange('address', val)}
+              provinceError={errors.province}
+              wardError={errors.district}
+              detailError={errors.address}
+              requiredProvince
+              detailLabel="Địa chỉ cụ thể (Số nhà, thôn/xóm, tên đường)"
+              detailPlaceholder="Ví dụ: Xóm 1, Làng cổ Bát Tràng"
             />
-            {errors.address && (
-              <div className="field-error-text">{errors.address}</div>
-            )}
           </div>
 
           {/* Tọa độ Vĩ độ Latitude */}
@@ -831,33 +852,198 @@ export const VillageProfileTab: React.FC<VillageProfileTabProps> = ({
         />
       </div>
 
-      {/* 5. SECTION 04: TRẠNG THÁI */}
+      {/* 5. SECTION 04: TINH HOA DI SẢN & HƯỚNG DẪN THAM QUAN */}
       <div className="village-section-card">
         <div className="section-title-wrap">
           <div className="section-step-number">04</div>
           <div>
-            <h3 className="section-heading">Trạng thái</h3>
+            <h3 className="section-heading">Tinh hoa di sản & Hướng dẫn tham quan</h3>
             <p className="section-desc">
-              Quản lý trạng thái hoạt động chính thức của làng nghề trên cổng thông tin
+              Thông tin chuyên sâu hiển thị trên trang công khai làng nghề giúp du khách dễ dàng tìm hiểu và lên lịch ghé thăm
             </p>
           </div>
         </div>
 
         <div className="form-fields-grid">
           <div className="form-group-luxury">
-            <label className="field-label">Trạng thái hoạt động</label>
-            <select
-              className="field-select-luxury"
-              value={formData.status}
-              onChange={(e) =>
-                handleChange('status', e.target.value as 'ACTIVE' | 'INACTIVE')
-              }
-            >
-              <option value="ACTIVE">Hoạt động </option>
-              <option value="INACTIVE">Tạm dừng hoạt động</option>
-            </select>
+            <label className="field-label">Khẩu hiệu giới thiệu (Tagline)</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Tinh hoa gốm cổ bên dòng sông Hồng"
+              value={formData.tagline}
+              onChange={(e) => handleChange('tagline', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Danh hiệu di sản</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Di sản văn hóa phi vật thể quốc gia"
+              value={formData.heritage_badge}
+              onChange={(e) => handleChange('heritage_badge', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Niên đại hình thành</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Thế kỷ XIV · Hơn 700 năm lịch sử"
+              value={formData.founded_era}
+              onChange={(e) => handleChange('founded_era', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Tiêu đề phần giới thiệu</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Nơi đất sét và lửa kể chuyện trăm năm"
+              value={formData.about_headline}
+              onChange={(e) => handleChange('about_headline', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Nghề thủ công đặc trưng</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Gốm sứ men lam & men rạn"
+              value={formData.craft_specialty}
+              onChange={(e) => handleChange('craft_specialty', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Ghi chú nghề đặc trưng</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Chế tác hoàn toàn thủ công trên bàn xoay"
+              value={formData.craft_specialty_note}
+              onChange={(e) => handleChange('craft_specialty_note', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Điểm nhấn độc bản</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Lò bầu cổ và nghệ thuật vẽ tay men lam"
+              value={formData.signature_feature}
+              onChange={(e) => handleChange('signature_feature', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Mô tả điểm nhấn độc bản</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Nung ở nhiệt độ trên 1.250°C tạo độ bền vượt thời gian"
+              value={formData.signature_feature_note}
+              onChange={(e) => handleChange('signature_feature_note', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Giờ mở cửa đón khách</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: 08:00 – 17:30 hàng ngày"
+              value={formData.opening_hours}
+              onChange={(e) => handleChange('opening_hours', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Thời điểm tham quan lý tưởng</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Buổi sáng 08:30 – 11:00 hoặc mùa thu"
+              value={formData.best_visit_time}
+              onChange={(e) => handleChange('best_visit_time', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Vị trí nổi bật</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Cách trung tâm Hà Nội 13 km về phía Đông Nam"
+              value={formData.location_highlight}
+              onChange={(e) => handleChange('location_highlight', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury">
+            <label className="field-label">Địa danh lân cận</label>
+            <input
+              type="text"
+              className="field-input-luxury"
+              placeholder="Ví dụ: Chợ gốm Bát Tràng, Bảo tàng Gốm, Đền Mẫu"
+              value={formData.nearby_landmarks}
+              onChange={(e) => handleChange('nearby_landmarks', e.target.value)}
+            />
+          </div>
+
+          <div className="form-group-luxury full-width">
+            <label className="field-label">Hướng dẫn di chuyển & lưu ý tham quan</label>
+            <textarea
+              rows={3}
+              className="field-textarea-luxury"
+              placeholder="Hướng dẫn đường đi, bãi đỗ xe, gợi ý trang phục hoặc lưu ý cho du khách..."
+              value={formData.travel_guide}
+              onChange={(e) => handleChange('travel_guide', e.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 6. SECTION 05: TRẠNG THÁI */}
+      <div className="village-section-card">
+        <div className="section-title-wrap">
+          <div className="section-step-number">05</div>
+          <div>
+            <h3 className="section-heading">Trạng thái hiển thị</h3>
+            <p className="section-desc">
+              Trạng thái phê duyệt chính thức của làng nghề trên hệ thống LocalCraft
+            </p>
+          </div>
+        </div>
+
+        <div className="form-fields-grid">
+          <div className="form-group-luxury full-width">
+            <label className="field-label">Trạng thái hiện tại</label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 14px', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '4px 12px',
+                  borderRadius: 999,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  background: formData.status === 'ACTIVE' ? '#dcfce7' : '#f1f5f9',
+                  color: formData.status === 'ACTIVE' ? '#166534' : '#475569',
+                }}
+              >
+                {formData.status === 'ACTIVE' ? '● Đang hoạt động công khai' : '● Đang tạm dừng hiển thị'}
+              </span>
+            </div>
             <span className="field-hint">
-              Khi ở trạng thái ACTIVE, làng nghề sẽ được hiển thị công khai trên hệ thống LOCALCRAFT
+              Trạng thái phê duyệt và hiển thị công khai do Quản trị viên LocalCraft quản lý.
             </span>
           </div>
         </div>

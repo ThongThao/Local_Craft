@@ -283,8 +283,10 @@ class BookingCancelView(generics.GenericAPIView):
             if not (is_admin or is_owner or is_village_owner):
                 return api_error(message="Bạn không có quyền thao tác trên đơn đăng ký này.", status_code=status.HTTP_403_FORBIDDEN)
 
+            if booking.status == WorkshopBooking.BookingStatus.CANCELLED:
+                return api_error(message="Đơn đăng ký đã được hủy trước đó.", status_code=400)
+
             if booking.status in (
-                WorkshopBooking.BookingStatus.CANCELLED,
                 WorkshopBooking.BookingStatus.COMPLETED,
                 WorkshopBooking.BookingStatus.NO_SHOW,
             ):
@@ -332,18 +334,29 @@ class BookingCancelView(generics.GenericAPIView):
             ).update(status=Payment.PaymentRecordStatus.CANCELLED)
 
             refund_pct = None
+            cancelled_by_staff = bool(is_admin or is_village_owner) and not is_owner
             if paid_payment:
-                refund_amount, policy, refund_pct = calculate_workshop_refund_amount(
-                    booking, paid_payment.amount
-                )
-                policy_note = (
-                    f"[Chính sách hoàn {int(refund_pct)}%] {reason}"
-                    if refund_pct is not None and reason
-                    else (reason or "Hủy đặt chỗ workshop đã thanh toán")
-                )
+                if cancelled_by_staff:
+                    refund_amount = paid_payment.amount
+                    policy = None
+                    refund_pct = 100
+                    policy_note = (
+                        f"[Hoàn 100% - Làng nghề hủy đặt chỗ] {reason}"
+                        if reason
+                        else "[Hoàn 100% - Làng nghề hủy đặt chỗ] Làng nghề đã hủy lượt đặt workshop."
+                    )
+                else:
+                    refund_amount, policy, refund_pct = calculate_workshop_refund_amount(
+                        booking, paid_payment.amount
+                    )
+                    policy_note = (
+                        f"[Chính sách hoàn {int(refund_pct)}%] {reason}"
+                        if refund_pct is not None and reason
+                        else (reason or "Hủy đặt chỗ workshop đã thanh toán")
+                    )
                 create_or_update_refund_request(
                     payment=paid_payment,
-                    requested_by=request.user,
+                    requested_by=booking.user,
                     reason=policy_note,
                     bank_name=bank_name,
                     bank_account_number=bank_account_number,
@@ -357,19 +370,24 @@ class BookingCancelView(generics.GenericAPIView):
                     booking.user,
                     notification_type='BOOKING_CANCELLED',
                     title=f"Đã hủy đặt chỗ {booking.booking_code}",
-                    message=f"Lượt đặt workshop \"{booking.session.workshop.workshop_name}\" đã được hủy thành công.",
+                    message=(
+                        f"Làng nghề đã hủy lượt đặt workshop \"{booking.session.workshop.workshop_name}\" ({booking.booking_code})."
+                        if cancelled_by_staff
+                        else f"Lượt đặt workshop \"{booking.session.workshop.workshop_name}\" đã được hủy thành công."
+                    ),
                     target_type='BOOKING',
                     target_id=booking.booking_id,
                 )
 
-            notify_village_manager(
-                booking.session.workshop.village,
-                notification_type='BOOKING_CANCELLED',
-                title=f"Khách hủy đặt chỗ {booking.booking_code}",
-                message=f"Khách hàng đã hủy {booking.participant_count} chỗ tại workshop \"{booking.session.workshop.workshop_name}\".",
-                target_type='BOOKING',
-                target_id=booking.booking_id,
-            )
+            if not cancelled_by_staff:
+                notify_village_manager(
+                    booking.session.workshop.village,
+                    notification_type='BOOKING_CANCELLED',
+                    title=f"Khách hủy đặt chỗ {booking.booking_code}",
+                    message=f"Khách hàng đã hủy {booking.participant_count} chỗ tại workshop \"{booking.session.workshop.workshop_name}\".",
+                    target_type='BOOKING',
+                    target_id=booking.booking_id,
+                )
 
         booking = (
             WorkshopBooking.objects.select_related('user', *BOOKING_SELECT_RELATED)
@@ -460,9 +478,13 @@ class VillageBookingStatusView(generics.GenericAPIView):
             user = request.user
             if not user_has_role(user, 'ADMIN'):
                 managed_village = getattr(user, 'managed_village', None)
-                if not managed_village or booking.session.workshop.village_id != managed_village.village_id:
+                if (
+                    not managed_village
+                    or managed_village.status != 'ACTIVE'
+                    or booking.session.workshop.village_id != managed_village.village_id
+                ):
                     return api_error(
-                        message="Bạn chỉ có quyền xử lý lượt đặt chỗ thuộc làng nghề của mình.",
+                        message="Bạn chỉ có quyền xử lý lượt đặt chỗ thuộc làng nghề đang hoạt động của mình.",
                         status_code=403,
                     )
 

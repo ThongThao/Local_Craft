@@ -139,6 +139,7 @@ export interface VendorOrderDto {
   discount_amount: string;
   total_amount: string;
   status: string;
+  payment_method?: string;
   payment_status: string;
   recipient_name: string;
   recipient_phone: string;

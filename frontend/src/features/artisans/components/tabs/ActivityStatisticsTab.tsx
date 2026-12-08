@@ -62,8 +62,12 @@ export const ActivityStatisticsTab: React.FC<ActivityStatisticsTabProps> = ({
   };
 
   // Fetch Dashboard API
+  const latestStatsReqRef = React.useRef(0);
+  const [appliedCustomRange, setAppliedCustomRange] = useState<{ from: string; to: string }>({ from: '', to: '' });
+
   const fetchDashboard = useCallback(
     async (range: AnalyticsTimeRange, fromDate?: string, toDate?: string) => {
+      const reqId = ++latestStatsReqRef.current;
       setIsLoading(true);
       setError(null);
       try {
@@ -74,15 +78,20 @@ export const ActivityStatisticsTab: React.FC<ActivityStatisticsTabProps> = ({
           village_id: villageId,
         });
 
+        if (reqId !== latestStatsReqRef.current) return;
         if (res.success && res.data) {
           setData(res.data);
         } else {
           setError(res.message || 'Không thể tải dữ liệu thống kê làng nghề.');
         }
       } catch (err: any) {
-        setError(err.message || 'Đã có lỗi xảy ra khi kết nối máy chủ.');
+        if (reqId === latestStatsReqRef.current) {
+          setError(err.message || 'Đã có lỗi xảy ra khi kết nối máy chủ.');
+        }
       } finally {
-        setIsLoading(false);
+        if (reqId === latestStatsReqRef.current) {
+          setIsLoading(false);
+        }
       }
     },
     [villageId]
@@ -96,10 +105,10 @@ export const ActivityStatisticsTab: React.FC<ActivityStatisticsTabProps> = ({
     </svg>
   );
 
-  // Initial load
+  // Initial load & range changes (single fetch per change, including CUSTOM)
   useEffect(() => {
-    fetchDashboard(selectedRange, customFrom, customTo);
-  }, [fetchDashboard, selectedRange]);
+    fetchDashboard(selectedRange, appliedCustomRange.from, appliedCustomRange.to);
+  }, [fetchDashboard, selectedRange, appliedCustomRange]);
 
   // Close Custom Date Range modal on Escape key
   useEffect(() => {
@@ -187,15 +196,22 @@ export const ActivityStatisticsTab: React.FC<ActivityStatisticsTabProps> = ({
     }
     setCustomError(null);
     setShowCustomModal(false);
+    setAppliedCustomRange({ from: customFrom, to: customTo });
     setSelectedRange('CUSTOM');
-    fetchDashboard('CUSTOM', customFrom, customTo);
   };
 
-  // Peak Highlight from Chart Points
+  // Peak Highlight from Chart Points (adapts to revenue vs volume metric)
   const peakPoint = useMemo(() => {
     if (!data?.chart_data || data.chart_data.length === 0) return null;
+    if (chartMetric === 'volume') {
+      return [...data.chart_data].reduce(
+        (max, p) =>
+          p.orders_count + p.bookings_count > max.orders_count + max.bookings_count ? p : max,
+        data.chart_data[0]
+      );
+    }
     return [...data.chart_data].reduce((max, p) => (p.total_revenue > max.total_revenue ? p : max), data.chart_data[0]);
-  }, [data]);
+  }, [data, chartMetric]);
 
   // Max value for Chart scaling with clean nice steps
   const isCurrency = chartMetric === 'revenue';

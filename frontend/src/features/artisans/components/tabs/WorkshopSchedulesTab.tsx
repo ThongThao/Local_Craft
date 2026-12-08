@@ -200,7 +200,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Load workshops list on mount
+  // Load workshops list on mount / when initialWorkshopId changes (NOT when user changes dropdown!)
   const fetchWorkshops = useCallback(async () => {
     setIsLoadingWorkshops(true);
     try {
@@ -208,11 +208,15 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
       if (res.data) {
         setWorkshops(res.data);
         if (res.data.length > 0) {
-          if (initialWorkshopId && res.data.some((w) => w.workshop_id === initialWorkshopId)) {
-            setSelectedWorkshopId(initialWorkshopId);
-          } else if (!selectedWorkshopId) {
-            setSelectedWorkshopId(res.data[0].workshop_id);
-          }
+          setSelectedWorkshopId((prev) => {
+            if (initialWorkshopId && res.data!.some((w) => w.workshop_id === initialWorkshopId)) {
+              return initialWorkshopId;
+            }
+            if (prev && res.data!.some((w) => w.workshop_id === prev)) {
+              return prev;
+            }
+            return res.data![0].workshop_id;
+          });
         }
       }
     } catch (err: any) {
@@ -221,7 +225,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
     } finally {
       setIsLoadingWorkshops(false);
     }
-  }, [initialWorkshopId, selectedWorkshopId, showToast]);
+  }, [initialWorkshopId, showToast]);
 
   useEffect(() => {
     fetchWorkshops();
@@ -397,10 +401,12 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
       };
 
       const res = await workshopsApi.createSession(selectedWorkshopId, payload);
-      if (res.data) {
+      if (res.success && res.data) {
         showToast?.('Tạo buổi workshop thành công!');
         setIsCreateModalOpen(false);
         fetchSessions();
+      } else {
+        setFormError(res.message || 'Không thể tạo buổi workshop.');
       }
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || 'Lỗi khi tạo buổi workshop';
@@ -449,10 +455,12 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
       };
 
       const res = await workshopsApi.updateSession(editingSession.session_id, payload);
-      if (res.data) {
+      if (res.success && res.data) {
         showToast?.('Cập nhật buổi workshop thành công!');
         setIsEditModalOpen(false);
         fetchSessions();
+      } else {
+        setFormError(res.message || 'Không thể cập nhật buổi workshop.');
       }
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || 'Lỗi khi cập nhật buổi workshop';
@@ -669,7 +677,12 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
               type="button"
               className="v10-btn-add-artisan"
               onClick={openCreateModal}
-              title="Mở biểu mẫu lên lịch buổi workshop mới (V10)"
+              disabled={!selectedWorkshopId || isLoadingWorkshops}
+              title={
+                !selectedWorkshopId
+                  ? 'Hãy tạo ít nhất một workshop trước khi lên lịch'
+                  : 'Mở biểu mẫu lên lịch buổi workshop mới (V10)'
+              }
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <line x1="12" y1="5" x2="12" y2="19" />
@@ -864,7 +877,10 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
             <tbody>
               {filteredSessions.map((s, idx) => {
                 const remaining = Math.max(0, s.capacity - s.booked_participants);
-                const percent = Math.min(100, Math.round((s.booked_participants / s.capacity) * 100));
+                const percent =
+                  s.capacity > 0
+                    ? Math.min(100, Math.round((s.booked_participants / s.capacity) * 100))
+                    : 0;
 
                 return (
                   <tr key={s.session_id} className={`v10-row ${s.status === 'CANCELLED' ? 'cancelled-row' : ''}`}>
@@ -1232,7 +1248,6 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                   <option value="OPEN">Mở đăng ký</option>
                   <option value="FULL">Đã kín chỗ</option>
                   <option value="COMPLETED">Đã kết thúc</option>
-                  <option value="CANCELLED">Hủy buổi</option>
                 </select>
               </div>
 

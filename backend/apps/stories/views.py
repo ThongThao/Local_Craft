@@ -88,7 +88,7 @@ class CraftStoryListView(generics.ListCreateAPIView):
 
     def get_permissions(self):
         if self.request.method == 'POST':
-            return [permissions.IsAuthenticated(), IsCraftVillage()]
+            return [permissions.IsAuthenticated(), IsVillageManager()]
         return [permissions.AllowAny()]
 
     def get_queryset(self):

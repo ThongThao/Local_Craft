@@ -428,7 +428,7 @@ class VillageAnalyticsService:
         span_days = (end_dt - start_dt).days
         is_daily = span_days <= 35
 
-        # 1. Product revenue from paid orders in period
+        # 1. Product revenue & completed order count from orders in period
         prod_rows = Order.objects.filter(
             village=village,
             payment_status=Order.PaymentStatus.PAID,
@@ -436,10 +436,11 @@ class VillageAnalyticsService:
             created_at__lte=end_dt,
         ).exclude(
             status=Order.OrderStatus.CANCELLED
-        ).values('created_at', 'total_amount')
+        ).values('created_at', 'total_amount', 'status')
 
         prod_rev_map = {}
         prod_count_map = {}
+        completed_orders_map = {}
         for row in prod_rows:
             dt = row.get('created_at')
             if not dt:
@@ -449,6 +450,8 @@ class VillageAnalyticsService:
             b_key = dt.strftime('%Y-%m-%d' if is_daily else '%Y-%m')
             prod_rev_map[b_key] = prod_rev_map.get(b_key, 0.0) + float(row.get('total_amount') or 0)
             prod_count_map[b_key] = prod_count_map.get(b_key, 0) + 1
+            if row.get('status') == Order.OrderStatus.COMPLETED:
+                completed_orders_map[b_key] = completed_orders_map.get(b_key, 0) + 1
 
         # 2. Workshop revenue from successful payments in period
         wk_rows = Payment.objects.filter(
@@ -470,6 +473,23 @@ class VillageAnalyticsService:
             wk_rev_map[b_key] = wk_rev_map.get(b_key, 0.0) + float(row.get('amount') or 0)
             wk_count_map[b_key] = wk_count_map.get(b_key, 0) + 1
 
+        # Real attended participants per bucket (COMPLETED bookings)
+        attended_rows = WorkshopBooking.objects.filter(
+            session__workshop__village=village,
+            status=WorkshopBooking.BookingStatus.COMPLETED,
+            created_at__gte=start_dt,
+            created_at__lte=end_dt,
+        ).values('created_at', 'participant_count')
+        attended_map = {}
+        for row in attended_rows:
+            dt = row.get('created_at')
+            if not dt:
+                continue
+            if timezone.is_aware(dt):
+                dt = timezone.localtime(dt)
+            b_key = dt.strftime('%Y-%m-%d' if is_daily else '%Y-%m')
+            attended_map[b_key] = attended_map.get(b_key, 0) + int(row.get('participant_count') or 0)
+
         # 3. Generate seamless points from start to end
         chart_points = []
         if is_daily:
@@ -489,7 +509,9 @@ class VillageAnalyticsService:
                     'workshop_revenue': w_rev,
                     'total_revenue': p_rev + w_rev,
                     'orders_count': o_cnt,
+                    'completed_orders_count': completed_orders_map.get(k, 0),
                     'bookings_count': b_cnt,
+                    'attended_participants_count': attended_map.get(k, 0),
                 })
                 curr += timedelta(days=1)
         else:
@@ -509,7 +531,9 @@ class VillageAnalyticsService:
                     'workshop_revenue': w_rev,
                     'total_revenue': p_rev + w_rev,
                     'orders_count': o_cnt,
+                    'completed_orders_count': completed_orders_map.get(k, 0),
                     'bookings_count': b_cnt,
+                    'attended_participants_count': attended_map.get(k, 0),
                 })
                 # Move to next month
                 if curr.month == 12:

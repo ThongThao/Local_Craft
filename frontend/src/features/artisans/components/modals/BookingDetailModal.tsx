@@ -220,13 +220,17 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
 
   const getPaymentStatusBadge = (status?: string) => {
     switch (status) {
+      case 'SUCCESS':
       case 'COMPLETED':
       case 'PAID':
         return <span style={{ color: '#047857', background: '#ecfdf5', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #a7f3d0' }}>Đã thanh toán</span>;
       case 'PENDING':
         return <span style={{ color: '#d97706', background: '#fffbeb', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #fde68a' }}>Chờ thanh toán</span>;
       case 'FAILED':
-        return <span style={{ color: '#dc2626', background: '#fef2f2', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #fecaca' }}>Thất bại</span>;
+      case 'CANCELLED':
+        return <span style={{ color: '#dc2626', background: '#fef2f2', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #fecaca' }}>{status === 'CANCELLED' ? 'Đã hủy' : 'Thất bại'}</span>;
+      case 'PARTIALLY_REFUNDED':
+        return <span style={{ color: '#6d28d9', background: '#f5f3ff', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #ddd6fe' }}>Hoàn một phần</span>;
       case 'REFUNDED':
         return <span style={{ color: '#7c3aed', background: '#f5f3ff', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #ddd6fe' }}>Đã hoàn tiền</span>;
       default:

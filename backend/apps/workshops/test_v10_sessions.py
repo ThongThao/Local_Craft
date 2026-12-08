@@ -318,7 +318,14 @@ class WorkshopSessionV10Tests(TestCase):
         self.assertEqual(res2.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('Không đủ chỗ trống', str(res2.data))
 
-        # Book exactly 1 participant -> reaches full capacity
+        # Book exactly 1 participant (by a second tourist so overlapping-session rule doesn't block) -> reaches full capacity
+        tourist_2 = User.objects.create(
+            email='tourist2_cap@example.com',
+            full_name='Tourist 2',
+            status='ACTIVE',
+        )
+        UserRole.objects.create(user=tourist_2, role=self.role_tourist)
+        self.client.force_authenticate(user=tourist_2)
         res3 = self.client.post('/api/v1/bookings/', {
             'session_id': session.session_id,
             'participant_count': 1

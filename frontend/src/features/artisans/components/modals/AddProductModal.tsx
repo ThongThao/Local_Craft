@@ -271,6 +271,16 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
       errors.basePrice = 'Giá tham khảo không được là số âm.';
     }
 
+    // Cover Image: validate URL format & block blob:
+    const trimmedCover = coverImageUrl.trim();
+    if (!trimmedCover) {
+      errors.coverImageUrl = 'Vui lòng tải lên hoặc nhập đường dẫn ảnh bìa sản phẩm.';
+    } else if (trimmedCover.startsWith('blob:')) {
+      errors.coverImageUrl = 'Ảnh đang tải lên chưa hoàn tất. Vui lòng chờ hoặc tải lại.';
+    } else if (!/^https?:\/\/.+/i.test(trimmedCover)) {
+      errors.coverImageUrl = 'Đường dẫn ảnh bìa phải bắt đầu bằng http:// hoặc https://';
+    }
+
     // Description: Required
     if (!description.trim()) {
       errors.description = 'Mô tả chi tiết sản phẩm không được để trống.';
@@ -293,7 +303,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
       artisan: Number(artisanId),
       base_price: Number(basePrice),
       description: description.trim(),
-      cover_image_url: coverImageUrl.trim() || undefined,
+      cover_image_url: (coverImageUrl.trim() || null) as any,
       status: targetStatus,
     };
 
@@ -652,14 +662,14 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                       </div>
                     )}
 
-                    {uploadError && (
+                    {(uploadError || formErrors.coverImageUrl) && (
                       <div className="v06-field-error">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
                         </svg>
-                        <span>{uploadError}</span>
+                        <span>{uploadError || formErrors.coverImageUrl}</span>
                       </div>
                     )}
 

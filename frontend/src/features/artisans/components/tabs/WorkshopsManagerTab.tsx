@@ -1194,7 +1194,12 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
       {deletingWorkshop && (
         <div
           className="artisan-modal-overlay"
-          onClick={() => !isDeleting && setDeletingWorkshop(null)}
+          onClick={() => {
+            if (!isDeleting) {
+              setDeletingWorkshop(null);
+              setDeleteError(null);
+            }
+          }}
           role="dialog"
           aria-modal="true"
         >

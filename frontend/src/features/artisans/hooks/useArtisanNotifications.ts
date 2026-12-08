@@ -60,22 +60,61 @@ export function useArtisanNotifications(isDropdownOpen: boolean = false) {
     }
   }, [isDropdownOpen, filter, fetchNotifications]);
 
-  // 3. Smart polling: check every 30 seconds if tab is active
+  // 3. Realtime Server-Sent Events (SSE) stream (single connection per mount, never torn down on dropdown toggle)
   useEffect(() => {
+    const streamUrl = notificationsApi.getStreamUrl();
+    let es: EventSource | null = null;
+    if (streamUrl && typeof EventSource !== 'undefined') {
+      try {
+        es = new EventSource(streamUrl);
+        es.addEventListener('notification', (ev) => {
+          try {
+            const incoming = JSON.parse((ev as MessageEvent).data) as NotificationDto;
+            setNotifications((prev) => {
+              if (prev.some((n) => n.notification_id === incoming.notification_id)) return prev;
+              return [incoming, ...prev];
+            });
+            setTotalCount((c) => c + 1);
+            if (!incoming.is_read) {
+              setUnreadCount((c) => c + 1);
+            }
+          } catch {
+            // ignore malformed event
+          }
+        });
+      } catch {
+        es = null;
+      }
+    }
+    return () => {
+      es?.close();
+    };
+  }, []);
+
+  // 3b. Cross-component sync & fallback 60s polling
+  useEffect(() => {
+    const onSync = () => {
+      if (isDropdownOpen) {
+        fetchNotifications(filter);
+      } else {
+        fetchUnreadCount();
+      }
+    };
+    window.addEventListener('lc:artisan-notifications-sync', onSync);
+
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') {
-        if (isDropdownOpen) {
-          fetchNotifications(filter);
-        } else {
-          fetchUnreadCount();
-        }
+        onSync();
       }
-    }, 30000);
+    }, 60000);
 
-    return () => clearInterval(interval);
+    return () => {
+      window.removeEventListener('lc:artisan-notifications-sync', onSync);
+      clearInterval(interval);
+    };
   }, [isDropdownOpen, filter, fetchNotifications, fetchUnreadCount]);
 
-  // 4. Focus / Visibility change listener
+  // 4. Focus / Visibility change listener (visibilitychange belongs on document)
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
@@ -87,33 +126,41 @@ export function useArtisanNotifications(isDropdownOpen: boolean = false) {
       }
     };
 
-    window.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('focus', handleVisibilityChange);
     return () => {
-      window.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', handleVisibilityChange);
     };
   }, [isDropdownOpen, filter, fetchNotifications, fetchUnreadCount]);
 
   // 5. Actions: Mark single as read (Optimistic)
-  const markAsRead = useCallback(async (id: number) => {
-    // Optimistic UI update
+  const markAsRead = useCallback(async (id: number): Promise<boolean> => {
+    const wasUnread = notifications.some((n) => n.notification_id === id && !n.is_read);
     setNotifications((prev) =>
       prev.map((n) => (n.notification_id === id ? { ...n, is_read: true, read_at: new Date().toISOString() } : n))
     );
-    setUnreadCount((prev) => Math.max(0, prev - 1));
+    if (wasUnread) {
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    }
 
     try {
-      await notificationsApi.markAsRead(id);
+      const res = await notificationsApi.markAsRead(id);
+      if (res && res.success === false) {
+        fetchNotifications(filter);
+        return false;
+      }
+      window.dispatchEvent(new CustomEvent('lc:artisan-notifications-sync'));
+      return true;
     } catch {
-      // Re-sync on failure
       fetchNotifications(filter);
+      return false;
     }
-  }, [filter, fetchNotifications]);
+  }, [notifications, filter, fetchNotifications]);
 
   // 6. Action: Mark all as read (Optimistic)
-  const markAllAsRead = useCallback(async () => {
-    if (unreadCount === 0 || isUpdating) return;
+  const markAllAsRead = useCallback(async (): Promise<boolean> => {
+    if (unreadCount === 0 || isUpdating) return false;
     setIsUpdating(true);
 
     const nowIso = new Date().toISOString();
@@ -121,17 +168,23 @@ export function useArtisanNotifications(isDropdownOpen: boolean = false) {
     setUnreadCount(0);
 
     try {
-      await notificationsApi.markAllAsRead();
+      const res = await notificationsApi.markAllAsRead();
+      if (res && res.success === false) {
+        fetchNotifications(filter);
+        return false;
+      }
+      window.dispatchEvent(new CustomEvent('lc:artisan-notifications-sync'));
+      return true;
     } catch {
-      // Re-sync on failure
       fetchNotifications(filter);
+      return false;
     } finally {
       setIsUpdating(false);
     }
   }, [unreadCount, isUpdating, filter, fetchNotifications]);
 
   // 7. Action: Delete single notification
-  const deleteNotification = useCallback(async (id: number) => {
+  const deleteNotification = useCallback(async (id: number): Promise<boolean> => {
     const target = notifications.find((n) => n.notification_id === id);
     setNotifications((prev) => prev.filter((n) => n.notification_id !== id));
     setTotalCount((prev) => Math.max(0, prev - 1));
@@ -140,9 +193,16 @@ export function useArtisanNotifications(isDropdownOpen: boolean = false) {
     }
 
     try {
-      await notificationsApi.delete(id);
+      const res = await notificationsApi.delete(id);
+      if (res && res.success === false) {
+        fetchNotifications(filter);
+        return false;
+      }
+      window.dispatchEvent(new CustomEvent('lc:artisan-notifications-sync'));
+      return true;
     } catch {
       fetchNotifications(filter);
+      return false;
     }
   }, [notifications, filter, fetchNotifications]);
 

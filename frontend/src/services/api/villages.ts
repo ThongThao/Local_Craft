@@ -8,10 +8,23 @@ export interface UpdateVillagePayload {
   province?: string;
   district?: string;
   address?: string;
-  latitude?: number | string;
-  longitude?: number | string;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
   cover_image_url?: string;
   status?: string;
+  tagline?: string;
+  heritage_badge?: string;
+  founded_era?: string;
+  about_headline?: string;
+  craft_specialty?: string;
+  craft_specialty_note?: string;
+  signature_feature?: string;
+  signature_feature_note?: string;
+  location_highlight?: string;
+  nearby_landmarks?: string;
+  opening_hours?: string;
+  best_visit_time?: string;
+  travel_guide?: string;
 }
 
 export const villagesApi = {

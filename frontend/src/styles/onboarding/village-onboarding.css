@@ -13,14 +13,14 @@
 
 .vonb-main {
   flex: 1;
-  padding: 104px 0 84px;
+  padding: 0 0 48px;
 }
 
 .vonb-container {
   width: 100%;
-  max-width: 1000px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0;
 }
 
 /* Toast Notification */

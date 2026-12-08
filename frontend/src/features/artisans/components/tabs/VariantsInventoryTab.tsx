@@ -359,8 +359,9 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
   const handleSaveInventory = async () => {
     if (!inventoryModal.variant) return;
 
-    const qty = Number(inventoryModal.quantity);
-    if (isNaN(qty) || qty < 0) {
+    const rawQty = String(inventoryModal.quantity ?? '').trim();
+    const qty = Number(rawQty);
+    if (rawQty === '' || isNaN(qty) || !Number.isInteger(qty) || qty < 0) {
       setInventoryModal((prev) => ({ ...prev, error: 'Số lượng tồn kho phải là số nguyên lớn hơn hoặc bằng 0.' }));
       return;
     }
@@ -443,8 +444,9 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
       return;
     }
 
-    const numPrice = Number(price);
-    if (isNaN(numPrice) || numPrice < 0) {
+    const rawPrice = String(price ?? '').trim();
+    const numPrice = Number(rawPrice);
+    if (rawPrice === '' || isNaN(numPrice) || numPrice < 0) {
       setVariantFormModal((prev) => ({ ...prev, error: 'Giá bán phải là số hợp lệ và lớn hơn hoặc bằng 0.' }));
       return;
     }
@@ -498,11 +500,11 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
         const payload: UpdateVariantPayload = {
           sku: trimmedSku,
           variant_name: trimmedName,
-          color: color.trim() || undefined,
-          size: size.trim() || undefined,
-          attributes: Object.keys(attributesObj).length > 0 ? attributesObj : undefined,
+          color: color.trim(),
+          size: size.trim(),
+          attributes: attributesObj,
           price: numPrice,
-          weight_gram: numWeight,
+          weight_gram: numWeight ?? (null as any),
           is_active,
         };
 

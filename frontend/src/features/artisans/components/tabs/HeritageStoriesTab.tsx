@@ -69,8 +69,17 @@ export const HeritageStoriesTab: React.FC<HeritageStoriesTabProps> = ({
     }
   }, [villageId]);
 
+  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
+  const latestStoriesReqRef = React.useRef(0);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => window.clearTimeout(t);
+  }, [searchTerm]);
+
   // Load Stories List
   const loadStories = useCallback(async () => {
+    const reqId = ++latestStoriesReqRef.current;
     setIsLoading(true);
     setError(null);
     try {
@@ -78,26 +87,35 @@ export const HeritageStoriesTab: React.FC<HeritageStoriesTabProps> = ({
         village_id: villageId,
         status: selectedStatus,
         artisan_id: selectedArtisanId ? Number(selectedArtisanId) : undefined,
-        search: searchTerm.trim() || undefined,
+        search: debouncedSearch.trim() || undefined,
       });
 
+      if (reqId !== latestStoriesReqRef.current) return;
       if (res.success && Array.isArray(res.data)) {
         setStories(res.data);
       } else {
         setError(res.message || 'Không thể tải danh sách câu chuyện.');
       }
     } catch {
-      setError('Lỗi kết nối khi tải danh sách câu chuyện.');
+      if (reqId === latestStoriesReqRef.current) {
+        setError('Lỗi kết nối khi tải danh sách câu chuyện.');
+      }
     } finally {
-      setIsLoading(false);
+      if (reqId === latestStoriesReqRef.current) {
+        setIsLoading(false);
+      }
     }
-  }, [villageId, selectedStatus, selectedArtisanId, searchTerm]);
+  }, [villageId, selectedStatus, selectedArtisanId, debouncedSearch]);
 
-  // Initial load
+  // Summary only reloads on villageId change (not on search keystroke)
   useEffect(() => {
     loadSummary();
+  }, [loadSummary]);
+
+  // Stories list reloads when filters / debounced search change
+  useEffect(() => {
     loadStories();
-  }, [loadSummary, loadStories]);
+  }, [loadStories]);
 
   // Actions
   const handleOpenCreate = () => {

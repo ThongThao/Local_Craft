@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Navbar, { NavbarSectionKey } from '@/components/layout/Navbar';
-import Footer, { FooterSectionKey } from '@/components/layout/Footer';
+import pavilionEmblem from '@/assets/Logo/LocalCraft Pavilion Emblem.png';
 import VnAddressFields from '@/components/ui/VnAddressSelector';
+import VillageAccountTab from '@/features/artisans/components/tabs/VillageAccountTab';
 import {
   discoveryApi,
   uploadApi,
@@ -21,8 +21,11 @@ export interface VillageOnboardingPageProps {
   onNavigateToRegister?: () => void;
   onSelectVillage?: (slugOrId: string | number) => void;
   onVillageSubmitted?: (village: VillageDto) => void;
+  onProfileUpdated?: (updated: { fullName?: string; avatarUrl?: string }) => void;
   onLogout?: () => void;
   isLoggedIn?: boolean;
+  authLoading?: boolean;
+  initialViewMode?: 'village' | 'account';
   currentUser?: {
     email?: string;
     fullName?: string;
@@ -168,18 +171,17 @@ const formatDateTimeVN = (iso?: string | null): string => {
 export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
   onBackToHome,
   onNavigateToExplore,
-  onNavigateToVillages,
-  onNavigateToProducts,
-  onNavigateToWorkshops,
-  onNavigateToProfile,
-  onNavigateToLogin,
   onNavigateToRegister,
   onSelectVillage,
   onVillageSubmitted,
+  onProfileUpdated,
   onLogout,
-  isLoggedIn = true,
+  authLoading = false,
+  initialViewMode = 'village',
   currentUser,
 }) => {
+  const [viewMode, setViewMode] = useState<'village' | 'account'>(initialViewMode);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [existingVillage, setExistingVillage] = useState<VillageDto | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -230,12 +232,13 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
   }, []);
 
   useEffect(() => {
+    if (authLoading) return;
     if (!canOnboardVillage) {
       setLoading(false);
       return;
     }
     fetchMyVillage();
-  }, [canOnboardVillage, fetchMyVillage]);
+  }, [authLoading, canOnboardVillage, fetchMyVillage]);
 
   const updateField = <K extends keyof VillageFormState>(key: K, value: VillageFormState[K]) => {
     setForm((prev) => {
@@ -336,9 +339,14 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
   };
 
   const handleJumpStep = (target: OnboardingStep) => {
-    if (target > step && !validateStep(step)) {
-      showToast('Vui lòng điền các trường bắt buộc ở bước hiện tại trước.', 'error');
-      return;
+    if (target > step) {
+      for (let s = step; s < target; s += 1) {
+        if (!validateStep(s as OnboardingStep)) {
+          setStep(s as OnboardingStep);
+          showToast(`Vui lòng hoàn thành các trường bắt buộc ở Bước ${s} trước.`, 'error');
+          return;
+        }
+      }
     }
     setStep(target);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -434,37 +442,9 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
     return { checks, doneCount, total: checks.length, percent };
   }, [form]);
 
-  const handleNavbarSection = (section: NavbarSectionKey) => {
-    if (section === 'villages') {
-      onNavigateToVillages?.();
-      return;
-    }
-    if (section === 'products') {
-      onNavigateToProducts?.();
-      return;
-    }
-    if (section === 'workshops') {
-      onNavigateToWorkshops?.();
-      return;
-    }
-    onNavigateToExplore?.(section as ExploreSectionTarget);
-  };
-
-  const handleFooterSection = (section: FooterSectionKey) => {
-    if (section === 'villages') {
-      onNavigateToVillages?.();
-      return;
-    }
-    if (section === 'products') {
-      onNavigateToProducts?.();
-      return;
-    }
-    if (section === 'workshops') {
-      onNavigateToWorkshops?.();
-      return;
-    }
-    onNavigateToExplore?.(section as ExploreSectionTarget);
-  };
+  useEffect(() => {
+    setViewMode(initialViewMode);
+  }, [initialViewMode]);
 
   const fullAddressPreview = [form.address.trim(), form.district.trim(), form.province.trim()]
     .filter(Boolean)
@@ -676,7 +656,7 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
           <button
             type="button"
             className="vonb-btn-ghost"
-            onClick={() => onNavigateToProfile?.()}
+            onClick={() => setViewMode('account')}
           >
             ← Quản lý tài khoản cá nhân
           </button>
@@ -692,27 +672,271 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
     );
   };
 
-  return (
-    <div className="vonb-page">
-      <Navbar
-        onBackToHome={onBackToHome}
-        onNavigateSection={handleNavbarSection}
-        onOpenLogin={onNavigateToLogin}
-        onOpenProfile={onNavigateToProfile}
-        onLogout={onLogout}
-        isLoggedIn={isLoggedIn}
-        currentUser={currentUser}
-      />
+  const statusCode = (existingVillage?.status || '').toUpperCase();
+  const unitStatusLabel = !existingVillage
+    ? 'Chưa gửi hồ sơ'
+    : statusCode === 'PENDING'
+    ? 'Đang chờ duyệt'
+    : statusCode === 'REJECTED'
+    ? 'Cần bổ sung hồ sơ'
+    : statusCode === 'ACTIVE'
+    ? 'Đã phê duyệt'
+    : 'Tạm dừng hiển thị';
+  const userName = currentUser?.fullName || currentUser?.email || 'Quản lý làng nghề';
+  const avatarChar = userName.trim()[0]?.toUpperCase() || 'Q';
 
+  return (
+    <div className="artisan-v2-container">
       {toast && (
-        <div className={`vonb-toast is-${toast.type}`} role="status" aria-live="polite">
-          <span>{toast.type === 'success' ? '✓' : '!'}</span>
-          <span>{toast.msg}</span>
+        <div className="artisan-toast-banner" role="status" aria-live="polite">
+          <span className="toast-icon">{toast.type === 'success' ? '✓' : '!'}</span>
+          <span className="toast-text">{toast.msg}</span>
         </div>
       )}
 
-      <main className="vonb-main">
-        <div className="vonb-container">
+      {/* Mobile Drawer Overlay Backdrop */}
+      {mobileSidebarOpen && (
+        <div
+          className="artisan-v2-sidebar-backdrop active"
+          onClick={() => setMobileSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Left Sidebar — Unified with ArtisanSidebar */}
+      <aside className={`artisan-v2-sidebar ${mobileSidebarOpen ? 'mobile-open' : ''}`}>
+        <div className="artisan-v2-sidebar-brand-row">
+          <div
+            className="artisan-v2-sidebar-brand"
+            onClick={() => {
+              setViewMode('village');
+              setMobileSidebarOpen(false);
+            }}
+            role="button"
+            tabIndex={0}
+          >
+            <div className="artisan-v2-brand-emblem" style={{ background: '#FCF9F3', padding: 4, overflow: 'hidden' }}>
+              <img
+                src={pavilionEmblem}
+                alt="LocalCraft"
+                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+              />
+            </div>
+            <div className="artisan-v2-brand-texts">
+              <span className="artisan-v2-brand-title">LocalCraft</span>
+              <span className="artisan-v2-brand-tagline">TINH HOA DI SẢN</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="artisan-v2-sidebar-close-btn"
+            onClick={() => setMobileSidebarOpen(false)}
+            title="Đóng menu"
+            aria-label="Đóng menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Unit Status Card */}
+        <div className="artisan-v2-unit-card">
+          <div className="artisan-v2-unit-label">ĐƠN VỊ LÀNG NGHỀ</div>
+          <div className="artisan-v2-unit-title">
+            {existingVillage?.village_name || 'Chưa khởi tạo hồ sơ'}
+          </div>
+          <div className="artisan-v2-unit-meta">
+            <span
+              className="artisan-v2-unit-dot"
+              style={{
+                background:
+                  statusCode === 'REJECTED'
+                    ? '#EF4444'
+                    : statusCode === 'PENDING'
+                    ? '#F59E0B'
+                    : '#EBC69B',
+              }}
+            />
+            <span className="artisan-v2-unit-sub">{unitStatusLabel}</span>
+          </div>
+        </div>
+
+        {/* Navigation Menu */}
+        <nav className="artisan-v2-nav-menu">
+          <div className="sidebar-group-block">
+            <div className="sidebar-group-title">KHỞI TẠO & PHÊ DUYỆT</div>
+            <div className="sidebar-group-items">
+              <button
+                type="button"
+                className={`artisan-v2-nav-item ${viewMode === 'village' ? 'active' : ''}`}
+                onClick={() => setViewMode('village')}
+              >
+                <span className="artisan-v2-nav-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                  </svg>
+                </span>
+                <span className="artisan-v2-nav-label">
+                  {existingVillage ? 'Trạng thái phê duyệt' : 'Đăng ký hồ sơ làng nghề'}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="sidebar-group-block">
+            <div className="sidebar-group-title">HỆ THỐNG</div>
+            <div className="sidebar-group-items">
+              <button
+                type="button"
+                className={`artisan-v2-nav-item ${viewMode === 'account' ? 'active' : ''}`}
+                onClick={() => setViewMode('account')}
+              >
+                <span className="artisan-v2-nav-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </span>
+                <span className="artisan-v2-nav-label">Tài khoản quản lý</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Locked Portal Preview Notice */}
+          <div
+            style={{
+              margin: '16px 12px 0',
+              padding: '12px 14px',
+              borderRadius: 12,
+              background: 'rgba(255, 255, 255, 0.06)',
+              border: '1px dashed rgba(235, 198, 155, 0.28)',
+              fontSize: 12,
+              lineHeight: 1.55,
+              color: 'rgba(252, 249, 243, 0.72)',
+            }}
+          >
+            <strong style={{ display: 'block', color: '#F7D8B5', marginBottom: 4 }}>
+              Cổng vận hành đang khóa
+            </strong>
+            Các mục Sản phẩm, Workshop, Đơn hàng, Nghệ nhân và Thống kê sẽ tự động mở khóa ngay sau khi hồ sơ Làng nghề được Quản trị viên phê duyệt.
+          </div>
+        </nav>
+
+        <div className="artisan-v2-sidebar-footer" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {onBackToHome && (
+            <button
+              type="button"
+              onClick={onBackToHome}
+              style={{
+                width: '100%',
+                padding: '9px 12px',
+                borderRadius: 10,
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                background: 'rgba(255, 255, 255, 0.06)',
+                color: 'rgba(252, 249, 243, 0.88)',
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              ← Về trang chủ LocalCraft
+            </button>
+          )}
+        </div>
+      </aside>
+
+      {/* Right Content Wrapper — Unified with ArtisanDashboardPage */}
+      <div className="artisan-v2-content-wrap">
+        <header className="artisan-v2-topbar" role="banner">
+          <div className="artisan-v2-topbar-left">
+            <button
+              type="button"
+              className="artisan-v2-mobile-toggle-btn"
+              onClick={() => setMobileSidebarOpen((prev) => !prev)}
+              title="Mở menu điều hướng"
+              aria-label="Mở menu điều hướng"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: '#64706C' }}>
+              <span style={{ fontWeight: 600, color: '#8A928F' }}>
+                {viewMode === 'account' ? 'Hệ thống' : 'Khởi tạo Làng nghề'}
+              </span>
+              <span style={{ color: '#C4BCB0' }}>/</span>
+              <span style={{ fontWeight: 700, color: '#002720' }}>
+                {viewMode === 'account'
+                  ? 'Tài khoản quản lý'
+                  : existingVillage
+                  ? 'Trạng thái phê duyệt hồ sơ'
+                  : 'Đăng ký hồ sơ làng nghề'}
+              </span>
+            </div>
+          </div>
+
+          <div className="artisan-v2-topbar-right">
+            <div
+              className="artisan-v2-user-pill"
+              onClick={() => setViewMode('account')}
+              role="button"
+              tabIndex={0}
+              title="Tài khoản quản lý"
+            >
+              <div className="artisan-v2-user-texts">
+                <span className="user-name">{userName}</span>
+                <span className="user-role">Quản lý làng nghề</span>
+              </div>
+              <div className="artisan-v2-user-avatar">
+                {currentUser?.avatarUrl ? (
+                  <img
+                    src={currentUser.avatarUrl}
+                    alt={userName}
+                    style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <span>{avatarChar}</span>
+                )}
+              </div>
+            </div>
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                style={{
+                  padding: '8px 12px',
+                  borderRadius: 9,
+                  border: '1px solid #E5D9D5',
+                  background: '#FFF7F5',
+                  color: '#991B1B',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Đăng xuất
+              </button>
+            )}
+          </div>
+        </header>
+
+        <main className="artisan-v2-main-content">
+          <div className="vonb-container" style={{ maxWidth: 1080, padding: 0 }}>
+          {viewMode === 'account' ? (
+            <VillageAccountTab
+              villageName={existingVillage?.village_name}
+              villageStatus={existingVillage?.status || null}
+              onProfileUpdated={onProfileUpdated}
+              onNavigateToVillageProfile={() => setViewMode('village')}
+              showToast={(msg) => showToast(msg, 'success')}
+            />
+          ) : (
+          <>
           {/* Hero Header */}
           <header className="vonb-hero">
             <div className="vonb-hero-top">
@@ -720,7 +944,7 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
                 <span className="vonb-eyebrow-dot" />
                 <span>
                   {existingVillage
-                    ? 'HỒ SƠ ĐẠI DIỆN LÀNG NGHỀ'
+                    ? 'TRẠNG THÁI PHÊ DUYỆT LÀNG NGHỀ'
                     : 'KHỞI TẠO HỒ SƠ LÀNG NGHỀ · BƯỚC 2 / 2'}
                 </span>
               </div>
@@ -740,9 +964,9 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
                 <button
                   type="button"
                   className="vonb-back-link"
-                  onClick={() => onNavigateToProfile?.()}
+                  onClick={() => setViewMode('account')}
                 >
-                  Để sau, về hồ sơ cá nhân →
+                  Để sau, xem tài khoản quản lý →
                 </button>
               )}
             </div>
@@ -766,7 +990,7 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
           </header>
 
           {/* Loading */}
-          {loading ? (
+          {authLoading || loading ? (
             <div className="vonb-loading-card">
               <div className="vonb-spinner" />
               <p>Đang tải hồ sơ Làng nghề của bạn...</p>
@@ -1540,10 +1764,11 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
               </div>
             </div>
           )}
-        </div>
-      </main>
-
-      <Footer onNavigateSection={handleFooterSection} />
+          </>
+          )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 };

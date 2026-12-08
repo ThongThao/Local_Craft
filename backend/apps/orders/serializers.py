@@ -634,4 +634,15 @@ class VendorOrderSerializer(OrderSerializer):
 
 
 class VendorOrderDetailSerializer(VendorOrderSerializer):
-    pass
+    payments = PaymentBriefSerializer(many=True, read_only=True)
+    refunds = serializers.SerializerMethodField()
+
+    class Meta(VendorOrderSerializer.Meta):
+        fields = VendorOrderSerializer.Meta.fields + ['payments', 'refunds']
+
+    def get_refunds(self, obj):
+        all_refunds = []
+        for p in obj.payments.all():
+            all_refunds.extend(list(p.refunds.all()))
+        all_refunds.sort(key=lambda r: r.requested_at or r.refund_id, reverse=True)
+        return RefundBriefSerializer(all_refunds, many=True).data

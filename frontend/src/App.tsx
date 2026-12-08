@@ -21,7 +21,7 @@ import ProfilePage, { ProfileTab } from '@/features/profile';
 import NotificationsPage from '@/features/notifications';
 import { OrderDetailPage } from '@/features/orders';
 import AdminPage, { AdminSectionKey } from '@/features/admin';
-import ArtisanDashboardPage from '@/features/artisans';
+import ArtisanDashboardPage, { DashboardTabKey } from '@/features/artisans';
 import {
   TouristOnboardingPage,
   VillageOnboardingPage,
@@ -213,11 +213,14 @@ export const App: React.FC = () => {
   const [workshopsVillageId, setWorkshopsVillageId] = useState<number | null>(null);
   const [workshopsVisitKey, setWorkshopsVisitKey] = useState<number>(0);
   const [profileInitialTab, setProfileInitialTab] = useState<ProfileTab>('profile');
+  const [artisanInitialTab, setArtisanInitialTab] = useState<DashboardTabKey>('overview');
+  const [villageOnboardingViewMode, setVillageOnboardingViewMode] = useState<'village' | 'account'>('village');
   const [adminInitialSection, setAdminInitialSection] = useState<AdminSectionKey>(() =>
     window.location.pathname.toLowerCase().startsWith('/admin/profile') ? 'profile' : 'dashboard'
   );
 
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  const [authHydrated, setAuthHydrated] = useState<boolean>(() => !getAccessToken());
   const [currentUser, setCurrentUser] = useState<{
     email: string;
     fullName?: string;
@@ -502,11 +505,23 @@ export const App: React.FC = () => {
     const handleNavigateNotifications = () => {
       navigateView('notifications', '/notifications');
     };
-    const handleNavigateVillageOnboarding = () => {
+    const handleNavigateVillageOnboarding = (ev?: Event) => {
+      const custom = ev as CustomEvent<{ viewMode?: 'village' | 'account' } | undefined>;
+      setVillageOnboardingViewMode(custom?.detail?.viewMode || 'village');
       navigateView('village-onboarding', '/village-onboarding');
     };
-    const handleNavigateArtisanDashboard = () => {
-      navigateView('artisan-dashboard', '/artisan-dashboard');
+    const handleNavigateArtisanDashboard = (ev?: Event) => {
+      const custom = ev as CustomEvent<{ tab?: DashboardTabKey } | DashboardTabKey | undefined>;
+      const targetTab: DashboardTabKey =
+        typeof custom?.detail === 'string'
+          ? custom.detail
+          : custom?.detail?.tab || 'overview';
+      setArtisanInitialTab(targetTab);
+      navigateView(
+        'artisan-dashboard',
+        targetTab === 'overview' ? '/artisan-dashboard' : `/artisan-dashboard?tab=${targetTab}`
+      );
+      window.dispatchEvent(new CustomEvent('lc:artisan-set-tab', { detail: { tab: targetTab } }));
     };
     const handleNavigateAdmin = (ev: Event) => {
       const custom = ev as CustomEvent<{ section?: AdminSectionKey } | AdminSectionKey | undefined>;
@@ -576,13 +591,31 @@ export const App: React.FC = () => {
     };
   }, [navigateView, navigateToBookingDetail, navigateToOrderDetail]);
 
-  // Redirect ADMIN users away from Tourist /profile to dedicated /admin/profile
+  // Redirect ADMIN away from Tourist /profile, and redirect CRAFT_VILLAGE away from Tourist /profile & /notifications
   useEffect(() => {
-    if (currentView === 'profile' && currentUser?.roles?.includes('ADMIN')) {
+    const roles = currentUser?.roles || [];
+    if (currentView === 'profile' && roles.includes('ADMIN')) {
       setAdminInitialSection('profile');
       navigateView('admin', '/admin/profile');
+      return;
     }
-  }, [currentView, currentUser?.roles, navigateView]);
+    if (
+      (currentView === 'profile' || currentView === 'notifications') &&
+      roles.includes('CRAFT_VILLAGE') &&
+      !roles.includes('ADMIN')
+    ) {
+      const isActiveVillage =
+        Boolean(currentUser?.managedVillageId) && currentUser?.managedVillageStatus === 'ACTIVE';
+      if (isActiveVillage) {
+        const tab: DashboardTabKey = currentView === 'notifications' ? 'notifications' : 'account';
+        setArtisanInitialTab(tab);
+        navigateView('artisan-dashboard', `/artisan-dashboard?tab=${tab}`);
+      } else {
+        setVillageOnboardingViewMode(currentView === 'profile' ? 'account' : 'village');
+        navigateView('village-onboarding', '/village-onboarding');
+      }
+    }
+  }, [currentView, currentUser, navigateView]);
 
   // Auth guard for protected views (/profile, /notifications, /onboarding, /bookings/:id, /orders/:id, /checkout)
   useEffect(() => {
@@ -639,14 +672,54 @@ export const App: React.FC = () => {
           if (currentView === 'artisan-dashboard' || currentView === 'profile') {
             navigateView('login', '/login');
           }
+        })
+        .finally(() => {
+          setAuthHydrated(true);
         });
     } else {
       setStoredAuthUser(null);
+      setAuthHydrated(true);
       if (currentView === 'artisan-dashboard' || currentView === 'profile') {
         navigateView('login', '/login');
       }
     }
   }, []);
+
+  // Strict Role & Village-Status Guard for /artisan-dashboard and /village-onboarding
+  useEffect(() => {
+    if (!authHydrated || !getAccessToken() || !currentUser) return;
+    const roles = currentUser.roles || [];
+    const isAdmin = roles.includes('ADMIN');
+    const isCraftVillage = roles.includes('CRAFT_VILLAGE');
+
+    if (currentView === 'artisan-dashboard') {
+      if (!isAdmin && !isCraftVillage) {
+        navigateView('explore', '/explore');
+        return;
+      }
+      if (
+        isCraftVillage &&
+        !isAdmin &&
+        (!currentUser.managedVillageId || currentUser.managedVillageStatus !== 'ACTIVE')
+      ) {
+        navigateView('village-onboarding', '/village-onboarding');
+      }
+      return;
+    }
+
+    // /village-onboarding is ONLY for pre-ACTIVE onboarding (uncreated / PENDING / REJECTED / INACTIVE).
+    // Once ACTIVE, village editing lives exclusively in /artisan-dashboard?tab=settings.
+    if (
+      currentView === 'village-onboarding' &&
+      isCraftVillage &&
+      !isAdmin &&
+      Boolean(currentUser.managedVillageId) &&
+      currentUser.managedVillageStatus === 'ACTIVE'
+    ) {
+      setArtisanInitialTab('overview');
+      navigateView('artisan-dashboard', '/artisan-dashboard');
+    }
+  }, [currentView, authHydrated, currentUser, navigateView]);
 
   const handleLogout = async () => {
     await authApi.logout();
@@ -659,13 +732,26 @@ export const App: React.FC = () => {
     if (!getAccessToken() && !isLoggedIn) {
       return null;
     }
+    if (!authHydrated) {
+      return null;
+    }
+    const roles = currentUser?.roles || [];
+    const canEnterDashboard =
+      roles.includes('ADMIN') ||
+      (roles.includes('CRAFT_VILLAGE') &&
+        Boolean(currentUser?.managedVillageId) &&
+        currentUser?.managedVillageStatus === 'ACTIVE');
+    if (!canEnterDashboard) {
+      return null;
+    }
     return (
       <ArtisanDashboardPage
+        initialTab={artisanInitialTab}
         onBackToHome={() => navigateView('landing', '/')}
-        onNavigateToProfile={() => {
-          setProfileInitialTab('profile');
-          navigateView('profile', '/profile');
-        }}
+        onViewPublicVillage={navigateToVillageDetail}
+        onProfileUpdated={(u) =>
+          setCurrentUser((prev) => (prev ? { ...prev, ...u } : prev))
+        }
         onLogout={handleLogout}
       />
     );
@@ -987,6 +1073,9 @@ export const App: React.FC = () => {
     if (!getAccessToken() && !isLoggedIn) {
       return null;
     }
+    if (currentUser?.roles?.includes('CRAFT_VILLAGE') && !currentUser?.roles?.includes('ADMIN')) {
+      return null;
+    }
     return (
       <NotificationsPage
         onBackToHome={() => navigateView('landing', '/')}
@@ -1029,6 +1118,9 @@ export const App: React.FC = () => {
         />
       );
     }
+    if (currentUser?.roles?.includes('CRAFT_VILLAGE') && !currentUser?.roles?.includes('ADMIN')) {
+      return null;
+    }
     return (
       <ProfilePage
         initialTab={profileInitialTab}
@@ -1043,7 +1135,12 @@ export const App: React.FC = () => {
         onSelectProduct={navigateToProductDetail}
         onSelectWorkshop={navigateToWorkshopDetail}
         onSelectStory={navigateToStory}
-        onProfileUpdated={(u) => setCurrentUser(u)}
+        onProfileUpdated={(u) =>
+          setCurrentUser((prev) => ({
+            ...prev,
+            ...u,
+          }))
+        }
         onNavigateToExplore={navigateToExplore}
       />
     );
@@ -1051,6 +1148,15 @@ export const App: React.FC = () => {
 
   if (currentView === 'village-onboarding') {
     if (!getAccessToken() && !isLoggedIn) {
+      return null;
+    }
+    if (
+      authHydrated &&
+      currentUser?.roles?.includes('CRAFT_VILLAGE') &&
+      !currentUser?.roles?.includes('ADMIN') &&
+      Boolean(currentUser?.managedVillageId) &&
+      currentUser?.managedVillageStatus === 'ACTIVE'
+    ) {
       return null;
     }
     return (
@@ -1080,6 +1186,11 @@ export const App: React.FC = () => {
         }}
         onLogout={handleLogout}
         isLoggedIn={isLoggedIn}
+        authLoading={!authHydrated}
+        initialViewMode={villageOnboardingViewMode}
+        onProfileUpdated={(u) =>
+          setCurrentUser((prev) => (prev ? { ...prev, ...u } : prev))
+        }
         currentUser={currentUser}
       />
     );
@@ -1202,6 +1313,8 @@ export const App: React.FC = () => {
                   fullName: res.data.full_name,
                   avatarUrl: res.data.avatar_url || undefined,
                   roles: res.data.roles || [],
+                  managedVillageId: res.data.managed_village_id ?? null,
+                  managedVillageStatus: res.data.managed_village_status ?? null,
                 });
               }
             })

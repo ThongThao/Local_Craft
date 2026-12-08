@@ -146,6 +146,12 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
     };
   }, []);
 
+  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => window.clearTimeout(t);
+  }, [searchTerm]);
+
   // Fetch bookings from backend API
   const requestIdRef = useRef<number>(0);
   const fetchBookings = useCallback(async () => {
@@ -154,12 +160,12 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
     setError(null);
 
     try {
-      const isFiltered = statusFilter !== 'ALL' || selectedWorkshopId !== 'ALL' || Boolean(searchTerm.trim());
+      const isFiltered = statusFilter !== 'ALL' || selectedWorkshopId !== 'ALL' || Boolean(debouncedSearch.trim());
 
       const res = await bookingsApi.getBookings({
         status: statusFilter !== 'ALL' ? statusFilter : undefined,
         workshop_id: selectedWorkshopId !== 'ALL' ? selectedWorkshopId : undefined,
-        search: searchTerm.trim() || undefined,
+        search: debouncedSearch.trim() || undefined,
       });
 
       if (reqId !== requestIdRef.current) return;
@@ -182,7 +188,7 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
         setIsLoading(false);
       }
     }
-  }, [statusFilter, selectedWorkshopId, searchTerm]);
+  }, [statusFilter, selectedWorkshopId, debouncedSearch]);
 
   // F05.11: Fetch real backend database summary KPIs
   const fetchWorkshopSummary = useCallback(async () => {

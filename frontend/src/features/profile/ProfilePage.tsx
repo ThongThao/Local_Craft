@@ -634,6 +634,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           email: displayEmail,
           fullName: displayName,
           avatarUrl: avatarUrl || undefined,
+          roles,
+          managedVillageId,
+          managedVillageStatus,
         }}
       />
 
@@ -914,20 +917,34 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                           : 'Xem trạng thái hiển thị hoặc cập nhật thông tin di sản của Làng nghề.'}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      className="profile-btn-save"
-                      style={{ whiteSpace: 'nowrap' }}
-                      onClick={() =>
-                        window.dispatchEvent(new CustomEvent('lc:navigate-village-onboarding'))
-                      }
-                    >
-                      {!managedVillageId
-                        ? 'Hoàn thiện hồ sơ Làng nghề →'
-                        : managedVillageStatus === 'REJECTED'
-                        ? 'Xem phản hồi & Gửi duyệt lại →'
-                        : 'Quản lý hồ sơ Làng nghề →'}
-                    </button>
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                      {managedVillageStatus === 'ACTIVE' && (
+                        <button
+                          type="button"
+                          className="profile-btn-save"
+                          style={{ whiteSpace: 'nowrap', background: '#984628' }}
+                          onClick={() =>
+                            window.dispatchEvent(new CustomEvent('lc:navigate-artisan-dashboard'))
+                          }
+                        >
+                          Mở Bảng điều khiển Làng nghề →
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className={managedVillageStatus === 'ACTIVE' ? 'profile-btn-cancel' : 'profile-btn-save'}
+                        style={{ whiteSpace: 'nowrap' }}
+                        onClick={() =>
+                          window.dispatchEvent(new CustomEvent('lc:navigate-village-onboarding'))
+                        }
+                      >
+                        {!managedVillageId
+                          ? 'Hoàn thiện hồ sơ Làng nghề →'
+                          : managedVillageStatus === 'REJECTED'
+                          ? 'Xem phản hồi & Gửi duyệt lại →'
+                          : 'Quản lý hồ sơ Làng nghề →'}
+                      </button>
+                    </div>
                   </div>
                 )}
 

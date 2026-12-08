@@ -1,4 +1,6 @@
+import uuid
 from django.db.models import Avg
+from django.utils.text import slugify
 from rest_framework import serializers
 from .models import Category, Product, ProductDetail, ProductImage, ProductVariant, Inventory
 
@@ -173,6 +175,9 @@ class ProductSerializer(serializers.ModelSerializer):
             'updated_at',
         ]
         read_only_fields = ['created_at', 'updated_at', 'business_state']
+        extra_kwargs = {
+            'slug': {'required': False, 'allow_blank': True},
+        }
 
     def get_artisan_name(self, obj):
         return obj.artisan.display_name if obj.artisan else ''
@@ -229,6 +234,8 @@ class ProductSerializer(serializers.ModelSerializer):
         """
         if obj.status == Product.ProductStatus.HIDDEN:
             return 'HIDDEN'
+        if obj.village and obj.village.status != 'ACTIVE':
+            return 'NOT_READY'
         if obj.status != Product.ProductStatus.APPROVED:
             return 'NOT_READY'
         if obj.artisan and obj.artisan.verification_status != 'APPROVED':
@@ -254,6 +261,13 @@ class ProductSerializer(serializers.ModelSerializer):
         return 'SELLING' if total_sellable > 0 else 'OUT_OF_STOCK'
 
     def validate(self, attrs):
+        if not self.instance and not (attrs.get('slug') or '').strip():
+            raw_name = (attrs.get('product_name') or 'san-pham').replace('đ', 'd').replace('Đ', 'D')
+            base_slug = slugify(raw_name)[:190] or 'san-pham'
+            candidate = base_slug
+            if Product.objects.filter(slug=candidate).exists():
+                candidate = f"{base_slug}-{uuid.uuid4().hex[:6]}"
+            attrs['slug'] = candidate
         village = attrs.get('village') or (self.instance.village if self.instance else None)
         artisan = attrs.get('artisan') or (self.instance.artisan if self.instance else None)
         if artisan and village and artisan.village_id != village.village_id:

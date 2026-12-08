@@ -25,10 +25,11 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   const [trackingCodeInput, setTrackingCodeInput] = useState<string>('');
 
   useEffect(() => {
+    setShowShippingDialog(false);
+    setTrackingCodeInput('');
     if (!isOpen || !vendorOrderId) {
       setOrder(null);
       setError(null);
-      setShowShippingDialog(false);
       return;
     }
 
@@ -61,6 +62,15 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
     };
   }, [isOpen, vendorOrderId]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleUpdateStatus = async (newStatus: string, trackingCode?: string) => {
@@ -81,13 +91,15 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
     setIsUpdating(true);
     try {
       const payload: { status: string; tracking_code?: string } = { status: newStatus };
-      if (trackingCode) payload.tracking_code = trackingCode;
+      const cleanTracking = trackingCode?.trim();
+      if (cleanTracking) payload.tracking_code = cleanTracking;
 
       const res = await ordersApi.updateVendorOrderStatus(order.vendor_order_id, payload);
       if (res.success && res.data) {
         showToast?.(res.message || `Đã chuyển trạng thái đơn hàng sang ${newStatus}`);
         setOrder(res.data);
         setShowShippingDialog(false);
+        setTrackingCodeInput('');
         onOrderStatusUpdated?.();
       } else {
         alert(res.message || 'Cập nhật trạng thái đơn hàng thất bại.');
@@ -503,6 +515,30 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 </div>
               )}
 
+              {/* Yêu cầu hoàn tiền (nếu có) */}
+              {order.refunds && order.refunds.length > 0 && (
+                <div style={{ border: '1px solid #fecaca', borderRadius: '12px', padding: '16px', background: '#fff7f7' }}>
+                  <h4 style={{ margin: '0 0 10px', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#991b1b' }}>
+                    Yêu Cầu Hoàn Tiền ({order.refunds.length})
+                  </h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {order.refunds.map((rf) => (
+                      <div key={rf.refund_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#ffffff', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', border: '1px solid #fee2e2' }}>
+                        <div>
+                          <strong style={{ fontFamily: 'monospace', color: '#1e293b' }}>{rf.refund_code}</strong>
+                          <span style={{ margin: '0 8px', color: '#cbd5e1' }}>•</span>
+                          <span style={{ color: '#475569' }}>{rf.reason}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <span style={{ fontWeight: 700, color: '#b91c1c' }}>{formatVND(rf.amount_approved || rf.amount_requested)}</span>
+                          <span className="status-pill pending" style={{ fontSize: '11px' }}>{rf.status}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Hộp thoại nhập mã vận đơn khi bấm "Giao Hàng" */}
               {showShippingDialog && (
                 <div style={{ background: '#fefce8', border: '1px solid #fef08a', borderRadius: '12px', padding: '16px' }}>
@@ -544,9 +580,9 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         </div>
 
         {/* Modal Footer / Actions */}
-        <div className="v08-modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+        <div className="v08-modal-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div>
-            {order && (order.status === 'PENDING' || order.status === 'CONFIRMED' || order.status === 'PROCESSING') && (
+            {order && (order.status === 'PENDING' || order.status === 'CONFIRMED') && (
               <button
                 type="button"
                 className="v13-btn-action-cancel"
@@ -558,63 +594,53 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: '10px' }}>
-            {order?.status === 'PENDING' && (
-              <button
-                type="button"
-                className="table-btn-action confirm"
-                onClick={() => handleUpdateStatus('CONFIRMED')}
-                disabled={isUpdating}
-              >
-                {isUpdating ? 'Đang xử lý...' : 'Xác nhận đơn hàng'}
-              </button>
-            )}
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            {order?.status === 'PENDING' && (() => {
+              const isUnpaidVnpay =
+                (order.payment_method || '').toUpperCase() === 'VNPAY' &&
+                order.payment_status !== 'PAID';
+              return (
+                <button
+                  type="button"
+                  className="table-btn-action confirm"
+                  onClick={() => handleUpdateStatus('CONFIRMED')}
+                  disabled={isUpdating || isUnpaidVnpay}
+                  title={
+                    isUnpaidVnpay
+                      ? 'Đơn VNPay chưa thanh toán — vui lòng chờ khách hoàn tất thanh toán trước khi xác nhận.'
+                      : 'Xác nhận đơn hàng để bắt đầu chuẩn bị'
+                  }
+                >
+                  {isUpdating
+                    ? 'Đang xử lý...'
+                    : isUnpaidVnpay
+                    ? 'Chờ khách thanh toán VNPay'
+                    : 'Xác nhận đơn hàng'}
+                </button>
+              );
+            })()}
 
-            {order?.status === 'CONFIRMED' && (
-              <button
-                type="button"
-                className="v13-btn-action"
-                onClick={() => handleUpdateStatus('PROCESSING')}
-                disabled={isUpdating}
-              >
-                {isUpdating ? 'Đang xử lý...' : 'Bắt đầu chế tác / Chuẩn bị'}
-              </button>
-            )}
-
-            {order?.status === 'PROCESSING' && !showShippingDialog && (
+            {order?.status === 'CONFIRMED' && !showShippingDialog && (
               <button
                 type="button"
                 className="table-btn-action ship"
                 onClick={() => setShowShippingDialog(true)}
                 disabled={isUpdating}
               >
-                Bàn giao vận chuyển 
+                Bàn giao vận chuyển
               </button>
             )}
 
             {order?.status === 'SHIPPED' && (
               <button
                 type="button"
-                className="v13-btn-action"
-                onClick={() => handleUpdateStatus('DELIVERED')}
-                disabled={isUpdating}
-              >
-                {isUpdating ? 'Đang xử lý...' : 'Xác nhận đã giao tới khách'}
-              </button>
-            )}
-
-            {order?.status === 'DELIVERED' && (
-              <button
-                type="button"
                 className="table-btn-action complete"
                 onClick={() => handleUpdateStatus('COMPLETED')}
                 disabled={isUpdating}
               >
-                {isUpdating ? 'Đang xử lý...' : 'Hoàn tất đơn hàng'}
+                {isUpdating ? 'Đang xử lý...' : 'Xác nhận đã giao & Hoàn tất'}
               </button>
             )}
-
-           
           </div>
         </div>
       </div>

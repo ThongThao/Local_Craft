@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   CraftVillageData,
   ArtisanProfileItem,
@@ -34,6 +34,8 @@ import HeritageStoriesTab from './components/tabs/HeritageStoriesTab';
 import VillageProfileTab from './components/tabs/VillageProfileTab';
 import ReviewsManagerTab from './components/tabs/ReviewsManagerTab';
 import ActivityStatisticsTab from './components/tabs/ActivityStatisticsTab';
+import VillageAccountTab from './components/tabs/VillageAccountTab';
+import VillageNotificationsTab from './components/tabs/VillageNotificationsTab';
 
 import AddArtisanModal from './components/modals/AddArtisanModal';
 import AddProductModal from './components/modals/AddProductModal';
@@ -56,8 +58,10 @@ import {
 
 
 export interface ArtisanDashboardPageProps {
+  initialTab?: DashboardTabKey;
   onBackToHome?: () => void;
-  onNavigateToProfile?: () => void;
+  onViewPublicVillage?: (slugOrId: string | number) => void;
+  onProfileUpdated?: (updated: { fullName?: string; avatarUrl?: string }) => void;
   onLogout?: () => void;
 }
 
@@ -73,15 +77,89 @@ export type DashboardTabKey =
   | 'reviews'
   | 'settings'
   | 'artisans'
-  | 'stories';
+  | 'stories'
+  | 'notifications'
+  | 'account';
+
+const VALID_DASHBOARD_TABS: DashboardTabKey[] = [
+  'overview',
+  'products',
+  'variants',
+  'workshops',
+  'schedules',
+  'bookings',
+  'orders',
+  'revenue',
+  'reviews',
+  'settings',
+  'artisans',
+  'stories',
+  'notifications',
+  'account',
+];
+
+const resolveTabFromUrl = (fallback?: DashboardTabKey): DashboardTabKey => {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const raw = (sp.get('tab') || '').trim().toLowerCase() as DashboardTabKey;
+    if (VALID_DASHBOARD_TABS.includes(raw)) return raw;
+  } catch {
+    // ignore
+  }
+  if (fallback && VALID_DASHBOARD_TABS.includes(fallback)) return fallback;
+  return 'overview';
+};
 
 export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
-  onBackToHome: _onBackToHome,
-  onNavigateToProfile: _onNavigateToProfile,
+  initialTab,
+  onBackToHome,
+  onViewPublicVillage,
+  onProfileUpdated,
   onLogout,
 }) => {
-  // Navigation & Tabs
-  const [activeTab, setActiveTab] = useState<DashboardTabKey>('overview');
+  // Navigation & Tabs (synced with URL ?tab= so F5 and deep-links preserve active tab)
+  const [activeTab, setActiveTabState] = useState<DashboardTabKey>(() =>
+    resolveTabFromUrl(initialTab)
+  );
+
+  const setActiveTab = (tab: DashboardTabKey) => {
+    setActiveTabState(tab);
+    try {
+      const targetUrl = tab === 'overview' ? '/artisan-dashboard' : `/artisan-dashboard?tab=${tab}`;
+      if (window.location.pathname + window.location.search !== targetUrl) {
+        window.history.pushState({ view: 'artisan-dashboard', tab }, '', targetUrl);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (initialTab && VALID_DASHBOARD_TABS.includes(initialTab)) {
+      setActiveTabState(initialTab);
+    }
+  }, [initialTab]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (window.location.pathname.toLowerCase().startsWith('/artisan-dashboard')) {
+        setActiveTabState(resolveTabFromUrl('overview'));
+      }
+    };
+    const onSetTabEvent = (ev: Event) => {
+      const custom = ev as CustomEvent<{ tab?: DashboardTabKey } | DashboardTabKey>;
+      const next = typeof custom.detail === 'string' ? custom.detail : custom.detail?.tab;
+      if (next && VALID_DASHBOARD_TABS.includes(next)) {
+        setActiveTab(next);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('lc:artisan-set-tab', onSetTabEvent);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('lc:artisan-set-tab', onSetTabEvent);
+    };
+  }, []);
   const [selectedWorkshopForSchedulesId, setSelectedWorkshopForSchedulesId] = useState<number | null>(null);
   const [selectedWorkshopForBookingsId, setSelectedWorkshopForBookingsId] = useState<number | null>(null);
 
@@ -95,8 +173,18 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
     role: 'Quản lý làng nghề',
   });
 
-  // Primary Village (Single source of truth for logged-in Craft Village Manager)
-  const [selectedVillage, setSelectedVillage] = useState<CraftVillageData>(INITIAL_VILLAGES[0]);
+  // Primary Village (Single source of truth for logged-in Craft Village Manager; never default to mock villageId=1)
+  const [selectedVillage, setSelectedVillage] = useState<CraftVillageData>({
+    ...INITIAL_VILLAGES[0],
+    villageId: undefined as any,
+    name: '',
+    slug: '',
+    province: '',
+    district: '',
+    address: '',
+    description: '',
+    coverImage: '',
+  });
 
   const [artisansList, setArtisansList] = useState<ArtisanProfileItem[]>([]);
   const [isLoadingArtisans, setIsLoadingArtisans] = useState<boolean>(true);
@@ -128,6 +216,7 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
 
   // Toast feedback state
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   // Overview dynamic datasets
   const [overviewMetrics, setOverviewMetrics] = useState<ArtisanMetricData | undefined>(undefined);
@@ -146,7 +235,13 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3800);
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3800);
   };
 
   // Load sidebar navigation counts and live overview collections directly from real backend APIs
@@ -499,18 +594,11 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
     loadSidebarCounts();
   }, []);
 
-  // Sync sidebar product count when products are created/updated/deleted
+  // Sync sidebar & overview when products are created/updated/deleted
   useEffect(() => {
-    productsApi
-      .getSummary()
-      .then((res) => {
-        if (res.success && res.data) {
-          setSidebarCounts((prev) => ({ ...prev, products: res.data.total }));
-        }
-      })
-      .catch((err) => {
-        console.warn('Could not refresh product summary count:', err);
-      });
+    if (productRefreshTrigger > 0) {
+      loadSidebarCounts();
+    }
   }, [productRefreshTrigger]);
 
 
@@ -536,7 +624,7 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
         // Mode Edit (Cập nhật hồ sơ đang chọn từ V03)
         const updatePayload = {
           display_name: data.displayName,
-          avatar_url: data.avatarUrl || undefined,
+          avatar_url: data.avatarUrl ?? '',
           bio: data.bio || '',
           experience_years: data.experienceYears,
         };
@@ -687,6 +775,7 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
           setActiveTab('overview');
           setMobileSidebarOpen(false);
         }}
+        onExitToPublicHome={onBackToHome}
         counts={sidebarCounts}
         villageName={selectedVillage.name}
         villageSubtitle={selectedVillage.province ? `${selectedVillage.province} · Di sản làng nghề` : 'Cơ sở làng nghề'}
@@ -699,8 +788,16 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
       <div className="artisan-v2-content-wrap">
         {/* Top Header Bar (Unified header across all screens: V01 - V17) */}
         <ArtisanTopHeader
-          onBackToHome={() => setActiveTab('overview')}
+          activeTab={activeTab as SidebarTabKey}
+          onBackToHome={onBackToHome}
+          onViewPublicVillage={
+            onViewPublicVillage && (selectedVillage.slug || selectedVillage.villageId)
+              ? () => onViewPublicVillage(selectedVillage.slug || selectedVillage.villageId!)
+              : undefined
+          }
           onNavigateToProfile={() => setActiveTab('settings')}
+          onNavigateToAccountProfile={() => setActiveTab('account')}
+          onNavigateToNotifications={() => setActiveTab('notifications')}
           onLogout={onLogout}
           userName={currentUserProfile.name}
           userRole={currentUserProfile.role}
@@ -719,7 +816,7 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
               <ArtisanHeroGreeting
                 onOpenAddProduct={() => handleOpenAddModal('product')}
                 onOpenAddWorkshop={() => handleOpenAddModal('workshop')}
-                onExportReport={() => showToast('Đang kết xuất báo cáo di sản PDF & bảng kê đối soát...')}
+                onExportReport={() => setActiveTab('revenue')}
               />
 
               {/* C. KPI tổng quan (5 chỉ số chính + đánh giá) */}
@@ -735,7 +832,7 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
               <ArtisanShowcaseGrid
                 products={overviewShowcaseProducts}
                 onManageAll={() => setActiveTab('products')}
-                onSelectItem={(id) => showToast(`Xem chi tiết tác phẩm: ${id}`)}
+                onSelectItem={() => setActiveTab('products')}
               />
 
               {/* F. Lượt đặt workshop gần đây (4 lượt, 6 cột, "Xem tất cả" dẫn tới V11, chi tiết V12) */}
@@ -751,7 +848,14 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
               {/* G. Hoạt động gần đây (5 hoạt động mới nhất) */}
               <ArtisanRecentActivities
                 activities={overviewRecentActivities}
-                onViewActivityDetail={(id) => showToast(`Chi tiết diễn biến hoạt động: ${id}`)}
+                onViewActivityDetail={(id) => {
+                  const found = overviewRecentActivities.find((a) => String(a.id) === String(id));
+                  if (found?.type === 'order') setActiveTab('orders');
+                  else if (found?.type === 'booking') setActiveTab('bookings');
+                  else if (found?.type === 'product') setActiveTab('products');
+                  else if (found?.type === 'review') setActiveTab('reviews');
+                  else setActiveTab('notifications');
+                }}
               />
             </>
           )}
@@ -803,9 +907,10 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
                 setActiveTab('schedules');
                 showToast(`Chuyển đến mục – Quản lý lịch cho workshop #${workshopId}`);
               }}
-              onNavigateToBookings={(_workshopId) => {
+              onNavigateToBookings={(workshopId) => {
+                setSelectedWorkshopForBookingsId(workshopId || null);
                 setActiveTab('bookings');
-                showToast('Chuyển đến mục – Quản lý lượt đặt');
+                showToast('Chuyển đến mục – Quản lý lượt đặt');
               }}
               showToast={showToast}
               villageId={selectedVillage.villageId}
@@ -907,10 +1012,54 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
             <VillageProfileTab
               village={selectedVillage}
               onSaveVillage={(updated) => {
-                setSelectedVillage(updated);
-                showToast(`Đã cập nhật thành công hồ sơ làng nghề: ${updated.name}`);
+                setSelectedVillage((prev) => ({
+                  ...prev,
+                  villageId: updated.village_id ?? updated.villageId ?? prev.villageId,
+                  name: updated.village_name ?? updated.name ?? prev.name,
+                  slug: updated.slug ?? prev.slug,
+                  description: updated.description ?? prev.description,
+                  province: updated.province ?? prev.province,
+                  district: updated.district ?? prev.district,
+                  address: updated.address ?? prev.address,
+                  latitude:
+                    updated.latitude !== '' && updated.latitude !== null && updated.latitude !== undefined
+                      ? Number(updated.latitude)
+                      : prev.latitude,
+                  longitude:
+                    updated.longitude !== '' && updated.longitude !== null && updated.longitude !== undefined
+                      ? Number(updated.longitude)
+                      : prev.longitude,
+                  coverImage: updated.cover_image_url ?? updated.coverImage ?? prev.coverImage,
+                  status: updated.status ?? prev.status,
+                }));
               }}
               onPreviewPublic={() => setPreviewModalOpen(true)}
+              showToast={showToast}
+            />
+          )}
+
+          {/* View 9: TRUNG TÂM THÔNG BÁO LÀNG NGHỀ */}
+          {activeTab === 'notifications' && (
+            <VillageNotificationsTab
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              showToast={showToast}
+            />
+          )}
+
+          {/* View 10: TÀI KHOẢN QUẢN LÝ LÀNG NGHỀ */}
+          {activeTab === 'account' && (
+            <VillageAccountTab
+              villageName={selectedVillage.name}
+              villageStatus={selectedVillage.status || 'ACTIVE'}
+              onProfileUpdated={(updated) => {
+                setCurrentUserProfile((prev) => ({
+                  ...prev,
+                  name: updated.fullName || prev.name,
+                  avatarUrl: updated.avatarUrl ?? prev.avatarUrl,
+                }));
+                onProfileUpdated?.(updated);
+              }}
+              onNavigateToVillageProfile={() => setActiveTab('settings')}
               showToast={showToast}
             />
           )}

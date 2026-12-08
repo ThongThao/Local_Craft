@@ -4,8 +4,12 @@ import { useArtisanNotifications } from '../hooks/useArtisanNotifications';
 import ArtisanNotificationDropdown from './ArtisanNotificationDropdown';
 
 export interface ArtisanTopHeaderProps {
+  activeTab?: SidebarTabKey;
   onBackToHome?: () => void;
+  onViewPublicVillage?: () => void;
   onNavigateToProfile?: () => void;
+  onNavigateToAccountProfile?: () => void;
+  onNavigateToNotifications?: () => void;
   onLogout?: () => void;
   userName?: string;
   userRole?: string;
@@ -15,10 +19,32 @@ export interface ArtisanTopHeaderProps {
   onNavigateTab?: (tab: SidebarTabKey, targetId?: number) => void;
 }
 
+const TAB_BREADCRUMBS: Record<SidebarTabKey, { group: string; title: string }> = {
+  overview: { group: 'Tổng quan', title: 'Dashboard làng nghề' },
+  settings: { group: 'Làng nghề', title: 'Hồ sơ làng nghề' },
+  artisans: { group: 'Làng nghề', title: 'Hồ sơ nghệ nhân' },
+  products: { group: 'Sản phẩm', title: 'Quản lý sản phẩm' },
+  variants: { group: 'Sản phẩm', title: 'Biến thể & tồn kho' },
+  workshops: { group: 'Workshop', title: 'Quản lý workshop' },
+  schedules: { group: 'Workshop', title: 'Lịch tổ chức workshop' },
+  bookings: { group: 'Workshop', title: 'Lượt đặt workshop' },
+  orders: { group: 'Đơn hàng', title: 'Quản lý đơn hàng' },
+  reviews: { group: 'Nội dung', title: 'Đánh giá & phản hồi' },
+  stories: { group: 'Nội dung', title: 'Câu chuyện làng nghề' },
+  revenue: { group: 'Báo cáo', title: 'Thống kê hoạt động' },
+  notifications: { group: 'Hệ thống', title: 'Thông báo làng nghề' },
+  account: { group: 'Hệ thống', title: 'Tài khoản quản lý' },
+};
+
 type ActivePopover = 'notifications' | 'profile' | null;
 
 export const ArtisanTopHeader: React.FC<ArtisanTopHeaderProps> = ({
+  activeTab = 'overview',
+  onBackToHome,
+  onViewPublicVillage,
   onNavigateToProfile,
+  onNavigateToAccountProfile,
+  onNavigateToNotifications,
   onLogout,
   userName = 'Quản lý làng nghề',
   userRole = 'Quản lý làng nghề',
@@ -104,10 +130,47 @@ export const ArtisanTopHeader: React.FC<ArtisanTopHeaderProps> = ({
           <span className="brand-dot" />
           <span className="brand-name">{villageName || 'LocalCraft'}</span>
         </div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            fontSize: 13.5,
+            color: '#64706C',
+          }}
+        >
+          <span style={{ fontWeight: 600, color: '#8A928F' }}>
+            {TAB_BREADCRUMBS[activeTab]?.group || 'Tổng quan'}
+          </span>
+          <span style={{ color: '#C4BCB0' }}>/</span>
+          <span style={{ fontWeight: 700, color: '#002720' }}>
+            {TAB_BREADCRUMBS[activeTab]?.title || 'Dashboard làng nghề'}
+          </span>
+        </div>
       </div>
 
-      {/* Right Controls: Notifications, Help, Profile */}
+      {/* Right Controls: Public Page shortcut, Notifications, Profile */}
       <div className="artisan-v2-topbar-right">
+        {onViewPublicVillage && (
+          <button
+            type="button"
+            onClick={onViewPublicVillage}
+            title="Xem trang công khai của làng nghề"
+            style={{
+              padding: '7px 12px',
+              borderRadius: 9,
+              border: '1px solid #DED7CA',
+              background: '#FAF8F4',
+              color: '#002720',
+              fontSize: 12.5,
+              fontWeight: 600,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Xem trang công khai ↗
+          </button>
+        )}
         {/* Notifications Icon Button */}
         <div className="artisan-v2-icon-wrap" ref={notifRef}>
           <button
@@ -142,6 +205,7 @@ export const ArtisanTopHeader: React.FC<ArtisanTopHeaderProps> = ({
               onMarkAllAsRead={markAllAsRead}
               onDelete={deleteNotification}
               onNavigateTab={onNavigateTab}
+              onViewAll={onNavigateToNotifications}
               onClose={() => setActivePopover(null)}
             />
           )}
@@ -205,6 +269,45 @@ export const ArtisanTopHeader: React.FC<ArtisanTopHeaderProps> = ({
               >
                 Hồ sơ làng nghề
               </button>
+              {onNavigateToAccountProfile && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="user-dropdown-item"
+                  onClick={() => {
+                    setActivePopover(null);
+                    onNavigateToAccountProfile();
+                  }}
+                >
+                  Tài khoản quản lý
+                </button>
+              )}
+              {onNavigateToNotifications && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="user-dropdown-item"
+                  onClick={() => {
+                    setActivePopover(null);
+                    onNavigateToNotifications();
+                  }}
+                >
+                  Thông báo làng nghề
+                </button>
+              )}
+              {onBackToHome && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="user-dropdown-item"
+                  onClick={() => {
+                    setActivePopover(null);
+                    onBackToHome();
+                  }}
+                >
+                  Về trang chủ LocalCraft
+                </button>
+              )}
               <button
                 type="button"
                 role="menuitem"
