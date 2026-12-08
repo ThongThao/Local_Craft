@@ -622,7 +622,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         isLanding={false}
         onBackToHome={onBackToHome}
         onOpenLogin={onNavigateToLogin}
-        onOpenProfile={() => setActiveTab('profile')}
+        onOpenProfile={(subTab) => {
+          if (subTab) handleTabChange(subTab);
+        }}
         onLogout={onNavigateToLogin}
         onOpenExplore={() => (onNavigateToExplore ? onNavigateToExplore('explore') : onExploreWorkshops?.())}
         onNavigateSection={(section) => onNavigateToExplore?.(section)}

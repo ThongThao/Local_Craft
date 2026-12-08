@@ -2,24 +2,33 @@ from datetime import timedelta
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+import logging
 from rest_framework import generics, permissions, status
 # pyrefly: ignore [missing-import]
 from apps.common.responses import api_success, api_error
-# pyrefly: ignore [missing-import]
 from apps.common.permissions import IsCraftVillage, user_has_role
-# pyrefly: ignore [missing-import]
-from apps.notifications.services import notify_user, notify_village_manager
-# pyrefly: ignore [missing-import]
+from apps.notifications.services import (
+    NotificationService,
+    VillageNotificationService,
+    notify_user,
+    notify_village_manager,
+)
 from apps.payments.models import Payment
-# pyrefly: ignore [missing-import]
 from apps.payments.refund_services import (
     calculate_workshop_refund_amount,
     create_or_update_refund_request,
 )
-# pyrefly: ignore [missing-import]
 from apps.workshops.models import WorkshopSession
 from .models import WorkshopBooking
-from .serializers import WorkshopBookingSerializer, CreateBookingSerializer
+from .serializers import (
+    WorkshopBookingSerializer,
+    WorkshopBookingListSerializer,
+    WorkshopBookingDetailSerializer,
+    CreateBookingSerializer,
+    BookingAttendanceSerializer,
+)
+
+logger = logging.getLogger(__name__)
 
 
 BOOKING_SELECT_RELATED = (
@@ -114,34 +123,84 @@ def expire_unpaid_bookings() -> int:
 
 class BookingListCreateView(generics.GenericAPIView):
     """
-    GET /api/v1/bookings/ - List user's bookings
+    GET /api/v1/bookings/ - List bookings (scoped by role: Tourist sees own, Craft Village sees managed village, Admin sees all/filtered)
     POST /api/v1/bookings/ - Book a workshop session
     """
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        from django.db.models import Q
         expire_unpaid_bookings()
-        bookings = (
-            WorkshopBooking.objects.filter(user=request.user)
-            .select_related(*BOOKING_SELECT_RELATED)
+        user = request.user
+
+        is_admin = user_has_role(user, 'ADMIN')
+        is_village_manager = user_has_role(user, 'CRAFT_VILLAGE')
+
+        if is_admin:
+            qs = WorkshopBooking.objects.all()
+            village_id = request.query_params.get('village_id')
+            if village_id and str(village_id).isdigit():
+                qs = qs.filter(session__workshop__village_id=int(village_id))
+        elif is_village_manager:
+            managed_village = getattr(user, 'managed_village', None)
+            if managed_village:
+                qs = WorkshopBooking.objects.filter(
+                    session__workshop__village=managed_village
+                )
+            else:
+                return api_error(message="Tài khoản chưa được liên kết với làng nghề.", status_code=status.HTTP_403_FORBIDDEN)
+        else:
+            qs = WorkshopBooking.objects.filter(user=user)
+
+        status_param = request.query_params.get('status')
+        if status_param and status_param != 'ALL':
+            if status_param in WorkshopBooking.BookingStatus.values:
+                qs = qs.filter(status=status_param)
+
+        workshop_id = request.query_params.get('workshop_id')
+        if workshop_id and workshop_id != 'ALL' and str(workshop_id).isdigit():
+            qs = qs.filter(session__workshop_id=int(workshop_id))
+
+        search = request.query_params.get('search')
+        if search:
+            s = search.strip()
+            qs = qs.filter(
+                Q(booking_code__icontains=s)
+                | Q(user__full_name__icontains=s)
+                | Q(session__workshop__workshop_name__icontains=s)
+            )
+
+        qs = (
+            qs.select_related('user', *BOOKING_SELECT_RELATED)
             .prefetch_related(*BOOKING_PREFETCH)
             .order_by('-created_at')
         )
-        serializer = WorkshopBookingSerializer(bookings, many=True)
+        serializer = WorkshopBookingListSerializer(qs, many=True)
         return api_success(data=serializer.data, message="Lấy danh sách đăng ký workshop thành công")
 
     def post(self, request):
+        if not user_has_role(request.user, 'TOURIST'):
+            return api_error(
+                message="Chức năng đặt chỗ workshop chỉ dành riêng cho tài khoản Du khách.",
+                status_code=status.HTTP_403_FORBIDDEN
+            )
         expire_unpaid_bookings()
         serializer = CreateBookingSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         booking = serializer.save()
         booking = (
-            WorkshopBooking.objects.select_related(*BOOKING_SELECT_RELATED)
+            WorkshopBooking.objects.select_related('user', *BOOKING_SELECT_RELATED)
             .prefetch_related(*BOOKING_PREFETCH)
             .get(pk=booking.booking_id)
         )
+        try:
+            if hasattr(booking, 'session') and hasattr(booking.session, 'workshop') and hasattr(booking.session.workshop, 'village'):
+                VillageNotificationService.notify_new_booking(booking.session.workshop.village, booking)
+            NotificationService.notify_tourist_booking_confirmed(booking)
+        except Exception:
+            pass
         return api_success(
-            data=WorkshopBookingSerializer(booking).data,
+            data=WorkshopBookingDetailSerializer(booking).data,
             message="Đặt chỗ trải nghiệm thành công!",
             status_code=status.HTTP_201_CREATED,
         )
@@ -149,21 +208,43 @@ class BookingListCreateView(generics.GenericAPIView):
 
 class BookingDetailView(generics.GenericAPIView):
     """
-    GET /api/v1/bookings/<id>/
+    GET /api/v1/bookings/<id>/ - Get booking details with strict role & village scoping
     """
     permission_classes = [permissions.IsAuthenticated]
 
-    def get(self, request, pk):
-        expire_unpaid_bookings()
+    def _get_booking_and_check_permission(self, request, pk):
         try:
             booking = (
-                WorkshopBooking.objects.select_related(*BOOKING_SELECT_RELATED)
+                WorkshopBooking.objects.select_related('user', *BOOKING_SELECT_RELATED)
                 .prefetch_related(*BOOKING_PREFETCH)
-                .get(pk=pk, user=request.user)
+                .get(pk=pk)
             )
         except WorkshopBooking.DoesNotExist:
-            return api_error(message="Không tìm thấy đơn đăng ký workshop", status_code=404)
-        return api_success(data=WorkshopBookingSerializer(booking).data, message="Lấy chi tiết thành công")
+            return None, api_error(message="Không tìm thấy đơn đăng ký workshop", status_code=status.HTTP_404_NOT_FOUND)
+
+        user = request.user
+        is_admin = user_has_role(user, 'ADMIN')
+        is_village_manager = user_has_role(user, 'CRAFT_VILLAGE')
+
+        if is_admin:
+            return booking, None
+        if is_village_manager:
+            managed_village = getattr(user, 'managed_village', None)
+            if managed_village:
+                if booking.session.workshop.village_id == managed_village.village_id:
+                    return booking, None
+                return None, api_error(message="Bạn không có quyền xem đơn đăng ký của làng nghề khác.", status_code=status.HTTP_403_FORBIDDEN)
+            return None, api_error(message="Tài khoản chưa được liên kết với làng nghề.", status_code=status.HTTP_403_FORBIDDEN)
+        if booking.user_id == user.user_id:
+            return booking, None
+        return None, api_error(message="Bạn không có quyền xem đơn đăng ký này.", status_code=status.HTTP_403_FORBIDDEN)
+
+    def get(self, request, pk):
+        expire_unpaid_bookings()
+        booking, err_resp = self._get_booking_and_check_permission(request, pk)
+        if err_resp:
+            return err_resp
+        return api_success(data=WorkshopBookingDetailSerializer(booking).data, message="Lấy chi tiết thành công")
 
 
 class BookingCancelView(generics.GenericAPIView):
@@ -186,19 +267,30 @@ class BookingCancelView(generics.GenericAPIView):
                 booking = (
                     WorkshopBooking.objects.select_for_update()
                     .select_related('user', *BOOKING_SELECT_RELATED)
-                    .get(pk=pk, user=request.user)
+                    .get(pk=pk)
                 )
             except WorkshopBooking.DoesNotExist:
                 return api_error(message="Không tìm thấy đơn đăng ký workshop", status_code=404)
+
+            user = request.user
+            is_admin = user_has_role(user, 'ADMIN')
+            is_village_manager = user_has_role(user, 'CRAFT_VILLAGE')
+            is_owner = (booking.user_id == user.user_id)
+            managed_village = getattr(user, 'managed_village', None) if is_village_manager else None
+            is_village_owner = bool(
+                managed_village and booking.session.workshop.village_id == managed_village.village_id
+            )
+            if not (is_admin or is_owner or is_village_owner):
+                return api_error(message="Bạn không có quyền thao tác trên đơn đăng ký này.", status_code=status.HTTP_403_FORBIDDEN)
 
             if booking.status in (
                 WorkshopBooking.BookingStatus.CANCELLED,
                 WorkshopBooking.BookingStatus.COMPLETED,
                 WorkshopBooking.BookingStatus.NO_SHOW,
             ):
-                return api_error(message=f"Đơn đăng ký đang ở trạng thái {booking.status}, không thể hủy")
+                return api_error(message=f"Đơn đăng ký đang ở trạng thái {booking.status}, không thể hủy", status_code=400)
 
-            if booking.session.start_at <= timezone.now():
+            if is_owner and not (is_admin or is_village_owner) and booking.session.start_at <= timezone.now():
                 return api_error(
                     message="Phiên workshop đã bắt đầu hoặc đã kết thúc, không thể hủy đặt chỗ.",
                     status_code=400,
@@ -209,7 +301,7 @@ class BookingCancelView(generics.GenericAPIView):
                 .order_by('-paid_at', '-created_at')
                 .first()
             )
-            if paid_payment:
+            if paid_payment and is_owner and not (is_admin or is_village_owner):
                 if len(reason) < 5 or len(bank_name) < 2 or len(bank_account_number) < 6 or len(bank_account_holder) < 2:
                     return api_error(
                         message=(
@@ -219,11 +311,21 @@ class BookingCancelView(generics.GenericAPIView):
                         status_code=400,
                     )
 
+            session = WorkshopSession.objects.select_for_update().get(pk=booking.session_id)
+            if session.booked_participants < booking.participant_count:
+                return api_error(
+                    message=f"Dữ liệu số chỗ không nhất quán: session chỉ còn {session.booked_participants} người nhưng đơn đặt yêu cầu {booking.participant_count} người.",
+                    status_code=status.HTTP_409_CONFLICT,
+                )
+            session.booked_participants -= booking.participant_count
+            if session.status == WorkshopSession.SessionStatus.FULL and session.booked_participants < session.capacity:
+                session.status = WorkshopSession.SessionStatus.OPEN
+            session.save(update_fields=['booked_participants', 'status', 'updated_at'])
+
             booking.status = WorkshopBooking.BookingStatus.CANCELLED
             booking.cancelled_at = timezone.now()
             booking.save(update_fields=['status', 'cancelled_at', 'updated_at'])
 
-            _release_booking_seats(booking)
             Payment.objects.filter(
                 booking=booking,
                 status=Payment.PaymentRecordStatus.PENDING,
@@ -236,8 +338,8 @@ class BookingCancelView(generics.GenericAPIView):
                 )
                 policy_note = (
                     f"[Chính sách hoàn {int(refund_pct)}%] {reason}"
-                    if refund_pct is not None
-                    else reason
+                    if refund_pct is not None and reason
+                    else (reason or "Hủy đặt chỗ workshop đã thanh toán")
                 )
                 create_or_update_refund_request(
                     payment=paid_payment,
@@ -252,7 +354,7 @@ class BookingCancelView(generics.GenericAPIView):
                 )
             else:
                 notify_user(
-                    request.user,
+                    booking.user,
                     notification_type='BOOKING_CANCELLED',
                     title=f"Đã hủy đặt chỗ {booking.booking_code}",
                     message=f"Lượt đặt workshop \"{booking.session.workshop.workshop_name}\" đã được hủy thành công.",
@@ -270,12 +372,12 @@ class BookingCancelView(generics.GenericAPIView):
             )
 
         booking = (
-            WorkshopBooking.objects.select_related(*BOOKING_SELECT_RELATED)
+            WorkshopBooking.objects.select_related('user', *BOOKING_SELECT_RELATED)
             .prefetch_related(*BOOKING_PREFETCH)
             .get(pk=pk)
         )
         return api_success(
-            data=WorkshopBookingSerializer(booking).data,
+            data=WorkshopBookingDetailSerializer(booking).data,
             message=(
                 f"Đã hủy đặt chỗ và gửi yêu cầu hoàn tiền ({int(refund_pct)}%) tới Quản trị viên!"
                 if paid_payment and refund_pct is not None
@@ -478,4 +580,117 @@ class VillageBookingStatusView(generics.GenericAPIView):
         return api_success(
             data=WorkshopBookingSerializer(booking).data,
             message=f"Cập nhật trạng thái đặt chỗ sang {new_status} thành công!",
+        )
+class BookingAttendanceView(generics.GenericAPIView):
+    """
+    POST /api/v1/bookings/<int:pk>/attendance/
+    F05.09 - Điểm danh khách tham gia workshop (Attendance Check-in / No-show).
+    Chỉ cho phép Quản lý làng nghề (sở hữu workshop) hoặc Admin thực hiện.
+    Chuyển đổi trạng thái:
+      CONFIRMED -> COMPLETED (Xác nhận tham gia)
+      CONFIRMED -> NO_SHOW (Báo vắng mặt)
+    """
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = BookingAttendanceSerializer
+
+    def post(self, request, pk):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        target_status = serializer.validated_data['status']
+
+        from datetime import timedelta
+        from django.db import transaction
+        from apps.workshops.models import WorkshopSession
+
+        with transaction.atomic():
+            # 1. Lock the booking record first with select_for_update() to prevent race conditions
+            try:
+                booking = WorkshopBooking.objects.select_for_update().select_related(
+                    'session',
+                    'session__workshop',
+                    'session__workshop__village',
+                ).get(pk=pk)
+            except WorkshopBooking.DoesNotExist:
+                return api_error(
+                    message="Không tìm thấy đơn đăng ký workshop.",
+                    status_code=status.HTTP_404_NOT_FOUND
+                )
+
+            session = booking.session
+            workshop = session.workshop
+
+            # 2. Check Permissions (Admin or Manager of the owning village)
+            user = request.user
+            is_admin = user_has_role(user, 'ADMIN')
+            is_village_manager = user_has_role(user, 'CRAFT_VILLAGE')
+            is_village_owner = (
+                is_village_manager and
+                hasattr(user, 'managed_village') and
+                user.managed_village and
+                workshop.village_id == user.managed_village.village_id
+            )
+
+            if not (is_admin or is_village_owner):
+                return api_error(
+                    message="Bạn không có quyền điểm danh đơn đăng ký của làng nghề khác.",
+                    status_code=status.HTTP_403_FORBIDDEN
+                )
+
+            # 3. Check Session Status
+            if session.status == WorkshopSession.SessionStatus.CANCELLED:
+                return api_error(
+                    message="Không thể điểm danh cho ca workshop đã bị hủy.",
+                    status_code=status.HTTP_400_BAD_REQUEST
+                )
+
+            # 4. Anti-double processing & State Transition Rules
+            if booking.status in [WorkshopBooking.BookingStatus.COMPLETED, WorkshopBooking.BookingStatus.NO_SHOW]:
+                return api_error(
+                    message=f"Đơn đăng ký này đã được xử lý điểm danh trước đó ({booking.get_status_display()}).",
+                    status_code=status.HTTP_400_BAD_REQUEST
+                )
+
+            if booking.status != WorkshopBooking.BookingStatus.CONFIRMED:
+                return api_error(
+                    message=f"Chỉ có thể điểm danh cho đơn đăng ký ở trạng thái 'Đã xác nhận' (CONFIRMED). Trạng thái hiện tại: {booking.get_status_display()}.",
+                    status_code=status.HTTP_400_BAD_REQUEST
+                )
+
+            # 5. Time Window Validation
+            now = timezone.now()
+            start_window = session.start_at - timedelta(minutes=60)
+            end_window = session.end_at + timedelta(hours=24)
+
+            if now < start_window:
+                return api_error(
+                    message=f"Chưa đến thời gian mở điểm danh cho buổi workshop này (chỉ mở trước giờ bắt đầu tối đa 60 phút, từ {start_window.strftime('%H:%M %d/%m/%Y')}).",
+                    status_code=status.HTTP_400_BAD_REQUEST
+                )
+
+            if now > end_window:
+                return api_error(
+                    message=f"Thời hạn điểm danh cho buổi workshop này đã kết thúc (khóa sau {end_window.strftime('%H:%M %d/%m/%Y')}).",
+                    status_code=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Rule for NO_SHOW: cannot mark no-show before the session starts
+            if target_status == WorkshopBooking.BookingStatus.NO_SHOW and now < session.start_at:
+                return api_error(
+                    message=f"Không thể báo vắng mặt trước khi buổi workshop chính thức bắt đầu ({session.start_at.strftime('%H:%M %d/%m/%Y')}).",
+                    status_code=status.HTTP_400_BAD_REQUEST
+                )
+
+            # 6. Apply Attendance Update (Capacity & Payment remain untouched!)
+            booking.status = target_status
+            booking.save(update_fields=['status', 'updated_at'])
+
+        booking.refresh_from_db()
+        action_msg = (
+            "Xác nhận khách tham gia workshop thành công!"
+            if target_status == WorkshopBooking.BookingStatus.COMPLETED
+            else "Đã ghi nhận khách vắng mặt (No-show)."
+        )
+        return api_success(
+            data=WorkshopBookingDetailSerializer(booking).data,
+            message=action_msg
         )

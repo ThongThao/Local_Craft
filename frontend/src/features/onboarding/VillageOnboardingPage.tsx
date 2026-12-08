@@ -509,13 +509,24 @@ export const VillageOnboardingPage: React.FC<VillageOnboardingPageProps> = ({
           </div>
           <div className="vonb-status-actions">
             {isActive && (
-              <button
-                type="button"
-                className="vonb-btn-secondary"
-                onClick={() => onSelectVillage?.(village.slug || village.village_id)}
-              >
-                Xem trang công khai →
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="vonb-btn-submit"
+                  onClick={() =>
+                    window.dispatchEvent(new CustomEvent('lc:navigate-artisan-dashboard'))
+                  }
+                >
+                  Mở Bảng điều khiển Làng nghề →
+                </button>
+                <button
+                  type="button"
+                  className="vonb-btn-secondary"
+                  onClick={() => onSelectVillage?.(village.slug || village.village_id)}
+                >
+                  Xem trang công khai →
+                </button>
+              </>
             )}
             <button
               type="button"

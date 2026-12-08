@@ -23,7 +23,7 @@ import {
 
 interface LandingPageProps {
   onNavigateToLogin?: () => void;
-  onNavigateToProfile?: () => void;
+  onNavigateToProfile?: (subTab?: 'profile' | 'workshops' | 'orders' | 'favorites') => void;
   onNavigateToExplore?: (section?: FooterSectionKey, search?: string) => void;
   onSelectVillage?: (slugOrId: string | number) => void;
   onLogout?: () => void;

@@ -14,13 +14,18 @@ BOOKING_UNPAID_TTL_MINUTES = 30
 BOOKING_LEAD_TIME_MINUTES = 60
 
 
-class WorkshopBookingSerializer(serializers.ModelSerializer):
+class WorkshopBookingListSerializer(serializers.ModelSerializer):
+    """
+    List serializer with PII minimization (omits phone and email from bulk list).
+    """
+    workshop_id = serializers.IntegerField(source='session.workshop.workshop_id', read_only=True)
     workshop_name = serializers.CharField(source='session.workshop.workshop_name', read_only=True)
     workshop_slug = serializers.CharField(source='session.workshop.slug', read_only=True)
     workshop_code = serializers.SerializerMethodField()
     workshop_image = serializers.CharField(source='session.workshop.cover_image_url', read_only=True)
     workshop_description = serializers.CharField(source='session.workshop.description', read_only=True, default='')
     duration_minutes = serializers.IntegerField(source='session.workshop.duration_minutes', read_only=True, default=0)
+    village_id = serializers.IntegerField(source='session.workshop.village.village_id', read_only=True)
     village_name = serializers.CharField(source='session.workshop.village.village_name', read_only=True, default='')
     village_province = serializers.CharField(source='session.workshop.village.province', read_only=True, default='')
     artisan_name = serializers.SerializerMethodField()
@@ -45,6 +50,9 @@ class WorkshopBookingSerializer(serializers.ModelSerializer):
     refund = serializers.SerializerMethodField()
     refund_policy_preview = serializers.SerializerMethodField()
     has_review = serializers.SerializerMethodField()
+    user_id = serializers.IntegerField(source='user.user_id', read_only=True)
+    customer_name = serializers.CharField(source='user.full_name', read_only=True, default='')
+    user_name = serializers.CharField(source='user.full_name', read_only=True, default='')
 
     class Meta:
         model = WorkshopBooking
@@ -52,12 +60,14 @@ class WorkshopBookingSerializer(serializers.ModelSerializer):
             'booking_id',
             'booking_code',
             'session',
+            'workshop_id',
             'workshop_name',
             'workshop_slug',
             'workshop_code',
             'workshop_image',
             'workshop_description',
             'duration_minutes',
+            'village_id',
             'village_name',
             'village_province',
             'artisan_name',
@@ -74,6 +84,9 @@ class WorkshopBookingSerializer(serializers.ModelSerializer):
             'takeaway_summary',
             'included_items',
             'booking_policy_note',
+            'user_id',
+            'customer_name',
+            'user_name',
             'participant_count',
             'unit_price',
             'total_amount',
@@ -240,6 +253,90 @@ class WorkshopBookingSerializer(serializers.ModelSerializer):
         return len(list(obj.reviews.all())) > 0
 
 
+class WorkshopBookingDetailSerializer(WorkshopBookingListSerializer):
+    """
+    Full detail serializer for V12 (authorized view with contact, session, and payment details).
+    """
+    customer_email = serializers.CharField(source='user.email', read_only=True, default='')
+    customer_phone = serializers.CharField(source='user.phone', read_only=True, default='')
+    user_email = serializers.CharField(source='user.email', read_only=True, default='')
+    user_phone = serializers.CharField(source='user.phone', read_only=True, default='')
+    session_id = serializers.IntegerField(source='session.session_id', read_only=True)
+    session_capacity = serializers.IntegerField(source='session.capacity', read_only=True)
+    session_booked_participants = serializers.IntegerField(source='session.booked_participants', read_only=True)
+    session_remaining_seats = serializers.IntegerField(source='session.remaining_seats', read_only=True)
+    session_status = serializers.CharField(source='session.status', read_only=True)
+    workshop_description = serializers.CharField(source='session.workshop.description', read_only=True, default='')
+    workshop_duration_minutes = serializers.IntegerField(source='session.workshop.duration_minutes', read_only=True)
+    updated_at = serializers.DateTimeField(read_only=True)
+    payment_info = serializers.SerializerMethodField()
+    refundable_amount = serializers.SerializerMethodField()
+
+    class Meta(WorkshopBookingListSerializer.Meta):
+        fields = WorkshopBookingListSerializer.Meta.fields + [
+            'customer_email',
+            'customer_phone',
+            'user_email',
+            'user_phone',
+            'special_request',
+            'cancelled_at',
+            'session_id',
+            'session_capacity',
+            'session_booked_participants',
+            'session_remaining_seats',
+            'session_status',
+            'workshop_description',
+            'workshop_duration_minutes',
+            'updated_at',
+            'payment_info',
+            'refundable_amount',
+        ]
+        read_only_fields = WorkshopBookingListSerializer.Meta.read_only_fields + ['cancelled_at', 'updated_at']
+
+    def get_payment_info(self, obj):
+        try:
+            payment = obj.payments.order_by('-created_at').first()
+            if not payment:
+                return None
+            return {
+                'payment_id': payment.payment_id,
+                'payment_code': payment.payment_code,
+                'payment_method': payment.payment_method,
+                'amount': str(payment.amount),
+                'currency': payment.currency,
+                'status': payment.status,
+                'provider_transaction_id': payment.provider_transaction_id,
+                'paid_at': payment.paid_at.isoformat() if payment.paid_at else None,
+                'created_at': payment.created_at.isoformat() if payment.created_at else None,
+            }
+        except Exception:
+            return None
+
+    def get_refundable_amount(self, obj):
+        try:
+            from apps.payments.models import Payment, Refund
+            from django.db.models import Sum
+            paid_agg = Payment.objects.filter(
+                booking=obj,
+                status=Payment.PaymentRecordStatus.SUCCESS
+            ).aggregate(t=Sum('amount'))['t'] or Decimal('0.00')
+
+            refund_agg = Refund.objects.filter(
+                payment__booking=obj,
+                status__in=[Refund.RefundStatus.COMPLETED, Refund.RefundStatus.APPROVED, Refund.RefundStatus.PROCESSING]
+            ).aggregate(t=Sum('amount_approved'))['t'] or Decimal('0.00')
+
+            refundable = max(Decimal('0.00'), paid_agg - refund_agg)
+            return float(refundable)
+        except Exception:
+            return 0.0
+
+
+# Backward-compatible alias
+WorkshopBookingSerializer = WorkshopBookingDetailSerializer
+
+
+
 class CreateBookingSerializer(serializers.Serializer):
     session_id = serializers.IntegerField(required=False, allow_null=True)
     workshop_id = serializers.IntegerField(required=False, allow_null=True)
@@ -390,3 +487,21 @@ class CreateBookingSerializer(serializers.Serializer):
             )
 
         return booking
+
+
+class BookingAttendanceSerializer(serializers.Serializer):
+    """
+    Serializer for F05.09 attendance check-in / no-show operations.
+    Accepts only COMPLETED (Đã tham gia) or NO_SHOW (Vắng mặt).
+    """
+    status = serializers.ChoiceField(
+        choices=[
+            (WorkshopBooking.BookingStatus.COMPLETED, 'Đã tham gia (COMPLETED)'),
+            (WorkshopBooking.BookingStatus.NO_SHOW, 'Vắng mặt (NO_SHOW)'),
+        ],
+        error_messages={
+            'required': 'Trạng thái điểm danh là bắt buộc.',
+            'invalid_choice': 'Trạng thái điểm danh không hợp lệ. Chỉ chấp nhận COMPLETED hoặc NO_SHOW.',
+        }
+    )
+

@@ -137,6 +137,45 @@ class CartSerializer(serializers.ModelSerializer):
         )
 
 
+from apps.payments.models import Payment, Refund
+
+
+class PaymentBriefSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payment
+        fields = [
+            'payment_id',
+            'payment_code',
+            'payment_method',
+            'amount',
+            'currency',
+            'status',
+            'provider_transaction_id',
+            'paid_at',
+            'created_at',
+        ]
+
+
+class RefundBriefSerializer(serializers.ModelSerializer):
+    requested_by_email = serializers.CharField(source='requested_by.email', read_only=True, default='')
+
+    class Meta:
+        model = Refund
+        fields = [
+            'refund_id',
+            'refund_code',
+            'payment_id',
+            'amount_requested',
+            'amount_approved',
+            'reason',
+            'admin_note',
+            'status',
+            'requested_by_email',
+            'requested_at',
+            'processed_at',
+        ]
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
     # Prefer immutable purchase-time snapshots; fall back to variant FK for legacy rows
     product_id = serializers.IntegerField(source='variant.product.product_id', read_only=True)
@@ -163,6 +202,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
             'unit_price',
             'quantity',
             'line_total',
+            'created_at',
         ]
 
     def get_product_image(self, obj):
@@ -190,6 +230,12 @@ class OrderItemSerializer(serializers.ModelSerializer):
         if not reviewed_ids or not obj.variant_id:
             return False
         return obj.variant.product_id in reviewed_ids
+
+    def get_customer_name(self, obj):
+        if not obj.order or not obj.order.user:
+            return obj.recipient_name
+        full_name = (getattr(obj.order.user, 'full_name', '') or '').strip()
+        return full_name if full_name else (obj.order.user.email or obj.recipient_name)
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -544,3 +590,48 @@ class CreateOrderSerializer(serializers.Serializer):
             )
         }
         return [orders_map[oid] for oid in created_ids]
+
+
+class VendorOrderSerializer(OrderSerializer):
+    """
+    Craft Village order serializer backed by the normalized per-village Order model.
+    Exposes vendor_order_* aliases so the Craft Village Dashboard (VillageOrdersTab) works seamlessly.
+    """
+    vendor_order_id = serializers.IntegerField(source='order_id', read_only=True)
+    vendor_order_code = serializers.CharField(source='order_code', read_only=True)
+    parent_order_status = serializers.CharField(source='status', read_only=True)
+    parent_payment_status = serializers.CharField(source='payment_status', read_only=True)
+    discount_amount = serializers.SerializerMethodField()
+    customer_name = serializers.SerializerMethodField()
+    customer_email = serializers.CharField(source='user.email', read_only=True, default='')
+    customer_phone = serializers.SerializerMethodField()
+    items_count = serializers.SerializerMethodField()
+
+    class Meta(OrderSerializer.Meta):
+        fields = OrderSerializer.Meta.fields + [
+            'vendor_order_id',
+            'vendor_order_code',
+            'parent_order_status',
+            'parent_payment_status',
+            'discount_amount',
+            'customer_name',
+            'customer_email',
+            'customer_phone',
+            'items_count',
+        ]
+
+    def get_discount_amount(self, obj):
+        return '0.00'
+
+    def get_customer_name(self, obj):
+        return obj.recipient_name or (obj.user.full_name if obj.user_id and obj.user else '')
+
+    def get_customer_phone(self, obj):
+        return obj.recipient_phone or (obj.user.phone if obj.user_id and obj.user else '')
+
+    def get_items_count(self, obj):
+        return sum(item.quantity for item in obj.items.all())
+
+
+class VendorOrderDetailSerializer(VendorOrderSerializer):
+    pass

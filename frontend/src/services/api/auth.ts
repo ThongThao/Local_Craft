@@ -11,6 +11,7 @@ export interface UserProfile {
   address?: string | null;
   status: string;
   roles: string[];
+  role_id?: number;
   managed_village_id?: number | null;
   managed_village_status?: 'PENDING' | 'ACTIVE' | 'INACTIVE' | 'REJECTED' | null;
   email_verified_at?: string | null;

@@ -96,6 +96,8 @@ def _detect_image_extension(header_bytes: bytes) -> str | None:
         return '.avif'
     return None
 
+logger = logging.getLogger(__name__)
+
 
 class CloudinaryUploadView(APIView):
     """
@@ -157,20 +159,22 @@ class CloudinaryUploadView(APIView):
                     overwrite=True,
                 )
 
-                response_data = {
-                    'url': upload_result.get('secure_url') or upload_result.get('url'),
-                    'secure_url': upload_result.get('secure_url'),
-                    'public_id': upload_result.get('public_id'),
-                    'format': upload_result.get('format'),
-                    'width': upload_result.get('width'),
-                    'height': upload_result.get('height'),
-                    'bytes': upload_result.get('bytes'),
-                    'storage': 'cloudinary',
-                }
-                return api_success(
-                    data=response_data,
-                    message='Tải ảnh lên Cloudinary thành công!'
-                )
+                secure_url = upload_result.get('secure_url') or upload_result.get('url')
+                if secure_url and isinstance(secure_url, str) and secure_url.startswith(('http://', 'https://')):
+                    response_data = {
+                        'url': secure_url,
+                        'secure_url': secure_url,
+                        'public_id': upload_result.get('public_id'),
+                        'format': upload_result.get('format'),
+                        'width': upload_result.get('width'),
+                        'height': upload_result.get('height'),
+                        'bytes': upload_result.get('bytes'),
+                        'storage': 'cloudinary',
+                    }
+                    return api_success(
+                        data=response_data,
+                        message='Tải ảnh lên Cloudinary thành công!'
+                    )
             except Exception as exc:
                 logger.warning('Cloudinary upload failed, falling back to local storage: %s', exc)
 

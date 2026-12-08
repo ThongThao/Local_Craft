@@ -14,6 +14,7 @@ interface LoginPageProps {
     email: string;
     fullName?: string;
     avatarUrl?: string;
+    role_id?: number;
     roles?: string[];
     managedVillageId?: number | null;
     managedVillageStatus?: string | null;
@@ -59,6 +60,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             email: res.data.user.email,
             fullName: res.data.user.full_name,
             avatarUrl: res.data.user.avatar_url || undefined,
+            role_id: res.data.user.role_id,
             roles: res.data.user.roles || [],
             managedVillageId: res.data.user.managed_village_id ?? null,
             managedVillageStatus: res.data.user.managed_village_status ?? null,

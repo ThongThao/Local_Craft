@@ -51,6 +51,19 @@ class Review(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # Phản hồi từ đại diện Làng nghề / Admin (V15)
+    reply_content = models.TextField(null=True, blank=True)
+    replied_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='review_replies',
+        db_column='replied_by',
+    )
+    replied_at = models.DateTimeField(null=True, blank=True)
+    reply_updated_at = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         db_table = 'reviews'
         verbose_name = 'Đánh giá'
@@ -63,6 +76,10 @@ class Review(models.Model):
             models.UniqueConstraint(fields=['user', 'product'], name='uq_reviews_user_product'),
             models.UniqueConstraint(fields=['user', 'booking'], name='uq_reviews_user_booking'),
         ]
+
+    @property
+    def is_replied(self) -> bool:
+        return bool(self.reply_content and self.reply_content.strip())
 
     def clean(self):
         super().clean()

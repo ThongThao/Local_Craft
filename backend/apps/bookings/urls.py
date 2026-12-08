@@ -3,6 +3,7 @@ from .views import (
     BookingListCreateView,
     BookingDetailView,
     BookingCancelView,
+    BookingAttendanceView,
     VillageBookingListView,
     VillageBookingStatusView,
 )
@@ -13,4 +14,6 @@ urlpatterns = [
     path('<int:pk>/', BookingDetailView.as_view(), name='booking-detail'),
     path('<int:pk>/cancel/', BookingCancelView.as_view(), name='booking-cancel'),
     path('<int:pk>/status/', VillageBookingStatusView.as_view(), name='village-booking-status'),
+    path('<int:pk>/attendance/', BookingAttendanceView.as_view(), name='booking-attendance'),
 ]
+

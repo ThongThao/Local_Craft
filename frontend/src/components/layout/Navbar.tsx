@@ -17,7 +17,7 @@ export interface NavbarProps {
   onOpenLogin?: () => void;
   onOpenExplore?: () => void;
   onNavigateSection?: (section: NavbarSectionKey) => void;
-  onOpenProfile?: () => void;
+  onOpenProfile?: (subTab?: 'profile' | 'workshops' | 'orders' | 'favorites') => void;
   onLogout?: () => void;
   onBackToHome?: () => void;
   activeNav?: NavbarSectionKey | null;
@@ -393,7 +393,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   role="button"
                   tabIndex={0}
-                  title="Thông báo"
+                  title={`Thông báo di sản (${unreadNotifCount} chưa đọc)`}
                   className="navbar-icon-button"
                   style={{
                     width: 40,
@@ -415,8 +415,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                   >
                     <svg
-                      width="13.33"
-                      height="16.67"
+                      width="15"
+                      height="18"
                       viewBox="0 0 14 17"
                       fill="none"
                       stroke="#414846"

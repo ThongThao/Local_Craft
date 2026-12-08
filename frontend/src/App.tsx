@@ -21,6 +21,7 @@ import ProfilePage, { ProfileTab } from '@/features/profile';
 import NotificationsPage from '@/features/notifications';
 import { OrderDetailPage } from '@/features/orders';
 import AdminPage, { AdminSectionKey } from '@/features/admin';
+import ArtisanDashboardPage from '@/features/artisans';
 import {
   TouristOnboardingPage,
   VillageOnboardingPage,
@@ -63,6 +64,7 @@ type AppView =
   | 'notifications'
   | 'onboarding'
   | 'village-onboarding'
+  | 'artisan-dashboard'
   | 'admin'
   | 'not-found';
 
@@ -114,6 +116,7 @@ const resolveInitialView = (): AppView => {
   if (path.startsWith('/profile')) return 'profile';
   if (path.startsWith('/notifications')) return 'notifications';
   if (path.startsWith('/village-onboarding')) return 'village-onboarding';
+  if (path.startsWith('/artisan-dashboard')) return 'artisan-dashboard';
   if (path.startsWith('/onboarding')) return 'onboarding';
   if (path.startsWith('/admin')) return 'admin';
   if (path.startsWith('/login')) return 'login';
@@ -122,6 +125,38 @@ const resolveInitialView = (): AppView => {
   if (path.startsWith('/reset-password')) return 'reset-password';
   if (path === '/' || path === '') return 'landing';
   return 'not-found';
+};
+
+export interface StoredAuthUser {
+  email: string;
+  fullName?: string;
+  role_id?: number;
+  roles?: string[];
+}
+
+export const AUTH_USER_STORAGE_KEY = 'localcraft_user_auth';
+
+export const getStoredAuthUser = (): StoredAuthUser | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(AUTH_USER_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const setStoredAuthUser = (user: StoredAuthUser | null): void => {
+  if (typeof window === 'undefined') return;
+  try {
+    if (user) {
+      localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(AUTH_USER_STORAGE_KEY);
+    }
+  } catch {
+    // ignore
+  }
 };
 
 export const App: React.FC = () => {
@@ -217,6 +252,8 @@ export const App: React.FC = () => {
         ? '/notifications'
         : view === 'village-onboarding'
         ? '/village-onboarding'
+        : view === 'artisan-dashboard'
+        ? '/artisan-dashboard'
         : view === 'onboarding'
         ? '/onboarding'
         : view === 'admin'
@@ -468,6 +505,9 @@ export const App: React.FC = () => {
     const handleNavigateVillageOnboarding = () => {
       navigateView('village-onboarding', '/village-onboarding');
     };
+    const handleNavigateArtisanDashboard = () => {
+      navigateView('artisan-dashboard', '/artisan-dashboard');
+    };
     const handleNavigateAdmin = (ev: Event) => {
       const custom = ev as CustomEvent<{ section?: AdminSectionKey } | AdminSectionKey | undefined>;
       const targetSec: AdminSectionKey =
@@ -518,6 +558,7 @@ export const App: React.FC = () => {
     window.addEventListener('lc:navigate-cart', handleNavigateCart);
     window.addEventListener('lc:navigate-notifications', handleNavigateNotifications);
     window.addEventListener('lc:navigate-village-onboarding', handleNavigateVillageOnboarding);
+    window.addEventListener('lc:navigate-artisan-dashboard', handleNavigateArtisanDashboard);
     window.addEventListener('lc:navigate-admin', handleNavigateAdmin);
     window.addEventListener('lc:navigate-booking', handleNavigateBooking);
     window.addEventListener('lc:navigate-order', handleNavigateOrder);
@@ -527,6 +568,7 @@ export const App: React.FC = () => {
       window.removeEventListener('lc:navigate-cart', handleNavigateCart);
       window.removeEventListener('lc:navigate-notifications', handleNavigateNotifications);
       window.removeEventListener('lc:navigate-village-onboarding', handleNavigateVillageOnboarding);
+      window.removeEventListener('lc:navigate-artisan-dashboard', handleNavigateArtisanDashboard);
       window.removeEventListener('lc:navigate-admin', handleNavigateAdmin);
       window.removeEventListener('lc:navigate-booking', handleNavigateBooking);
       window.removeEventListener('lc:navigate-order', handleNavigateOrder);
@@ -549,6 +591,7 @@ export const App: React.FC = () => {
         currentView === 'notifications' ||
         currentView === 'onboarding' ||
         currentView === 'village-onboarding' ||
+        currentView === 'artisan-dashboard' ||
         currentView === 'admin' ||
         currentView === 'booking-detail' ||
         currentView === 'order-detail' ||
@@ -559,7 +602,18 @@ export const App: React.FC = () => {
     }
   }, [currentView, isLoggedIn, navigateToLoginWithReturn]);
 
-  // Check persistent login on load
+  // Listen for unauthorized events from API client
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setIsLoggedIn(false);
+      setCurrentUser(null);
+      navigateView('login', '/login');
+    };
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
+  }, [navigateView]);
+
+  // Check persistent login on load and route by role
   useEffect(() => {
     const token = getAccessToken();
     if (token) {
@@ -581,7 +635,16 @@ export const App: React.FC = () => {
         .catch(() => {
           setIsLoggedIn(false);
           setCurrentUser(null);
+          setStoredAuthUser(null);
+          if (currentView === 'artisan-dashboard' || currentView === 'profile') {
+            navigateView('login', '/login');
+          }
         });
+    } else {
+      setStoredAuthUser(null);
+      if (currentView === 'artisan-dashboard' || currentView === 'profile') {
+        navigateView('login', '/login');
+      }
     }
   }, []);
 
@@ -591,6 +654,22 @@ export const App: React.FC = () => {
     setCurrentUser(null);
     navigateView('login', '/login');
   };
+
+  if (currentView === 'artisan-dashboard') {
+    if (!getAccessToken() && !isLoggedIn) {
+      return null;
+    }
+    return (
+      <ArtisanDashboardPage
+        onBackToHome={() => navigateView('landing', '/')}
+        onNavigateToProfile={() => {
+          setProfileInitialTab('profile');
+          navigateView('profile', '/profile');
+        }}
+        onLogout={handleLogout}
+      />
+    );
+  }
 
   if (currentView === 'admin') {
     if (!getAccessToken() && !isLoggedIn) {
@@ -1062,10 +1141,16 @@ export const App: React.FC = () => {
           if (
             roles.includes('CRAFT_VILLAGE') &&
             !roles.includes('ADMIN') &&
-            (!intended || intended === '/' || intended.startsWith('/village-onboarding')) &&
-            (!user.managedVillageId || user.managedVillageStatus === 'REJECTED')
+            (!intended ||
+              intended === '/' ||
+              intended.startsWith('/village-onboarding') ||
+              intended.startsWith('/artisan-dashboard'))
           ) {
-            navigateView('village-onboarding', '/village-onboarding');
+            if (user.managedVillageId && user.managedVillageStatus === 'ACTIVE') {
+              navigateView('artisan-dashboard', '/artisan-dashboard');
+            } else {
+              navigateView('village-onboarding', '/village-onboarding');
+            }
             return;
           }
 

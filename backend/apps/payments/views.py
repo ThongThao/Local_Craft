@@ -17,7 +17,7 @@ from apps.bookings.models import WorkshopBooking
 # pyrefly: ignore [missing-import]
 from apps.bookings.serializers import WorkshopBookingSerializer
 # pyrefly: ignore [missing-import]
-from apps.notifications.services import notify_user, notify_village_manager
+from apps.notifications.services import NotificationService, notify_user, notify_village_manager
 # pyrefly: ignore [missing-import]
 from apps.notifications.email_service import (
     send_order_invoice_email,
@@ -323,6 +323,11 @@ class PaymentVerifyView(generics.GenericAPIView):
                     res = _mark_payment_succeeded(p, txn_id)
                     if res.get('refund_required'):
                         any_refund = True
+
+        try:
+            NotificationService.notify_tourist_payment_success(payment)
+        except Exception:
+            pass
 
         return api_success(
             data={

@@ -75,3 +75,6 @@
 @import './admin/admin-support.css';
 @import './admin/admin-villages.css';
 @import './admin/admin-village-detail.css';
+
+/* Artisan & Craft Village Portal Styles */
+@import './artisans/artisan-dashboard.css';

@@ -1,13 +1,15 @@
 from datetime import timedelta
 import uuid
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils import timezone
 from rest_framework import generics, permissions, status
 # pyrefly: ignore [missing-import]
 from apps.common.responses import api_success, api_error
 # pyrefly: ignore [missing-import]
-from apps.common.permissions import IsCraftVillage, IsVillageManager, user_has_role
+from apps.common.permissions import IsCraftVillage, IsVillageManager, IsTourist, user_has_role
+# pyrefly: ignore [missing-import]
+from apps.notifications.services import NotificationService
 # pyrefly: ignore [missing-import]
 from apps.notifications.services import notify_user, notify_village_manager
 # pyrefly: ignore [missing-import]
@@ -19,11 +21,13 @@ from apps.payments.refund_services import (
 )
 # pyrefly: ignore [missing-import]
 from apps.products.models import Inventory, Product, ProductVariant
-from .models import Cart, CartItem, Order
+from .models import Cart, CartItem, Order, OrderItem
 from .serializers import (
     CartSerializer,
     OrderSerializer,
     CreateOrderSerializer,
+    VendorOrderSerializer,
+    VendorOrderDetailSerializer,
 )
 
 
@@ -124,7 +128,7 @@ class CartView(generics.GenericAPIView):
     GET /api/v1/cart/
     Retrieve current user's shopping cart.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsTourist]
 
     def get(self, request):
         expire_unpaid_orders()
@@ -139,7 +143,7 @@ class CartItemAddView(generics.GenericAPIView):
     POST /api/v1/cart/items/
     Add item to cart or increment quantity with strict stock & product-approval checks.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsTourist]
 
     def post(self, request):
         variant_id = request.data.get('variant_id')
@@ -204,7 +208,7 @@ class CartItemUpdateDeleteView(generics.GenericAPIView):
     """
     PUT, DELETE /api/v1/cart/items/<id>/
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsTourist]
 
     def put(self, request, pk):
         try:
@@ -256,7 +260,7 @@ class OrderListCreateView(generics.GenericAPIView):
     GET /api/v1/orders/ - List current user's independent orders.
     POST /api/v1/orders/ - Create 1 separate Order per craft village in checkout items.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsTourist]
 
     def get(self, request):
         expire_unpaid_orders()
@@ -306,7 +310,7 @@ class OrderDetailView(generics.RetrieveAPIView):
     """
     GET /api/v1/orders/<id>/
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsTourist]
     serializer_class = OrderSerializer
 
     def get_queryset(self):
@@ -329,6 +333,22 @@ class OrderDetailView(generics.RetrieveAPIView):
             context={'request': request, 'reviewed_product_ids': reviewed_product_ids},
         )
         return api_success(data=serializer.data, message="Lấy chi tiết đơn hàng thành công")
+
+    def patch(self, request, *args, **kwargs):
+        instance = self.get_object()
+        new_status = request.data.get('status')
+        if new_status == Order.OrderStatus.CANCELLED:
+            try:
+                cancelled_order = cancel_parent_order(instance, user=request.user)
+                return api_success(
+                    data=self.get_serializer(cancelled_order).data,
+                    message="Hủy đơn hàng và hoàn trả tồn kho thành công!"
+                )
+            except ValidationError as err:
+                msg = err.message if hasattr(err, 'message') else str(err)
+                return api_error(message=msg, status_code=400)
+
+        return api_error(message="Cập nhật trạng thái không được hỗ trợ", status_code=400)
 
 
 class OrderCancelView(generics.GenericAPIView):
@@ -525,9 +545,45 @@ class VillageOrderListView(generics.ListAPIView):
                 return Order.objects.none()
             qs = qs.filter(village=user.managed_village)
 
+        # Status filter
         status_param = self.request.query_params.get('status')
-        if status_param:
+        if status_param and status_param != 'ALL':
             qs = qs.filter(status=status_param)
+
+        # Payment status filter
+        payment_status_param = self.request.query_params.get('payment_status')
+        if payment_status_param and payment_status_param != 'ALL':
+            qs = qs.filter(payment_status=payment_status_param)
+
+        # Search by order code, vendor order code, recipient name, phone, customer email/name
+        search_param = (self.request.query_params.get('search') or self.request.query_params.get('q') or '').strip()
+        if search_param:
+            qs = qs.filter(
+                models.Q(vendor_order_code__icontains=search_param) |
+                models.Q(order__order_code__icontains=search_param) |
+                models.Q(recipient_name__icontains=search_param) |
+                models.Q(recipient_phone__icontains=search_param) |
+                models.Q(order__user__first_name__icontains=search_param) |
+                models.Q(order__user__last_name__icontains=search_param) |
+                models.Q(order__user__email__icontains=search_param)
+            )
+
+        # Order code exact or partial
+        order_code_param = (self.request.query_params.get('order_code') or '').strip()
+        if order_code_param:
+            qs = qs.filter(
+                models.Q(order__order_code__icontains=order_code_param) |
+                models.Q(vendor_order_code__icontains=order_code_param)
+            )
+
+        # Date range filtering
+        from_date = self.request.query_params.get('from_date') or self.request.query_params.get('start_date')
+        if from_date:
+            qs = qs.filter(created_at__date__gte=from_date)
+
+        to_date = self.request.query_params.get('to_date') or self.request.query_params.get('end_date')
+        if to_date:
+            qs = qs.filter(created_at__date__lte=to_date)
 
         return qs.order_by('-created_at')
 
@@ -690,3 +746,214 @@ class OrderStatusUpdateView(generics.GenericAPIView):
             data=OrderSerializer(order).data,
             message="Cập nhật trạng thái đơn hàng thành công!",
         )
+
+
+class VendorOrderListView(generics.ListAPIView):
+    """
+    GET /api/v1/vendor-orders/
+    Craft Village / Admin view of per-village Orders with filtering & pagination support.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsCraftVillage]
+    serializer_class = VendorOrderSerializer
+
+    def get_queryset(self):
+        expire_unpaid_orders()
+        user = self.request.user
+        qs = Order.objects.select_related('user', 'village').prefetch_related(*ORDER_PREFETCH)
+
+        if user_has_role(user, 'ADMIN'):
+            village_id = self.request.query_params.get('village_id')
+            if village_id and str(village_id).isdigit():
+                qs = qs.filter(village_id=int(village_id))
+        else:
+            managed_village = getattr(user, 'managed_village', None)
+            if not managed_village:
+                return qs.none()
+            qs = qs.filter(village=managed_village)
+
+        status_param = (self.request.query_params.get('status') or '').strip().upper()
+        if status_param and status_param != 'ALL':
+            status_map = {
+                'PROCESSING': Order.OrderStatus.CONFIRMED,
+                'SHIPPING': Order.OrderStatus.SHIPPED,
+                'DELIVERED': Order.OrderStatus.COMPLETED,
+            }
+            mapped = status_map.get(status_param, status_param)
+            if mapped in Order.OrderStatus.values:
+                qs = qs.filter(status=mapped)
+
+        payment_status = (self.request.query_params.get('payment_status') or '').strip().upper()
+        if payment_status and payment_status != 'ALL':
+            qs = qs.filter(payment_status=payment_status)
+
+        search = (self.request.query_params.get('search') or '').strip()
+        if search:
+            qs = qs.filter(
+                Q(order_code__icontains=search)
+                | Q(recipient_name__icontains=search)
+                | Q(recipient_phone__icontains=search)
+                | Q(user__full_name__icontains=search)
+                | Q(user__email__icontains=search)
+                | Q(tracking_code__icontains=search)
+            )
+
+        from_date = self.request.query_params.get('from_date') or self.request.query_params.get('start_date')
+        if from_date:
+            qs = qs.filter(created_at__date__gte=from_date)
+        to_date = self.request.query_params.get('to_date') or self.request.query_params.get('end_date')
+        if to_date:
+            qs = qs.filter(created_at__date__lte=to_date)
+
+        return qs.order_by('-created_at')
+
+    def list(self, request, *args, **kwargs):
+        serializer = self.get_serializer(self.get_queryset(), many=True)
+        return api_success(data=serializer.data, message="Lấy danh sách đơn hàng làng nghề thành công")
+
+
+class VendorOrderSummaryView(generics.GenericAPIView):
+    """
+    GET /api/v1/vendor-orders/summary/
+    Database-level KPI aggregations for craft village orders (backed by normalized Order).
+    """
+    permission_classes = [permissions.IsAuthenticated, IsCraftVillage]
+
+    def get(self, request):
+        expire_unpaid_orders()
+        user = request.user
+        base_qs = Order.objects.all()
+
+        if user_has_role(user, 'ADMIN'):
+            village_id = request.query_params.get('village_id')
+            if village_id and str(village_id).isdigit():
+                base_qs = base_qs.filter(village_id=int(village_id))
+        else:
+            managed_village = getattr(user, 'managed_village', None)
+            if not managed_village:
+                return api_success(data={
+                    'total_orders': 0,
+                    'total_vendor_orders': 0,
+                    'total_parent_orders': 0,
+                    'total_items_quantity': 0,
+                    'pending_orders': 0,
+                    'confirmed_orders': 0,
+                    'processing_orders': 0,
+                    'shipped_orders': 0,
+                    'delivered_orders': 0,
+                    'completed_orders': 0,
+                    'cancelled_orders': 0,
+                    'total_subtotal': 0.0,
+                    'total_shipping_fee': 0.0,
+                    'total_discount_amount': 0.0,
+                    'total_order_amount': 0.0,
+                    'total_paid_amount': 0.0,
+                    'total_refunded_amount': 0.0,
+                    'net_realized_revenue': 0.0,
+                    'total_village_revenue': 0.0,
+                }, message="Thống kê đơn hàng")
+            base_qs = base_qs.filter(village=managed_village)
+
+        total_orders = base_qs.count()
+        pending_orders = base_qs.filter(status=Order.OrderStatus.PENDING).count()
+        confirmed_orders = base_qs.filter(status=Order.OrderStatus.CONFIRMED).count()
+        shipping_orders = base_qs.filter(status=Order.OrderStatus.SHIPPED).count()
+        completed_orders = base_qs.filter(status=Order.OrderStatus.COMPLETED).count()
+        cancelled_orders = base_qs.filter(status=Order.OrderStatus.CANCELLED).count()
+
+        total_items_quantity = (
+            OrderItem.objects.filter(order__in=base_qs).aggregate(total_qty=Sum('quantity'))['total_qty'] or 0
+        )
+
+        active_orders = base_qs.exclude(status=Order.OrderStatus.CANCELLED)
+        total_subtotal = float(active_orders.aggregate(t=Sum('subtotal'))['t'] or 0)
+        total_shipping_fee = float(active_orders.aggregate(t=Sum('shipping_fee'))['t'] or 0)
+        total_discount_amount = 0.0
+        total_order_amount = float(active_orders.aggregate(t=Sum('total_amount'))['t'] or 0)
+
+        paid_orders = active_orders.filter(payment_status=Order.PaymentStatus.PAID)
+        total_paid_amount = float(paid_orders.aggregate(t=Sum('total_amount'))['t'] or 0)
+
+        refunds_agg = (
+            Refund.objects.filter(
+                payment__order__in=base_qs,
+                status=Refund.RefundStatus.COMPLETED,
+            ).aggregate(t=Sum('amount_approved'))['t'] or 0
+        )
+        total_refunded_amount = float(refunds_agg)
+        net_realized_revenue = max(0.0, total_paid_amount - total_refunded_amount)
+
+        data = {
+            'total_orders': total_orders,
+            'total_vendor_orders': total_orders,
+            'total_parent_orders': total_orders,
+            'total_items_quantity': total_items_quantity,
+            'pending_orders': pending_orders,
+            'confirmed_orders': confirmed_orders,
+            'processing_orders': confirmed_orders,
+            'shipped_orders': shipping_orders,
+            'delivered_orders': completed_orders,
+            'completed_orders': completed_orders,
+            'cancelled_orders': cancelled_orders,
+            'total_subtotal': total_subtotal,
+            'total_shipping_fee': total_shipping_fee,
+            'total_discount_amount': total_discount_amount,
+            'total_order_amount': total_order_amount,
+            'total_paid_amount': total_paid_amount,
+            'total_refunded_amount': total_refunded_amount,
+            'net_realized_revenue': net_realized_revenue,
+            'total_village_revenue': total_subtotal,
+        }
+        return api_success(data=data, message="Lấy thống kê đơn hàng làng nghề thành công")
+
+
+class VendorOrderDetailView(generics.RetrieveAPIView):
+    """
+    GET /api/v1/vendor-orders/<id>/
+    """
+    permission_classes = [permissions.IsAuthenticated, IsCraftVillage]
+    serializer_class = VendorOrderDetailSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = Order.objects.select_related('user', 'village').prefetch_related(*ORDER_PREFETCH)
+        if user_has_role(user, 'ADMIN'):
+            return qs
+        managed_village = getattr(user, 'managed_village', None)
+        if not managed_village:
+            return qs.none()
+        return qs.filter(village=managed_village)
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return api_success(data=serializer.data, message="Lấy chi tiết đơn hàng làng nghề thành công")
+
+
+class VendorOrderStatusUpdateView(generics.GenericAPIView):
+    """
+    PATCH /api/v1/vendor-orders/<id>/status/
+    Updates per-village Order status (accepts both normalized SHIPPING/COMPLETED and legacy SHIPPED/DELIVERED/PROCESSING).
+    """
+    permission_classes = [permissions.IsAuthenticated, IsCraftVillage]
+
+    def patch(self, request, pk):
+        raw_status = str(request.data.get('status') or '').strip().upper()
+        status_alias = {
+            'PROCESSING': Order.OrderStatus.CONFIRMED,
+            'SHIPPING': Order.OrderStatus.SHIPPED,
+            'DELIVERED': Order.OrderStatus.COMPLETED,
+        }
+        normalized_status = status_alias.get(raw_status, raw_status)
+        mutable_data = request.data.copy()
+        mutable_data['status'] = normalized_status
+        request._full_data = mutable_data
+
+        # Delegate to OrderStatusUpdateView and return VendorOrderDetailSerializer payload
+        resp = OrderStatusUpdateView().patch(request, pk)
+        if resp.status_code == 200:
+            order = Order.objects.select_related('user', 'village').prefetch_related(*ORDER_PREFETCH).get(pk=pk)
+            return api_success(
+                data=VendorOrderDetailSerializer(order).data,
+                message=resp.data.get('message', 'Cập nhật trạng thái đơn hàng thành công!'),
+            )
+        return resp
