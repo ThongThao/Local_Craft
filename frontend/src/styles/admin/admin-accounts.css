@@ -1,0 +1,1109 @@
+/* ==========================================================================
+   LOCALCRAFT ADMIN ACCOUNTS MANAGEMENT SCREEN (.adm-acc-*)
+   Synchronized with Heritage Admin Design System
+   ========================================================================== */
+
+.adm-acc-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 1. 4-Column Summary KPI Strip */
+.adm-acc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.adm-acc-kpi-card {
+  width: 100%;
+  height: 100%;
+  min-height: 124px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid rgba(224, 214, 198, 0.92);
+  border-radius: 16px;
+  padding: 18px 20px 16px;
+  box-shadow: 0 4px 18px -5px rgba(0, 39, 32, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.adm-acc-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(23, 61, 53, 0.34);
+  box-shadow: 0 12px 24px -8px rgba(0, 39, 32, 0.11);
+}
+
+.adm-acc-kpi-card.active-filter {
+  border-color: #002720;
+  background: #f8fbf9;
+  box-shadow: 0 0 0 2px rgba(0, 39, 32, 0.08);
+}
+
+/* 2. Filter & Search Toolbar */
+.adm-acc-toolbar {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid #ece5d8;
+  background: #fcfaf6;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adm-acc-toolbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-acc-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+  max-width: 460px;
+}
+
+.adm-acc-search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7b8682;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.adm-acc-search-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 36px 0 38px;
+  border-radius: 10px;
+  border: 1px solid #dcd4c6;
+  background: #ffffff;
+  color: #1c1c18;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.adm-acc-search-input:focus {
+  border-color: #002720;
+  box-shadow: 0 0 0 3px rgba(0, 39, 32, 0.08);
+}
+
+.adm-acc-search-clear {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: #ebe6dc;
+  color: #414846;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-acc-search-clear:hover {
+  background: #dcd4c6;
+  color: #002720;
+}
+
+.adm-acc-selects {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adm-acc-select {
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid #dcd4c6;
+  background: #ffffff;
+  color: #1c1c18;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.adm-acc-select:focus {
+  border-color: #002720;
+}
+
+.adm-acc-pills-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-acc-role-pills {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.adm-acc-pill {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid #dfd7c9;
+  background: #ffffff;
+  color: #414846;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.adm-acc-pill:hover:not(.active) {
+  background: #f2eee6;
+  color: #002720;
+}
+
+.adm-acc-pill.active {
+  background: #002720;
+  border-color: #002720;
+  color: #fcf9f3;
+  box-shadow: 0 3px 10px rgba(0, 39, 32, 0.16);
+}
+
+.adm-acc-result-count {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7672;
+}
+
+/* 3. Zero-Horizontal-Scroll Accounts Table (5 Symmetrical Columns) */
+.adm-acc-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.adm-acc-table th {
+  padding: 13px 12px;
+  background: #f6f3ed;
+  border-bottom: 1px solid #dfd8ca;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: #4b5551;
+  text-align: left;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.adm-acc-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #efeae0;
+  font-size: 12.5px;
+  color: #2b3330;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.adm-acc-table th.col-left,
+.adm-acc-table td.col-left {
+  text-align: left;
+  padding-left: 24px;
+}
+
+.adm-acc-table th.col-center,
+.adm-acc-table td.col-center {
+  text-align: center;
+}
+
+.adm-acc-table th.col-right,
+.adm-acc-table td.col-right {
+  text-align: right;
+  padding-right: 24px;
+}
+
+.adm-acc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.adm-acc-table tbody tr:hover {
+  background: #fcfaf6;
+}
+
+/* Account Identity Cell */
+.adm-acc-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.adm-acc-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #173d35 0%, #002720 100%);
+  color: #fcf9f3;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(23, 61, 53, 0.15);
+}
+
+.adm-acc-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adm-acc-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.adm-acc-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.adm-acc-name {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #002720;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-acc-self-tag {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #d6e8cf;
+  color: #111f0f;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.adm-acc-email {
+  font-size: 12px;
+  color: #55615d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-acc-phone {
+  font-size: 11px;
+  color: #7b8682;
+}
+
+/* Role & Status Pills */
+.adm-acc-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.adm-acc-role-badge.tourist {
+  background: #edf5f1;
+  color: #173d35;
+}
+
+.adm-acc-role-badge.craft_village {
+  background: #fdf1eb;
+  color: #984628;
+}
+
+.adm-acc-role-badge.admin {
+  background: #002720;
+  color: #d6e8cf;
+}
+
+.adm-acc-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.adm-acc-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.adm-acc-status-pill.active {
+  background: #e4f3df;
+  color: #154e27;
+}
+
+.adm-acc-status-pill.active .adm-acc-status-dot {
+  background: #1a7f4b;
+}
+
+.adm-acc-status-pill.inactive {
+  background: #f3efe6;
+  color: #5b6662;
+}
+
+.adm-acc-status-pill.inactive .adm-acc-status-dot {
+  background: #8c9490;
+}
+
+.adm-acc-status-pill.suspended {
+  background: #ffe1dc;
+  color: #93000a;
+}
+
+.adm-acc-status-pill.suspended .adm-acc-status-dot {
+  background: #c62828;
+}
+
+.adm-acc-activity-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #2b3330;
+}
+
+.adm-acc-activity-sub {
+  font-size: 11px;
+  color: #7b8682;
+}
+
+.adm-acc-date-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2b3330;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Explicit Clear Row Actions */
+.adm-acc-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.adm-acc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.adm-acc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.adm-acc-btn.view {
+  background: #f5f2eb;
+  border-color: #dcd4c6;
+  color: #002720;
+}
+
+.adm-acc-btn.view:hover:not(:disabled) {
+  background: #002720;
+  border-color: #002720;
+  color: #ffffff;
+}
+
+.adm-acc-btn.lock {
+  background: #fff4f2;
+  border-color: rgba(180, 35, 24, 0.28);
+  color: #b42318;
+}
+
+.adm-acc-btn.lock:hover:not(:disabled) {
+  background: #b42318;
+  border-color: #b42318;
+  color: #ffffff;
+}
+
+.adm-acc-btn.unlock {
+  background: #edf7f1;
+  border-color: rgba(23, 61, 53, 0.28);
+  color: #0f5132;
+}
+
+.adm-acc-btn.unlock:hover:not(:disabled) {
+  background: #173d35;
+  border-color: #173d35;
+  color: #ffffff;
+}
+
+.adm-acc-pagination-wrap {
+  padding: 12px 22px 18px;
+  border-top: 1px solid #efeae0;
+}
+
+/* 4. Modals (Confirm Lock/Unlock + Detail & Role Assignment) */
+.adm-acc-modal-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: #faf7f1;
+  border: 1px solid #e6decb;
+}
+
+.adm-acc-modal-user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.adm-acc-modal-user-name {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #002720;
+}
+
+.adm-acc-modal-user-email {
+  font-size: 13px;
+  color: #55615d;
+}
+
+.adm-acc-warning-box {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #fff5f2;
+  border: 1px solid #f5c2b8;
+  color: #8c2618;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.adm-acc-info-box {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #f1f8f3;
+  border: 1px solid #c3dfc9;
+  color: #154e27;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.adm-acc-role-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.adm-acc-role-option {
+  padding: 12px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #dfd7c9;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.adm-acc-role-option:hover:not(:disabled) {
+  border-color: #173d35;
+  background: #fafcf9;
+}
+
+.adm-acc-role-option.selected {
+  border-color: #002720;
+  background: #eef6f2;
+  box-shadow: 0 0 0 2px rgba(0, 39, 32, 0.1);
+}
+
+.adm-acc-role-option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.adm-acc-role-opt-title {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 800;
+  color: #002720;
+}
+
+.adm-acc-role-opt-desc {
+  font-size: 11.5px;
+  color: #5b6662;
+  line-height: 1.4;
+}
+
+.adm-acc-stats-mini {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.adm-acc-stat-pill-box {
+  padding: 13px 12px;
+  min-height: 78px;
+  border-radius: 12px;
+  background: #f8f5ee;
+  border: 1px solid #e6decb;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.adm-acc-stat-pill-num {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 18px;
+  font-weight: 800;
+  color: #002720;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-acc-stat-pill-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7672;
+  line-height: 1.3;
+}
+
+@media (max-width: 1140px) {
+  .adm-acc-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .adm-acc-table {
+    table-layout: auto;
+    min-width: 720px;
+  }
+}
+
+.adm-acc-avatar.lg {
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+}
+
+.adm-acc-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.adm-acc-modal-hero {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(125deg, #f2f8f4 0%, #ffffff 55%, #fdf6ec 100%);
+  border: 1px solid #e2dac9;
+}
+
+.adm-acc-modal-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.adm-acc-id-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ede7db;
+  color: #4b5551;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.adm-acc-modal-badges {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.adm-acc-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-acc-modal-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adm-acc-modal-sec-title {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #55615d;
+}
+
+.adm-acc-fav-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fdf2ee;
+  color: #984628;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.adm-acc-stats-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.adm-acc-stat-pill-box.accent {
+  background: #fdf6ef;
+  border-color: rgba(152, 70, 40, 0.24);
+}
+
+.adm-acc-stat-pill-num.clay {
+  color: #984628;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.adm-acc-village-card {
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #f2f8f4;
+  border: 1px solid rgba(23, 61, 53, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adm-acc-village-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: #1c1c18;
+}
+
+.adm-acc-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adm-acc-recent-row {
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: #faf7f1;
+  border: 1px solid #e8e0d2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-acc-recent-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.adm-acc-recent-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.adm-acc-recent-text strong {
+  font-size: 13px;
+  color: #002720;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-acc-recent-text span {
+  font-size: 11.5px;
+  color: #6b7672;
+}
+
+.adm-acc-recent-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.adm-acc-recent-empty {
+  padding: 16px;
+  border-radius: 11px;
+  background: #faf7f1;
+  border: 1px dashed #d8cebd;
+  color: #6b7672;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Suspicious / Anomalous Activity Signals inside Account Detail Modal */
+.adm-acc-risk-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.adm-acc-risk-pill.safe {
+  background: #e7f6ee;
+  color: #166534;
+}
+
+.adm-acc-risk-pill.medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.adm-acc-risk-pill.high {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.adm-acc-susp-safe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: #f2faf5;
+  border: 1px solid #c5e6d2;
+  color: #155132;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.adm-acc-susp-safe svg {
+  flex-shrink: 0;
+  color: #1b7a54;
+}
+
+.adm-acc-susp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.adm-acc-susp-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #ece3d3;
+  border-left-width: 4px;
+  background: #fffcf8;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adm-acc-susp-item.high {
+  background: #fff6f5;
+  border-color: #f3cbc6;
+  border-left-color: #b42318;
+}
+
+.adm-acc-susp-item.medium {
+  background: #fffaf0;
+  border-color: #f2dab2;
+  border-left-color: #c9792b;
+}
+
+.adm-acc-susp-item.low {
+  background: #f8fafc;
+  border-color: #d9e2ec;
+  border-left-color: #64748b;
+}
+
+.adm-acc-susp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-acc-sev-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.adm-acc-sev-badge.high {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.adm-acc-sev-badge.medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.adm-acc-sev-badge.low {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.adm-acc-susp-time {
+  font-size: 11.5px;
+  color: #707c78;
+}
+
+.adm-acc-susp-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.adm-acc-susp-detail {
+  margin: 0;
+  font-size: 12.5px;
+  color: #495652;
+  line-height: 1.5;
+}
+
+/* Pending Support Requests Block inside Account Detail Modal */
+.adm-acc-sup-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.adm-acc-sup-pill.has-open {
+  background: #faebe4;
+  color: #984628;
+}
+
+.adm-acc-sup-pill.none {
+  background: #f0ece3;
+  color: #5b6763;
+}
+
+.adm-acc-sup-empty {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #faf8f3;
+  border: 1px dashed #dfd6c7;
+  color: #66736f;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.adm-acc-sup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adm-acc-sup-card {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e9cbb7;
+  border-left: 4px solid #984628;
+  background: #fff9f4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.adm-acc-sup-card:hover {
+  background: #fdf2ea;
+  border-color: #984628;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(152, 70, 40, 0.1);
+}
+
+.adm-acc-sup-card-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.adm-acc-sup-card-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.adm-acc-sup-code {
+  font-family: 'Plus Jakarta Sans', monospace, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  color: #002720;
+  background: #f1e6db;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.adm-acc-sup-cat {
+  font-size: 11px;
+  font-weight: 700;
+  color: #984628;
+  background: #fbe6dc;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.adm-acc-sup-status {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.adm-acc-sup-status.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.adm-acc-sup-status.progress {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.adm-acc-sup-subject {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #002720;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-acc-sup-email {
+  font-size: 12px;
+  color: #6b432b;
+}
+
+.adm-acc-sup-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: #984628;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.adm-acc-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid #efeae0;
+}
+
+@media (max-width: 640px) {
+  .adm-acc-kpi-grid,
+  .adm-acc-role-cards,
+  .adm-acc-stats-mini,
+  .adm-acc-stats-4 {
+    grid-template-columns: 1fr;
+  }
+}

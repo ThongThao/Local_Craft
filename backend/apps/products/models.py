@@ -207,3 +207,44 @@ class Inventory(models.Model):
     @property
     def sellable_quantity(self):
         return max(0, self.quantity - self.reserved_quantity)
+
+
+class ProductDetail(models.Model):
+    """
+    Extension table: product_details (1-to-1 with products)
+    Stores category-specific specifications, crafting process steps,
+    care guides, and heritage metadata to keep the core products table lean.
+    """
+
+    detail_id = models.BigAutoField(primary_key=True)
+    product = models.OneToOneField(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='detail',
+        db_column='product_id',
+        verbose_name='Sản phẩm',
+    )
+    heritage_code = models.CharField(max_length=60, null=True, blank=True)
+    craft_subtitle = models.CharField(max_length=160, null=True, blank=True)
+    compare_at_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    gift_packaging_note = models.CharField(max_length=255, null=True, blank=True)
+    artisan_craft_note = models.CharField(max_length=300, null=True, blank=True)
+    shipping_note = models.CharField(max_length=200, null=True, blank=True)
+    variant_option_label = models.CharField(max_length=120, null=True, blank=True)
+    specs_tab_label = models.CharField(max_length=100, default='Thông số tác phẩm')
+    process_tab_label = models.CharField(max_length=100, null=True, blank=True)
+    care_tab_label = models.CharField(max_length=100, null=True, blank=True)
+    specifications = models.JSONField(default=list, blank=True)
+    crafting_steps = models.JSONField(default=list, blank=True)
+    care_guides = models.JSONField(default=list, blank=True)
+    heritage_metrics = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'product_details'
+        verbose_name = 'Chi tiết sản phẩm'
+        verbose_name_plural = 'Chi tiết sản phẩm'
+
+    def __str__(self):
+        return f'Chi tiết: {self.product.product_name}'

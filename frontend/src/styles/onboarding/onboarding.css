@@ -1,0 +1,769 @@
+/* ==========================================================================
+   LOCALCRAFT — TOURIST ONBOARDING PREFERENCES PAGE (THIẾT LẬP SỞ THÍCH AI)
+   Warm heritage editorial palette: Cream #FCF9F3 · Forest #002720 · Clay #984628
+   ========================================================================== */
+
+.onb-page {
+  min-height: 100vh;
+  background: #fcf9f3;
+  color: #002720;
+  display: flex;
+  flex-direction: column;
+}
+
+.onb-main {
+  flex: 1;
+  padding: 104px 0 80px;
+}
+
+.onb-container {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Hero Header */
+.onb-hero {
+  margin-bottom: 24px;
+}
+
+.onb-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.onb-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #984628;
+}
+
+.onb-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #984628;
+}
+
+.onb-skip-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #5b6662;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+
+.onb-skip-link:hover {
+  color: #984628;
+}
+
+.onb-title {
+  margin: 0;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #002720;
+}
+
+.onb-subtitle {
+  margin: 8px 0 22px;
+  max-width: 720px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #4f5956;
+}
+
+/* 3-Step Indicator */
+.onb-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.onb-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(23, 61, 53, 0.1);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.onb-step-btn:hover {
+  border-color: rgba(152, 70, 40, 0.4);
+}
+
+.onb-step-btn.active {
+  background: #002720;
+  border-color: #002720;
+  color: #fcf9f3;
+  box-shadow: 0 8px 20px rgba(0, 39, 32, 0.16);
+}
+
+.onb-step-btn.done {
+  background: #edf5f1;
+  border-color: rgba(21, 87, 62, 0.25);
+}
+
+.onb-step-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f0ece3;
+  color: #002720;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.onb-step-btn.active .onb-step-num {
+  background: #984628;
+  color: #ffffff;
+}
+
+.onb-step-btn.done .onb-step-num {
+  background: #15573e;
+  color: #ffffff;
+}
+
+.onb-step-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.onb-step-title {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.onb-step-sub {
+  font-size: 11.5px;
+  color: #6b7571;
+  margin-top: 2px;
+}
+
+.onb-step-btn.active .onb-step-title {
+  color: #fcf9f3;
+}
+
+.onb-step-btn.active .onb-step-sub {
+  color: rgba(252, 249, 243, 0.78);
+}
+
+/* Main Card */
+.onb-card {
+  background: #ffffff;
+  border-radius: 22px;
+  border: 1px solid rgba(230, 216, 197, 0.9);
+  box-shadow: 0 14px 36px rgba(0, 39, 32, 0.06);
+  padding: 30px 32px;
+}
+
+.onb-error-banner {
+  margin-bottom: 18px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.onb-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.onb-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.onb-block-head h2 {
+  margin: 0;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 18.5px;
+  font-weight: 800;
+  color: #002720;
+}
+
+.onb-count-badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #fdf0e9;
+  color: #984628;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.onb-block-hint {
+  margin: 6px 0 16px;
+  font-size: 13.5px;
+  color: #5b6662;
+  line-height: 1.55;
+}
+
+/* Step 1 Craft Cards */
+.onb-craft-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.onb-craft-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #faf7f1;
+  border: 1.5px solid rgba(230, 216, 197, 0.85);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.onb-craft-card:hover {
+  border-color: #984628;
+  background: #ffffff;
+}
+
+.onb-craft-card.selected {
+  background: #edf5f1;
+  border-color: #002720;
+  box-shadow: 0 4px 12px rgba(0, 39, 32, 0.08);
+}
+
+.onb-craft-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid rgba(230, 216, 197, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.onb-craft-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.onb-craft-info strong {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.onb-craft-info span {
+  font-size: 12px;
+  color: #5b6662;
+  line-height: 1.35;
+}
+
+.onb-check-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #d1c7b8;
+  color: #6b7571;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.onb-craft-card.selected .onb-check-circle {
+  background: #002720;
+  border-color: #002720;
+  color: #fcf9f3;
+}
+
+/* Activity Pills */
+.onb-pill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.onb-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: #faf7f1;
+  border: 1.5px solid rgba(230, 216, 197, 0.9);
+  color: #1c2825;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.onb-pill-btn:hover {
+  border-color: #984628;
+  background: #ffffff;
+}
+
+.onb-pill-btn.selected {
+  background: #002720;
+  border-color: #002720;
+  color: #fcf9f3;
+}
+
+.onb-pill-check {
+  font-weight: 800;
+  color: #f7d8b5;
+}
+
+.onb-inline-add {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.onb-inline-add input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px dashed rgba(23, 61, 53, 0.28);
+  background: #fdfbf7;
+  color: #002720;
+  font-size: 13px;
+  outline: none;
+}
+
+.onb-inline-add input:focus {
+  border-style: solid;
+  border-color: #002720;
+  background: #ffffff;
+}
+
+.onb-inline-add button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 61, 53, 0.22);
+  background: #ffffff;
+  color: #002720;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.onb-inline-add button:hover:not(:disabled) {
+  background: #002720;
+  color: #fcf9f3;
+}
+
+.onb-inline-add button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Step 2: 34 Provinces */
+.onb-selected-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: #faf7f1;
+  border: 1px solid #e6d8c5;
+}
+
+.onb-selected-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #002720;
+  color: #fcf9f3;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.onb-selected-tag button {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.onb-clear-all-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: #984628;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.onb-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 14px;
+  margin-bottom: 14px;
+  border-radius: 11px;
+  background: #f8f5ef;
+  border: 1px solid rgba(230, 216, 197, 0.95);
+  color: #6b7571;
+}
+
+.onb-search-wrap:focus-within {
+  background: #ffffff;
+  border-color: #002720;
+  color: #002720;
+}
+
+.onb-search-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13.5px;
+  color: #002720;
+}
+
+.onb-search-clear {
+  border: none;
+  background: #e4ddd0;
+  color: #414846;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.onb-province-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.onb-province-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #faf7f1;
+  border: 1px solid rgba(230, 216, 197, 0.85);
+  color: #1c2825;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.onb-province-btn:hover {
+  border-color: #984628;
+  background: #ffffff;
+}
+
+.onb-province-btn.selected {
+  background: #002720;
+  border-color: #002720;
+  color: #fcf9f3;
+}
+
+.onb-loading-box {
+  padding: 28px;
+  text-align: center;
+  font-size: 13.5px;
+  color: #6b7571;
+}
+
+/* Step 3: Budget & Summary */
+.onb-budget-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.onb-budget-card {
+  padding: 15px 17px;
+  border-radius: 14px;
+  background: #faf7f1;
+  border: 1.5px solid rgba(230, 216, 197, 0.9);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.onb-budget-card:hover {
+  border-color: #984628;
+  background: #ffffff;
+}
+
+.onb-budget-card.selected {
+  background: #edf5f1;
+  border-color: #002720;
+  box-shadow: 0 5px 14px rgba(0, 39, 32, 0.08);
+}
+
+.onb-budget-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.onb-budget-top strong {
+  font-family: var(--font-heading);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #002720;
+}
+
+.onb-budget-range {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #984628;
+}
+
+.onb-budget-card p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: #5b6662;
+  line-height: 1.45;
+}
+
+.onb-budget-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.onb-input-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.onb-input-field label {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.onb-input-field input,
+.onb-input-field select {
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 61, 53, 0.2);
+  background: #ffffff;
+  color: #002720;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.onb-input-field input:focus,
+.onb-input-field select:focus {
+  border-color: #002720;
+  box-shadow: 0 0 0 3px rgba(0, 39, 32, 0.08);
+}
+
+.onb-summary-box {
+  padding: 18px 20px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #faf7f1 0%, #f3ede2 100%);
+  border: 1px solid #e6d8c5;
+}
+
+.onb-summary-title {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #984628;
+  margin-bottom: 12px;
+}
+
+.onb-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.onb-summary-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.onb-summary-grid span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6b7571;
+}
+
+.onb-summary-grid strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #002720;
+  line-height: 1.45;
+}
+
+/* Footer Controls */
+.onb-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(230, 216, 197, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.onb-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.onb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+}
+
+.onb-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.onb-btn.primary {
+  background: #002720;
+  color: #fcf9f3;
+  box-shadow: 0 8px 18px rgba(0, 39, 32, 0.18);
+}
+
+.onb-btn.primary:hover:not(:disabled) {
+  background: #173d35;
+  transform: translateY(-1px);
+}
+
+.onb-btn.clay {
+  background: #984628;
+  color: #fcf9f3;
+  box-shadow: 0 8px 20px rgba(152, 70, 40, 0.24);
+}
+
+.onb-btn.clay:hover:not(:disabled) {
+  background: #b05330;
+  transform: translateY(-1px);
+}
+
+.onb-btn.ghost {
+  background: #ffffff;
+  color: #002720;
+  border-color: rgba(23, 61, 53, 0.2);
+}
+
+.onb-btn.ghost:hover {
+  background: #f6f3ed;
+  border-color: #002720;
+}
+
+@media (max-width: 820px) {
+  .onb-card {
+    padding: 20px 18px;
+  }
+
+  .onb-stepper,
+  .onb-craft-grid,
+  .onb-budget-grid,
+  .onb-budget-inputs,
+  .onb-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .onb-province-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

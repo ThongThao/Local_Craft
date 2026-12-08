@@ -1,4 +1,5 @@
 from decimal import Decimal
+from django.db import IntegrityError
 from django.db.models import Q
 from rest_framework import generics, permissions, status
 # pyrefly: ignore [missing-import]
@@ -29,11 +30,18 @@ class FavoriteListToggleView(generics.GenericAPIView):
         return api_success(data=serializer.data, message="Lấy danh sách yêu thích thành công")
 
     def post(self, request):
-        target_type = request.data.get('target_type')
-        target_id = request.data.get('target_id')
+        target_type = str(request.data.get('target_type') or '').strip().upper()
+        raw_target_id = request.data.get('target_id')
 
-        if not target_type or not target_id:
-            return api_error(message="Cần target_type và target_id")
+        if target_type not in Favorite.TargetType.values:
+            return api_error(message="target_type không hợp lệ.", status_code=400)
+
+        try:
+            target_id = int(raw_target_id)
+            if target_id <= 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            return api_error(message="target_id phải là số nguyên dương.", status_code=400)
 
         fav = Favorite.objects.filter(
             user=request.user,
@@ -48,11 +56,36 @@ class FavoriteListToggleView(generics.GenericAPIView):
                 message="Đã bỏ lưu khỏi danh sách yêu thích"
             )
         else:
-            fav = Favorite.objects.create(
-                user=request.user,
-                target_type=target_type,
-                target_id=target_id
-            )
+            # Verify target exists and is publicly active/approved before saving
+            from apps.products.models import Product
+            from apps.villages.models import CraftVillage
+            from apps.stories.models import CraftStory
+            exists = False
+            if target_type == Favorite.TargetType.PRODUCT:
+                exists = Product.objects.filter(pk=target_id, status=Product.ProductStatus.APPROVED).exists()
+            elif target_type == Favorite.TargetType.WORKSHOP:
+                exists = Workshop.objects.filter(pk=target_id, status=Workshop.WorkshopStatus.APPROVED).exists()
+            elif target_type == Favorite.TargetType.VILLAGE:
+                exists = CraftVillage.objects.filter(pk=target_id, status=CraftVillage.VillageStatus.ACTIVE).exists()
+            elif target_type == Favorite.TargetType.STORY:
+                exists = CraftStory.objects.filter(pk=target_id, status=CraftStory.StoryStatus.APPROVED).exists()
+            if not exists:
+                return api_error(message="Mục yêu thích không tồn tại hoặc không còn khả dụng.", status_code=404)
+
+            try:
+                fav = Favorite.objects.create(
+                    user=request.user,
+                    target_type=target_type,
+                    target_id=target_id
+                )
+            except IntegrityError:
+                fav = Favorite.objects.get(
+                    user=request.user, target_type=target_type, target_id=target_id
+                )
+                return api_success(
+                    data={'is_favorite': True, 'favorite_id': fav.favorite_id},
+                    message="Đã có trong danh sách yêu thích",
+                )
             # Log interaction
             UserInteraction.objects.create(
                 user=request.user,
@@ -108,13 +141,18 @@ class AIRecommendationView(generics.GenericAPIView):
             status=Workshop.WorkshopStatus.APPROVED
         ).select_related('village', 'artisan')
 
-        if min_budget:
+        if min_budget is not None:
             ws_qs = ws_qs.filter(price_per_person__gte=min_budget)
-        if max_budget:
+        if max_budget is not None:
             ws_qs = ws_qs.filter(price_per_person__lte=max_budget)
+        if location and location.strip():
+            loc = location.strip()
+            ws_qs = ws_qs.filter(
+                Q(village__province__icontains=loc) | Q(location_address__icontains=loc)
+            )
 
-        # Keyword matching
-        keywords = [k for k in query.split() if len(k) > 2]
+        # Keyword matching (keep 2-char Vietnamese craft words like gỗ, sứ, đá, tơ, vẽ)
+        keywords = [k for k in query.split() if len(k) >= 2]
         query_filter = Q()
         for kw in keywords:
             query_filter |= (

@@ -45,6 +45,7 @@ class Payment(models.Model):
     )
     provider_transaction_id = models.CharField(max_length=150, null=True, blank=True)
     idempotency_key = models.CharField(max_length=100, null=True, blank=True, unique=True)
+    checkout_group = models.CharField(max_length=50, null=True, blank=True, db_index=True)
     paid_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -81,6 +82,14 @@ class RefundPolicy(models.Model):
     refund_policy_id = models.BigAutoField(primary_key=True)
     policy_name = models.CharField(max_length=200)
     applies_to = models.CharField(max_length=20, choices=AppliesTo.choices)
+    village = models.ForeignKey(
+        'villages.CraftVillage',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='refund_policies',
+        db_column='village_id',
+    )
     hours_before_start = models.IntegerField(null=True, blank=True)
     refund_percentage = models.DecimalField(max_digits=5, decimal_places=2)
     fixed_fee = models.DecimalField(max_digits=12, decimal_places=2, default=0)
@@ -95,9 +104,14 @@ class RefundPolicy(models.Model):
         db_table = 'refund_policies'
         verbose_name = 'Chính sách hoàn tiền'
         verbose_name_plural = 'Chính sách hoàn tiền'
+        indexes = [
+            models.Index(fields=['applies_to', 'status'], name='idx_refpol_applies_status'),
+            models.Index(fields=['village', 'applies_to', 'status'], name='idx_refpol_village_app_st'),
+        ]
 
     def __str__(self):
-        return f'{self.policy_name} ({self.refund_percentage}%)'
+        scope = self.village.village_name if self.village_id else 'Hệ thống'
+        return f'{self.policy_name} [{scope} · {self.applies_to}] ({self.refund_percentage}%)'
 
 
 class Refund(models.Model):
@@ -107,12 +121,10 @@ class Refund(models.Model):
     """
 
     class RefundStatus(models.TextChoices):
-        REQUESTED = 'REQUESTED', 'Yêu cầu'
-        APPROVED = 'APPROVED', 'Chấp nhận'
-        REJECTED = 'REJECTED', 'Từ chối'
-        PROCESSING = 'PROCESSING', 'Đang xử lý'
+        REQUESTED = 'REQUESTED', 'Chờ duyệt'
+        PROCESSING = 'PROCESSING', 'Đang chuyển khoản'
         COMPLETED = 'COMPLETED', 'Đã hoàn tất'
-        FAILED = 'FAILED', 'Thất bại'
+        REJECTED = 'REJECTED', 'Từ chối'
 
     refund_id = models.BigAutoField(primary_key=True)
     refund_code = models.CharField(max_length=50, unique=True)
@@ -121,14 +133,6 @@ class Refund(models.Model):
         on_delete=models.CASCADE,
         related_name='refunds',
         db_column='payment_id',
-    )
-    vendor_order = models.ForeignKey(
-        'orders.VendorOrder',
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='refunds',
-        db_column='vendor_order_id',
     )
     refund_policy = models.ForeignKey(
         RefundPolicy,
@@ -140,13 +144,16 @@ class Refund(models.Model):
     )
     requested_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='refund_requests',
         db_column='requested_by',
     )
     amount_requested = models.DecimalField(max_digits=12, decimal_places=2)
     amount_approved = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     reason = models.TextField()
+    bank_name = models.CharField(max_length=150, blank=True, default='')
+    bank_account_number = models.CharField(max_length=60, blank=True, default='')
+    bank_account_holder = models.CharField(max_length=150, blank=True, default='')
     admin_note = models.TextField(null=True, blank=True)
     status = models.CharField(
         max_length=20,

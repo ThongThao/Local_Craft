@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import AppIcon from '@/components/ui/AppIcon';
 import CraftParticles from '@/components/ui/CraftParticles';
 import bannerImage from '@/assets/Images/Banner.jpg';
+import brandFullLogo from '@/assets/Logo/LocalCraft Emblem Logo.png';
 import { authApi } from '@/services/api';
 
 interface RegisterPageProps {
@@ -12,6 +13,7 @@ interface RegisterPageProps {
     fullName: string;
     phone: string;
     gender: string;
+    accountRole: 'TOURIST' | 'CRAFT_VILLAGE';
   }) => void;
 }
 
@@ -24,6 +26,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   const [step, setStep] = useState<'register' | 'verify-otp'>('register');
 
   // Form fields
+  const [accountRole, setAccountRole] = useState<'TOURIST' | 'CRAFT_VILLAGE'>('TOURIST');
   const [fullName, setFullName] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
   const [email, setEmail] = useState<string>('');
@@ -34,6 +37,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   const [agreeTerms, setAgreeTerms] = useState<boolean>(true);
 
   // OTP Verification state
+  const [registeredEmail, setRegisteredEmail] = useState<string>('');
   const [otp, setOtp] = useState<string[]>(['', '', '', '', '', '']);
   const [countdown, setCountdown] = useState<number>(60);
   const [canResend, setCanResend] = useState<boolean>(false);
@@ -95,6 +99,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       return;
     }
 
+    if (password.length < 8) {
+      showNotification('Mật khẩu cần tối thiểu 8 ký tự.');
+      return;
+    }
+
     if (password !== confirmPassword) {
       showNotification('Mật khẩu xác nhận không trùng khớp.');
       return;
@@ -107,16 +116,35 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
 
     setIsLoading(true);
     try {
-      await authApi.register({
-        email: email.trim(),
+      const normalizedEmail = email.trim().toLowerCase();
+      if (registeredEmail && registeredEmail === normalizedEmail) {
+        await authApi.resendVerificationOtp(normalizedEmail);
+        setIsLoading(false);
+        showNotification(`Đã gửi lại mã OTP xác thực tới ${normalizedEmail}.`);
+        setStep('verify-otp');
+        setCountdown(60);
+        setCanResend(false);
+        setOtp(['', '', '', '', '', '']);
+        return;
+      }
+
+      const res = await authApi.register({
+        email: normalizedEmail,
         password,
         full_name: fullName.trim(),
         phone: phone.trim(),
         gender: gender as any,
+        role: accountRole,
       });
 
+      setRegisteredEmail(normalizedEmail);
       setIsLoading(false);
-      showNotification(`Mã OTP đã được gửi tới ${email}. Vui lòng nhập mã để kích hoạt!`);
+      showNotification(
+        res.message ||
+          (accountRole === 'CRAFT_VILLAGE'
+            ? `Mã OTP đã được gửi tới ${email}. Xác thực email để tiếp tục hoàn thiện hồ sơ Làng nghề!`
+            : `Mã OTP đã được gửi tới ${email}. Vui lòng nhập mã để kích hoạt!`)
+      );
       setStep('verify-otp');
       setCountdown(60);
       setCanResend(false);
@@ -125,10 +153,6 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       setIsLoading(false);
       showNotification(err.message || 'Đăng ký không thành công. Vui lòng thử lại.');
     }
-  };
-
-  const handleGoogleRegister = () => {
-    showNotification('Tính năng đăng ký liên kết Google đang được kết nối.');
   };
 
   const handleOtpChange = (index: number, val: string) => {
@@ -189,7 +213,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
 
     setIsLoading(true);
     try {
-      await authApi.verifyEmail({
+      const res = await authApi.verifyEmail({
         email: email.trim(),
         otp: enteredCode,
       });
@@ -197,9 +221,18 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       setIsLoading(false);
       showNotification('Xác thực tài khoản thành công! Đang chuyển hướng...');
       setTimeout(() => {
-        onRegisterSuccess?.({ email, fullName, phone, gender });
-        onSwitchToLogin?.();
-      }, 700);
+        if (onRegisterSuccess) {
+          onRegisterSuccess({
+            email: res.data?.user?.email || email.trim(),
+            fullName: res.data?.user?.full_name || fullName,
+            phone: res.data?.user?.phone || phone,
+            gender: res.data?.user?.gender || gender,
+            accountRole,
+          });
+        } else {
+          onSwitchToLogin?.();
+        }
+      }, 600);
     } catch (err: any) {
       setIsLoading(false);
       setOtpError(true);
@@ -208,7 +241,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   };
 
   return (
-    <div className="auth-centered-page">
+    <div className="auth-centered-page register-scroll">
       {/* Toast Notification */}
       {toastMsg && (
         <div
@@ -261,16 +294,20 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       </div>
 
       {/* Central Glass Card */}
-      <div className="auth-card-container register-card">
+      <div
+        className={`auth-card-container register-card ${
+          step === 'register' && accountRole === 'CRAFT_VILLAGE' ? 'village-mode' : ''
+        }`}
+      >
         {/* Card Header */}
         <div className="auth-card-header">
-          {/* Brand Emblem */}
+          {/* Brand Logo */}
           <div
             onClick={onBackToHome}
-            className="auth-card-brand-emblem"
+            className="auth-card-brand-logo"
             title="Về trang chủ LocalCraft"
           >
-            <AppIcon name="pottery" size={26} />
+            <img src={brandFullLogo} alt="LocalCraft" className="auth-card-brand-logo-img" />
           </div>
 
           {/* Badge */}
@@ -282,13 +319,15 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
           </div>
 
           <h1 className="auth-card-title">
-            {step === 'register' ? 'Đăng ký tài khoản mới' : 'Xác thực tài khoản qua OTP'}
+            {step === 'verify-otp'
+              ? 'Xác thực tài khoản qua OTP'
+              : accountRole === 'CRAFT_VILLAGE'
+              ? 'Đăng ký Đối tác Làng nghề'
+              : 'Đăng ký tài khoản Du khách'}
           </h1>
 
           <p className="auth-card-subtitle">
-            {step === 'register' ? (
-              'Tham gia hành trình khám phá và lưu giữ di sản thủ công Việt'
-            ) : (
+            {step === 'verify-otp' ? (
               <>
                 Mã xác thực 6 chữ số đã được gửi tới:
                 <br />
@@ -297,18 +336,71 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
                   <strong>{email}</strong>
                 </span>
               </>
+            ) : accountRole === 'CRAFT_VILLAGE' ? (
+              'Gửi hồ sơ xác minh làng nghề tới Quản trị viên để mở xưởng, đăng sản phẩm và workshop'
+            ) : (
+              'Tham gia hành trình khám phá và lưu giữ di sản thủ công Việt'
             )}
           </p>
         </div>
 
+        {/* Role Switcher Tabs (Clearly distinguishes Tourist vs Craft Village Partner forms) */}
         {step === 'register' && (
-          <>
-            {/* Google OAuth Button */}
+          <div
+            role="tablist"
+            aria-label="Chọn loại tài khoản đăng ký"
+            className="reg-role-switcher"
+          >
             <button
               type="button"
-              onClick={handleGoogleRegister}
+              role="tab"
+              aria-selected={accountRole === 'TOURIST'}
+              onClick={() => setAccountRole('TOURIST')}
+              className={`reg-role-tab tourist ${accountRole === 'TOURIST' ? 'active' : ''}`}
+            >
+              <span className="reg-role-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M20 21a8 8 0 1 0-16 0" />
+                </svg>
+              </span>
+              <span className="reg-role-copy">
+                <span className="reg-role-title">Du khách trải nghiệm</span>
+                <span className="reg-role-desc">Đặt workshop &amp; mua tác phẩm</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={accountRole === 'CRAFT_VILLAGE'}
+              onClick={() => setAccountRole('CRAFT_VILLAGE')}
+              className={`reg-role-tab village ${accountRole === 'CRAFT_VILLAGE' ? 'active' : ''}`}
+            >
+              <span className="reg-role-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                  <path d="M3 21h18" />
+                  <path d="M5 21V8l7-5 7 5v13" />
+                  <path d="M9 21v-6h6v6" />
+                </svg>
+              </span>
+              <span className="reg-role-copy">
+                <span className="reg-role-title">Đối tác Làng nghề</span>
+                <span className="reg-role-desc">Gửi hồ sơ Admin xác nhận quyền</span>
+              </span>
+            </button>
+          </div>
+        )}
+
+        {step === 'register' && accountRole === 'TOURIST' && (
+          <>
+            {/* Google OAuth Button (Only for Tourist quick signup) */}
+            <button
+              type="button"
               className="auth-btn-google-centered"
-              disabled={isLoading}
+              disabled={true}
+              title="Tính năng đăng ký nhanh Google sẽ sớm ra mắt"
+              style={{ opacity: 0.62, cursor: 'not-allowed' }}
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                 <path
@@ -328,139 +420,240 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
                   fill="#EA4335"
                 />
               </svg>
-              <span>Tiếp tục nhanh với Google</span>
+              <span>Tiếp tục nhanh với Google (Sắp ra mắt)</span>
             </button>
 
             {/* Divider */}
             <div className="auth-divider-center-row">
               <div className="auth-divider-center-line" />
-              <span className="auth-divider-center-text">HOẶC ĐIỀN THÔNG TIN</span>
+              <span className="auth-divider-center-text">HOẶC ĐIỀN THÔNG TIN DU KHÁCH</span>
               <div className="auth-divider-center-line" />
             </div>
           </>
         )}
 
         {step === 'register' ? (
-          /* ---------------- STEP 1: REGISTRATION FORM ---------------- */
+          /* ---------------- STEP 1: TWO DISTINCT REGISTRATION FORMS ---------------- */
           <form onSubmit={handleSubmitRegister} className="auth-center-form">
-            {/* Row 1: full_name & phone */}
-            <div className="auth-two-col-row">
-              {/* Full Name */}
-              <div className="auth-center-field-group">
-                <div className="auth-center-label-row">
-                  <label htmlFor="auth-register-name" className="auth-center-label">
-                    Họ và tên <span className="auth-center-label-req">*</span>
-                  </label>
+            {accountRole === 'CRAFT_VILLAGE' ? (
+              /* ========== CRAFT VILLAGE ACCOUNT SIGNUP (ONBOARDING FOLLOWS AFTER OTP) ========== */
+              <>
+                <div className="reg-village-section" style={{ padding: '14px 16px' }}>
+                  <div className="reg-section-header" style={{ marginBottom: 4 }}>
+                    <span className="reg-section-title">
+                      <span className="reg-section-num">1</span>
+                      <span>Tạo tài khoản đại diện Làng nghề</span>
+                    </span>
+                    <span className="reg-section-pill">Bước 1 / 2</span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: 13, color: '#475450', lineHeight: 1.55 }}>
+                    Sau khi đăng ký và xác thực OTP qua email, bạn sẽ tiếp tục vào bước{' '}
+                    <strong>Hoàn thiện hồ sơ Làng nghề (Onboarding)</strong> để điền đầy đủ thông tin và gửi Quản trị viên xét duyệt.
+                  </p>
                 </div>
 
-                <div className="auth-center-input-wrap">
-                  <div className="auth-center-input-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                      <circle cx="12" cy="7" r="4" />
-                    </svg>
+                <div className="auth-two-col-row">
+                  <div className="auth-center-field-group">
+                    <div className="auth-center-label-row">
+                      <label htmlFor="auth-register-name" className="auth-center-label">
+                        Họ tên người đại diện / Nghệ nhân <span className="auth-center-label-req">*</span>
+                      </label>
+                    </div>
+                    <div className="auth-center-input-wrap">
+                      <div className="auth-center-input-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                      </div>
+                      <input
+                        id="auth-register-name"
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="VD: Nghệ nhân Nguyễn Văn An"
+                        className="auth-center-input"
+                      />
+                    </div>
                   </div>
 
-                  <input
-                    id="auth-register-name"
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Nhập họ và tên..."
-                    className="auth-center-input"
-                  />
+                  <div className="auth-center-field-group">
+                    <div className="auth-center-label-row">
+                      <label htmlFor="auth-register-phone" className="auth-center-label">
+                        Hotline / SĐT xưởng <span className="auth-center-label-req">*</span>
+                      </label>
+                    </div>
+                    <div className="auth-center-input-wrap">
+                      <div className="auth-center-input-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      </div>
+                      <input
+                        id="auth-register-phone"
+                        type="tel"
+                        required
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="VD: 0912 345 678"
+                        className="auth-center-input"
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              {/* Phone Number */}
-              <div className="auth-center-field-group">
-                <div className="auth-center-label-row">
-                  <label htmlFor="auth-register-phone" className="auth-center-label">
-                    Số điện thoại <span className="auth-center-label-req">*</span>
-                  </label>
+                <div className="auth-center-field-group">
+                  <div className="auth-center-label-row">
+                    <label htmlFor="auth-register-email" className="auth-center-label">
+                      Email công việc / quản lý làng nghề <span className="auth-center-label-req">*</span>
+                    </label>
+                  </div>
+                  <div className="auth-center-input-wrap">
+                    <div className="auth-center-input-icon">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </div>
+                    <input
+                      id="auth-register-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="langnghe@localcraft.vn"
+                      className="auth-center-input"
+                    />
+                  </div>
                 </div>
 
-                <div className="auth-center-input-wrap">
-                  <div className="auth-center-input-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                    </svg>
+                <div className="reg-approval-steps">
+                  <div className="reg-approval-step">
+                    <span className="reg-approval-dot">1</span>
+                    <span>Xác thực OTP qua email</span>
+                  </div>
+                  <div className="reg-approval-step">
+                    <span className="reg-approval-dot">2</span>
+                    <span>Admin xét duyệt hồ sơ</span>
+                  </div>
+                  <div className="reg-approval-step">
+                    <span className="reg-approval-dot">3</span>
+                    <span>Mở quyền Làng nghề</span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              /* ========== TOURIST PERSONAL REGISTRATION FORM ========== */
+              <>
+                {/* Row 1: full_name & phone */}
+                <div className="auth-two-col-row">
+                  <div className="auth-center-field-group">
+                    <div className="auth-center-label-row">
+                      <label htmlFor="auth-register-name" className="auth-center-label">
+                        Họ và tên <span className="auth-center-label-req">*</span>
+                      </label>
+                    </div>
+                    <div className="auth-center-input-wrap">
+                      <div className="auth-center-input-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                      </div>
+                      <input
+                        id="auth-register-name"
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="Nhập họ và tên..."
+                        className="auth-center-input"
+                      />
+                    </div>
                   </div>
 
-                  <input
-                    id="auth-register-phone"
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="VD: 0912 345 678"
-                    className="auth-center-input"
-                  />
+                  <div className="auth-center-field-group">
+                    <div className="auth-center-label-row">
+                      <label htmlFor="auth-register-phone" className="auth-center-label">
+                        Số điện thoại <span className="auth-center-label-req">*</span>
+                      </label>
+                    </div>
+                    <div className="auth-center-input-wrap">
+                      <div className="auth-center-input-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      </div>
+                      <input
+                        id="auth-register-phone"
+                        type="tel"
+                        required
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="VD: 0912 345 678"
+                        className="auth-center-input"
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            {/* Row 2: email & gender */}
-            <div className="auth-two-col-row">
-              {/* Email */}
-              <div className="auth-center-field-group">
-                <div className="auth-center-label-row">
-                  <label htmlFor="auth-register-email" className="auth-center-label">
-                    Địa chỉ Email <span className="auth-center-label-req">*</span>
-                  </label>
-                </div>
-
-                <div className="auth-center-input-wrap">
-                  <div className="auth-center-input-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                    </svg>
+                {/* Row 2: email & gender */}
+                <div className="auth-two-col-row">
+                  <div className="auth-center-field-group">
+                    <div className="auth-center-label-row">
+                      <label htmlFor="auth-register-email" className="auth-center-label">
+                        Địa chỉ Email <span className="auth-center-label-req">*</span>
+                      </label>
+                    </div>
+                    <div className="auth-center-input-wrap">
+                      <div className="auth-center-input-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <rect x="2" y="4" width="20" height="16" rx="2" />
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                      </div>
+                      <input
+                        id="auth-register-email"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="name@example.com"
+                        className="auth-center-input"
+                      />
+                    </div>
                   </div>
 
-                  <input
-                    id="auth-register-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    className="auth-center-input"
-                  />
-                </div>
-              </div>
-
-              {/* Gender */}
-              <div className="auth-center-field-group">
-                <div className="auth-center-label-row">
-                  <label htmlFor="auth-register-gender" className="auth-center-label">
-                    Giới tính <span className="auth-center-label-req">*</span>
-                  </label>
-                </div>
-
-                <div className="auth-center-input-wrap">
-                  <div className="auth-center-input-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 8v8M8 12h8" />
-                    </svg>
+                  <div className="auth-center-field-group">
+                    <div className="auth-center-label-row">
+                      <label htmlFor="auth-register-gender" className="auth-center-label">
+                        Giới tính <span className="auth-center-label-req">*</span>
+                      </label>
+                    </div>
+                    <div className="auth-center-input-wrap">
+                      <div className="auth-center-input-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <circle cx="12" cy="12" r="10" />
+                          <path d="M12 8v8M8 12h8" />
+                        </svg>
+                      </div>
+                      <select
+                        id="auth-register-gender"
+                        required
+                        value={gender}
+                        onChange={(e) => setGender(e.target.value)}
+                        className="auth-center-select"
+                      >
+                        <option value="MALE">Nam</option>
+                        <option value="FEMALE">Nữ</option>
+                        <option value="OTHER">Khác</option>
+                      </select>
+                    </div>
                   </div>
-
-                  <select
-                    id="auth-register-gender"
-                    required
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="auth-center-select"
-                  >
-                    <option value="MALE">Nam</option>
-                    <option value="FEMALE">Nữ</option>
-                    <option value="OTHER">Khác</option>
-                  </select>
                 </div>
-              </div>
-            </div>
+              </>
+            )}
 
             {/* Row 3: password & confirmPassword */}
             <div className="auth-two-col-row">
@@ -594,13 +787,19 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="auth-center-submit-btn"
+              className={`auth-center-submit-btn ${
+                accountRole === 'CRAFT_VILLAGE' ? 'village-submit' : ''
+              }`}
             >
               {isLoading ? (
                 <span>Đang xử lý đăng ký...</span>
               ) : (
                 <>
-                  <span>Đăng ký tài khoản LocalCraft</span>
+                  <span>
+                    {accountRole === 'CRAFT_VILLAGE'
+                      ? 'Gửi hồ sơ đăng ký Làng nghề & Nhận OTP'
+                      : 'Đăng ký tài khoản Du khách'}
+                  </span>
                   <AppIcon name="arrow-right-white" size={16} />
                 </>
               )}

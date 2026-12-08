@@ -34,6 +34,12 @@ urlpatterns = [
     # Payments & Notifications
     path('api/v1/payments/', include('apps.payments.urls')),
     path('api/v1/notifications/', include('apps.notifications.urls')),
+
+    # User Support Requests
+    path('api/v1/support-requests/', include('apps.moderation.support_urls')),
+
+    # Admin Dashboard & Moderation
+    path('api/v1/admin/', include('apps.moderation.urls')),
 ]
 
 from django.conf import settings

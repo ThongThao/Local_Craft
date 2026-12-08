@@ -155,6 +155,29 @@
   gap: 7px;
 }
 
+.auth-card-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 2px 4px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.auth-card-brand-logo:hover {
+  transform: translateY(-1px) scale(1.02);
+  opacity: 0.92;
+}
+
+.auth-card-brand-logo-img {
+  height: 52px;
+  width: auto;
+  max-width: 210px;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+}
+
 .auth-card-brand-emblem {
   width: 46px;
   height: 46px;

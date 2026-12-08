@@ -4,8 +4,12 @@ Automated unit tests for LocalCraft Authentication & Accounts.
 
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.test import APIClient
+
+# pyrefly: ignore[missing-import]
 from apps.accounts.models import User, Role, UserRole
+# pyrefly: ignore[missing-import]
 from apps.accounts.services.otp_service import OTPService
 from django.core.cache import cache
 
@@ -86,7 +90,7 @@ class AuthenticationTests(TestCase):
             email=email,
             full_name='Login Test',
             status=User.UserStatus.ACTIVE,
-            email_verified_at='2026-01-01 00:00:00'
+            email_verified_at=timezone.now()
         )
         user.set_password('Secret123!')
         user.save()
@@ -145,3 +149,110 @@ class AuthenticationTests(TestCase):
         # Verify new password works
         user.refresh_from_db()
         self.assertTrue(user.check_password('NewPassword123!'))
+
+    def test_08_craft_village_registration_and_onboarding_pending_approval(self):
+        """Test public CRAFT_VILLAGE signup grants CRAFT_VILLAGE role for onboarding,
+        and submitting the village profile saves directly to craft_villages with status=PENDING for Admin approval."""
+        # pyrefly: ignore[missing-import]
+        from apps.notifications.models import Notification
+        # pyrefly: ignore[missing-import]
+        from apps.villages.models import CraftVillage
+
+        role_admin, _ = Role.objects.get_or_create(role_code='ADMIN', defaults={'role_name': 'Quản trị viên'})
+        admin = User.objects.create(
+            email='admin.approver@localcraft.vn',
+            full_name='Admin Approver',
+            status=User.UserStatus.ACTIVE,
+            email_verified_at=timezone.now(),
+        )
+        admin.set_password('AdminPass123!')
+        admin.save()
+        UserRole.objects.create(user=admin, role=role_admin)
+
+        # Step 1: Register account with role=CRAFT_VILLAGE (no village details required yet)
+        payload = {
+            'email': 'village.applicant@localcraft.vn',
+            'password': 'StrongPassword123!',
+            'full_name': 'Nghệ nhân Nguyễn Minh',
+            'phone': '0988777666',
+            'role': 'CRAFT_VILLAGE',
+        }
+        res = self.client.post('/api/v1/auth/register/', payload, format='json')
+        self.assertEqual(res.status_code, 201)
+        self.assertTrue(res.data['data']['requires_verification'])
+        self.assertEqual(res.data['data']['requested_role'], 'CRAFT_VILLAGE')
+
+        applicant = User.objects.get(email='village.applicant@localcraft.vn')
+        self.assertTrue(applicant.user_roles.filter(role__role_code='CRAFT_VILLAGE').exists())
+
+        # Verify email OTP
+        cache.set(f"otp:verify_email:{applicant.email}", {'otp': '123456', 'attempts': 0}, timeout=300)
+        verify_res = self.client.post(
+            '/api/v1/auth/verify-email/',
+            {'email': applicant.email, 'otp': '123456'},
+            format='json',
+        )
+        self.assertEqual(verify_res.status_code, 200)
+
+        # Step 2 (Onboarding): CRAFT_VILLAGE submits village profile -> stored directly in craft_villages with status=PENDING
+        self.client.force_authenticate(user=applicant)
+        create_res = self.client.post(
+            '/api/v1/villages/',
+            {
+                'village_name': 'Làng Gốm Chu Đậu',
+                'slug': 'lang-gom-chu-dau',
+                'province': 'Hải Dương',
+                'district': 'Huyện Nam Sách',
+                'description': 'Làng nghề gốm cổ truyền lâu đời.',
+                'status': 'ACTIVE',  # Must be ignored/forced to PENDING for non-admin
+            },
+            format='json',
+        )
+        self.assertEqual(create_res.status_code, 201)
+        village = CraftVillage.objects.get(slug='lang-gom-chu-dau')
+        self.assertEqual(village.status, CraftVillage.VillageStatus.PENDING)
+        self.assertEqual(village.manager_user_id, applicant.user_id)
+
+        # Public listing must NOT expose PENDING villages
+        public_list = self.client.get('/api/v1/villages/')
+        self.assertEqual(public_list.status_code, 200)
+        public_ids = [v['village_id'] for v in public_list.data['data']]
+        self.assertNotIn(village.village_id, public_ids)
+
+        # Admin is notified about the pending village
+        self.assertTrue(
+            Notification.objects.filter(
+                user=admin,
+                notification_type='VILLAGE_APPROVAL_REQUEST',
+                target_type='VILLAGE',
+                target_id=village.village_id,
+            ).exists()
+        )
+
+        # Step 3: Admin lists pending villages and approves directly on craft_villages
+        self.client.force_authenticate(user=admin)
+        admin_list = self.client.get('/api/v1/admin/villages/?status=PENDING')
+        self.assertEqual(admin_list.status_code, 200)
+        self.assertEqual(len(admin_list.data['data']['villages']), 1)
+
+        approve_res = self.client.patch(
+            f'/api/v1/admin/villages/{village.village_id}/',
+            {'status': 'ACTIVE', 'moderation_note': 'Hồ sơ làng nghề hợp lệ'},
+            format='json',
+        )
+        self.assertEqual(approve_res.status_code, 200)
+        village.refresh_from_db()
+        self.assertEqual(village.status, CraftVillage.VillageStatus.ACTIVE)
+
+        # Manager is notified and village now appears publicly
+        self.assertTrue(
+            Notification.objects.filter(
+                user=applicant,
+                notification_type='VILLAGE_APPROVED',
+                target_type='VILLAGE',
+                target_id=village.village_id,
+            ).exists()
+        )
+        public_list_after = self.client.get('/api/v1/villages/')
+        public_ids_after = [v['village_id'] for v in public_list_after.data['data']]
+        self.assertIn(village.village_id, public_ids_after)

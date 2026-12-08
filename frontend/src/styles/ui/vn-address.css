@@ -1,0 +1,270 @@
+/* ==========================================================================
+   LOCALCRAFT — VIETNAM ADDRESS SELECTOR (34 PROVINCES & 3,321 WARDS)
+   Clean searchable combobox synced with LocalCraft form styling
+   ========================================================================== */
+
+.vn-addr-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.vn-addr-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vn-addr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.vn-addr-label {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.vn-addr-req {
+  color: #984628;
+}
+
+.vn-addr-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 61, 53, 0.2);
+  background: #ffffff;
+  color: #002720;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.vn-addr-input:focus {
+  border-color: #002720;
+  box-shadow: 0 0 0 3px rgba(0, 39, 32, 0.08);
+}
+
+.vn-addr-input.is-error {
+  border-color: #c93b2b;
+}
+
+.vn-addr-err {
+  font-size: 12px;
+  font-weight: 600;
+  color: #b42318;
+}
+
+/* Searchable Select Dropdown */
+.vn-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.vn-select-trigger {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 61, 53, 0.2);
+  background: #ffffff;
+  color: #002720;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.vn-select-trigger:hover:not(:disabled) {
+  border-color: #173d35;
+}
+
+.vn-select-wrap.is-open .vn-select-trigger {
+  border-color: #002720;
+  box-shadow: 0 0 0 3px rgba(0, 39, 32, 0.08);
+}
+
+.vn-select-trigger.is-placeholder .vn-select-value {
+  color: #7c8682;
+}
+
+.vn-select-trigger.is-error {
+  border-color: #c93b2b;
+}
+
+.vn-select-trigger:disabled {
+  background: #f4f1ea;
+  color: #8a9490;
+  cursor: not-allowed;
+}
+
+.vn-select-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vn-select-chevron {
+  flex-shrink: 0;
+  color: #5b6662;
+  transition: transform 0.18s ease;
+}
+
+.vn-select-wrap.is-open .vn-select-chevron {
+  transform: rotate(180deg);
+}
+
+.vn-select-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e6d8c5;
+  box-shadow: 0 14px 32px rgba(0, 39, 32, 0.14);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vn-select-search-box {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #f8f5ef;
+  border: 1px solid rgba(230, 216, 197, 0.9);
+  color: #6b7571;
+}
+
+.vn-select-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  color: #002720;
+}
+
+.vn-select-clear {
+  border: none;
+  background: #e4ddd0;
+  color: #414846;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vn-select-list {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vn-select-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #1c2825;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.vn-select-option:hover {
+  background: #f6f3ed;
+  color: #002720;
+}
+
+.vn-select-option.selected {
+  background: #edf5f1;
+  color: #002720;
+  font-weight: 700;
+}
+
+.vn-select-check {
+  color: #15573e;
+  font-weight: 800;
+}
+
+.vn-select-empty {
+  padding: 16px 10px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #798480;
+}
+
+/* Inline search input inside existing location filter popovers */
+.vn-filter-search-wrap {
+  padding: 6px 8px 8px;
+  border-bottom: 1px solid rgba(230, 216, 197, 0.7);
+  margin-bottom: 6px;
+}
+
+.vn-filter-search-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 61, 53, 0.16);
+  background: #faf7f1;
+  color: #002720;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.vn-filter-search-input:focus {
+  background: #ffffff;
+  border-color: #002720;
+}
+
+.vn-filter-scroll-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  .vn-addr-row {
+    grid-template-columns: 1fr;
+  }
+}

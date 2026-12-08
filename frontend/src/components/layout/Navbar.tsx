@@ -1,15 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
 import AppIcon from '../ui/AppIcon';
 import Button from '../ui/Button';
-import { authApi, UserProfile, getAccessToken } from '@/services/api';
+import brandFullLogo from '@/assets/Logo/LocalCraft Emblem Logo.png';
+import {
+  authApi,
+  notificationsApi,
+  NotificationDto,
+  UserProfile,
+  getAccessToken,
+} from '@/services/api';
+
+export type NavbarSectionKey = 'explore' | 'villages' | 'products' | 'workshops';
 
 export interface NavbarProps {
   onOpenSearch?: () => void;
   onOpenLogin?: () => void;
   onOpenExplore?: () => void;
+  onNavigateSection?: (section: NavbarSectionKey) => void;
   onOpenProfile?: () => void;
   onLogout?: () => void;
   onBackToHome?: () => void;
+  activeNav?: NavbarSectionKey | null;
   isLoggedIn?: boolean;
   currentUser?: {
     email?: string;
@@ -26,9 +37,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSearch,
   onOpenLogin,
   onOpenExplore,
+  onNavigateSection,
   onOpenProfile,
   onLogout,
   onBackToHome,
+  activeNav = null,
   isLoggedIn = false,
   currentUser = null,
   isLanding = false,
@@ -37,24 +50,182 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState<boolean>(false);
   const [notificationsOpen, setNotificationsOpen] = useState<boolean>(false);
+  const [notifications, setNotifications] = useState<NotificationDto[]>([]);
+  const [isLoadingNotifs, setIsLoadingNotifs] = useState<boolean>(false);
+  const [liveToast, setLiveToast] = useState<NotificationDto | null>(null);
   const [dbUser, setDbUser] = useState<UserProfile | null>(null);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
-  // Fetch real user data from database when logged in
+  // Fetch real user data from database only when logged in and not already supplied via currentUser
   useEffect(() => {
     const token = getAccessToken();
-    if (token || isLoggedIn) {
-      authApi.getMe()
-        .then((res) => {
-          if (res.success && res.data) {
-            setDbUser(res.data);
-          }
-        })
-        .catch(() => {});
+    if (!token || !isLoggedIn) {
+      setDbUser(null);
+      return;
+    }
+    if (currentUser?.fullName || currentUser?.full_name) {
+      return;
+    }
+    authApi
+      .getMe()
+      .then((res) => {
+        if (res.success && res.data) {
+          setDbUser(res.data);
+        }
+      })
+      .catch(() => {});
+  }, [isLoggedIn, currentUser?.fullName, currentUser?.full_name]);
+
+  // Fetch real notifications from backend when authenticated
+  const fetchNotifications = React.useCallback(async () => {
+    const token = getAccessToken();
+    if (!token || !isLoggedIn) {
+      setNotifications([]);
+      return;
+    }
+    setIsLoadingNotifs(true);
+    try {
+      const res = await notificationsApi.getNotifications();
+      if (res.success && Array.isArray(res.data)) {
+        setNotifications(res.data);
+      }
+    } catch {
+      // keep silent on network hiccup
+    } finally {
+      setIsLoadingNotifs(false);
     }
   }, [isLoggedIn]);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
+
+  // Realtime Server-Sent Events (SSE) subscription for instant notification push
+  useEffect(() => {
+    if (!isLoggedIn || !getAccessToken()) return;
+    let es: EventSource | null = null;
+    let reconnectTimer: number | null = null;
+    let closed = false;
+    let latestSeenId = 0;
+
+    const connect = () => {
+      if (closed) return;
+      const streamUrl = notificationsApi.getStreamUrl(latestSeenId);
+      if (!streamUrl) return;
+      try {
+        es = new EventSource(streamUrl);
+        es.addEventListener('notification', (event: MessageEvent) => {
+          try {
+            const incoming: NotificationDto = JSON.parse(event.data);
+            if (!incoming || !incoming.notification_id) return;
+            latestSeenId = Math.max(latestSeenId, incoming.notification_id);
+            setNotifications((prev) => {
+              if (prev.some((n) => n.notification_id === incoming.notification_id)) {
+                return prev;
+              }
+              return [incoming, ...prev].slice(0, 50);
+            });
+            window.dispatchEvent(new CustomEvent('lc:notification-received', { detail: incoming }));
+            setLiveToast(incoming);
+            window.setTimeout(() => {
+              setLiveToast((curr) =>
+                curr?.notification_id === incoming.notification_id ? null : curr
+              );
+            }, 5000);
+          } catch {
+            // ignore malformed frame
+          }
+        });
+        es.onerror = () => {
+          es?.close();
+          es = null;
+          if (!closed) {
+            reconnectTimer = window.setTimeout(connect, 4000);
+          }
+        };
+      } catch {
+        // fallback handled by manual refresh / open
+      }
+    };
+
+    connect();
+    const onManualRefresh = () => fetchNotifications();
+    window.addEventListener('lc:notifications-refresh', onManualRefresh);
+    return () => {
+      closed = true;
+      es?.close();
+      if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      window.removeEventListener('lc:notifications-refresh', onManualRefresh);
+    };
+  }, [isLoggedIn, fetchNotifications]);
+
+  const unreadNotifCount = notifications.filter((n) => !n.is_read).length;
+
+  const handleOpenNotificationsPage = () => {
+    setNotificationsOpen(false);
+    setUserDropdownOpen(false);
+    setMobileMenuOpen(false);
+    window.dispatchEvent(new CustomEvent('lc:navigate-notifications'));
+  };
+
+  const handleMarkNotifRead = async (notif: NotificationDto) => {
+    if (!notif.is_read) {
+      setNotifications((prev) =>
+        prev.map((item) =>
+          item.notification_id === notif.notification_id ? { ...item, is_read: true } : item
+        )
+      );
+      notificationsApi.markAsRead(notif.notification_id).catch(() => {});
+    }
+    const targetType = (notif.target_type || '').toUpperCase();
+    const targetId = notif.target_id ? Number(notif.target_id) : null;
+    setNotificationsOpen(false);
+    if (targetType === 'ORDER') {
+      if (targetId && targetId > 0) {
+        window.dispatchEvent(new CustomEvent('lc:navigate-order', { detail: { orderId: targetId } }));
+      } else {
+        window.dispatchEvent(new CustomEvent('lc:open-profile-tab', { detail: { tab: 'orders' } }));
+        onOpenProfile?.();
+      }
+    } else if (targetType === 'BOOKING' || targetType === 'WORKSHOP_BOOKING') {
+      if (targetId && targetId > 0) {
+        window.dispatchEvent(new CustomEvent('lc:navigate-booking', { detail: { bookingId: targetId } }));
+      } else {
+        window.dispatchEvent(new CustomEvent('lc:open-profile-tab', { detail: { tab: 'workshops' } }));
+        onOpenProfile?.();
+      }
+    } else if (targetType === 'SUPPORT_REQUEST') {
+      window.dispatchEvent(new CustomEvent('lc:open-profile-tab', { detail: { tab: 'support' } }));
+      onOpenProfile?.();
+    } else if (targetType === 'VILLAGE' && currentUser?.roles?.includes('CRAFT_VILLAGE')) {
+      window.dispatchEvent(new CustomEvent('lc:navigate-village-onboarding'));
+    } else if (targetType === 'VILLAGE' || targetType === 'VILLAGE_REQUEST' || targetType === 'REFUND' || targetType === 'PROFILE') {
+      window.dispatchEvent(new CustomEvent('lc:open-profile-tab', { detail: { tab: 'profile' } }));
+      onOpenProfile?.();
+    } else {
+      handleOpenNotificationsPage();
+    }
+  };
+
+  const handleMarkAllNotifsRead = async () => {
+    if (unreadNotifCount === 0) return;
+    setNotifications((prev) => prev.map((item) => ({ ...item, is_read: true })));
+    notificationsApi.markAllAsRead().catch(() => {});
+  };
+
+  const formatNotifTime = (iso?: string): string => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
 
   // Handle scroll effect
   useEffect(() => {
@@ -88,48 +259,60 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  const navLinks = [
-    { label: 'Khám phá', href: '#kham-pha' },
-    { label: 'Làng nghề', href: '#lang-nghe' },
-    { label: 'Sản phẩm', href: '#san-pham' },
-    { label: 'Trải nghiệm', href: '#trai-nghiem' },
+  const navLinks: Array<{ label: string; href: string; section: NavbarSectionKey }> = [
+    { label: 'Khám phá', href: '#kham-pha', section: 'explore' },
+    { label: 'Làng nghề', href: '#lang-nghe', section: 'villages' },
+    { label: 'Sản phẩm', href: '#san-pham', section: 'products' },
+    { label: 'Trải nghiệm', href: '#trai-nghiem', section: 'workshops' },
   ];
 
-  // User display info (Dynamic from DB)
+  const handleNavClick = (e: React.MouseEvent, section: NavbarSectionKey) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    if (onNavigateSection) {
+      onNavigateSection(section);
+    } else if (onOpenExplore) {
+      onOpenExplore();
+    }
+  };
+
+  // User display info (Dynamic from DB, never hardcoded mock name)
+  const userEmail = currentUser?.email || dbUser?.email || '';
   const displayName =
     currentUser?.fullName ||
     currentUser?.full_name ||
     dbUser?.full_name ||
-    'Nguyễn Hoàng Minh';
+    userEmail ||
+    'Tài khoản';
 
-  const userEmail = currentUser?.email || dbUser?.email || '';
   const avatarUrl = currentUser?.avatarUrl || currentUser?.avatar_url || dbUser?.avatar_url;
 
   return (
     <header className={`app-navbar ${isLanding ? 'navbar-landing' : ''} ${scrolled ? 'navbar-scrolled' : ''}`}>
       <div className="navbar-container">
-        {/* Brand Logo & Tagline */}
+        {/* Brand Logo */}
         <a
           href="#"
           onClick={handleBrandClick}
           className="navbar-brand"
           title="Về trang chủ LocalCraft"
         >
-          {/* Brand Emblem */}
-          <div className="navbar-brand-emblem">
-            <AppIcon name="pottery" size={20} />
-          </div>
-
-          <div className="navbar-brand-texts">
-            <span className="navbar-brand-title">LocalCraft</span>
-            <span className="navbar-brand-tagline">TINH HOA DI SẢN</span>
-          </div>
+          <img
+            src={brandFullLogo}
+            alt="LocalCraft"
+            className="navbar-brand-logo-img"
+          />
         </a>
 
         {/* Desktop Nav Items */}
         <nav className="navbar-desktop-links">
           {navLinks.map((item) => (
-            <a key={item.href} href={item.href} className="navbar-nav-link">
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(e) => handleNavClick(e, item.section)}
+              className={`navbar-nav-link ${activeNav === item.section ? 'active' : ''}`}
+            >
               {item.label}
             </a>
           ))}
@@ -203,7 +386,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
               >
                 <div
-                  onClick={() => setNotificationsOpen(!notificationsOpen)}
+                  onClick={() => {
+                    const next = !notificationsOpen;
+                    setNotificationsOpen(next);
+                    if (next) fetchNotifications();
+                  }}
                   role="button"
                   tabIndex={0}
                   title="Thông báo"
@@ -241,59 +428,165 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <path d="M5.53 14.67a1.67 1.67 0 0 0 2.94 0" />
                     </svg>
                   </div>
-                  <div
-                    style={{
-                      width: 8,
-                      height: 8,
-                      left: 24,
-                      top: 8,
-                      position: 'absolute',
-                      background: '#984628',
-                      borderRadius: 9999,
-                      flexDirection: 'column',
-                      justifyContent: 'flex-start',
-                      alignItems: 'flex-end',
-                      display: 'inline-flex',
-                    }}
-                  >
+                  {unreadNotifCount > 0 && (
                     <div
                       style={{
-                        width: 8,
-                        height: 8,
-                        background: 'rgba(255, 255, 255, 0)',
-                        boxShadow: '0px 0px 0px 2px #FCF9F3',
+                        minWidth: 16,
+                        height: 16,
+                        padding: '0 4px',
+                        right: 2,
+                        top: 2,
+                        position: 'absolute',
+                        background: '#984628',
+                        color: '#FFFFFF',
+                        fontSize: 10,
+                        fontWeight: 700,
                         borderRadius: 9999,
+                        boxShadow: '0px 0px 0px 2px #FCF9F3',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        display: 'inline-flex',
                       }}
-                    />
-                  </div>
+                    >
+                      {unreadNotifCount > 9 ? '9+' : unreadNotifCount}
+                    </div>
+                  )}
                 </div>
+
+                {/* Live Realtime Notification Toast */}
+                {liveToast && (
+                  <div
+                    role="status"
+                    onClick={() => {
+                      const target = liveToast;
+                      setLiveToast(null);
+                      handleMarkNotifRead(target);
+                    }}
+                    style={{
+                      position: 'fixed',
+                      top: 76,
+                      right: 20,
+                      zIndex: 99998,
+                      maxWidth: 360,
+                      padding: '12px 16px',
+                      borderRadius: 14,
+                      background: '#002720',
+                      color: '#FCF9F3',
+                      border: '1px solid rgba(235, 198, 155, 0.55)',
+                      boxShadow: '0 14px 36px rgba(0, 39, 32, 0.3)',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                      <strong style={{ fontSize: 13.5, color: '#F7D8B5' }}>🔔 {liveToast.title}</strong>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLiveToast(null);
+                        }}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#FCF9F3',
+                          cursor: 'pointer',
+                          fontSize: 14,
+                          padding: 0,
+                        }}
+                        aria-label="Đóng thông báo"
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.45, color: '#EAE5DA' }}>
+                      {liveToast.message}
+                    </p>
+                  </div>
+                )}
 
                 {/* Notifications Dropdown Popover */}
                 {notificationsOpen && (
                   <div className="navbar-notification-popover">
                     <div className="navbar-notification-header">
-                      <span>Thông báo di sản</span>
-                      <span className="navbar-notification-badge">Mới</span>
+                      <span>
+                        Thông báo {unreadNotifCount > 0 ? `(${unreadNotifCount})` : ''}
+                      </span>
+                      {unreadNotifCount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={handleMarkAllNotifsRead}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#984628',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            padding: 0,
+                          }}
+                        >
+                          Đọc tất cả
+                        </button>
+                      ) : (
+                        <span className="navbar-notification-badge">Đã đọc</span>
+                      )}
                     </div>
-                    <div className="navbar-notification-list">
-                      <div className="navbar-notification-item">
-                        <span className="navbar-notification-item-dot" />
-                        <div>
-                          <strong>Chào mừng đến với LocalCraft!</strong>
-                          <p style={{ margin: '2px 0 0', color: '#717A76' }}>
-                            Tài khoản {userEmail || displayName} đã được đồng bộ với hệ thống di sản.
-                          </p>
+                    <div className="navbar-notification-list" style={{ maxHeight: 320, overflowY: 'auto' }}>
+                      {isLoadingNotifs && notifications.length === 0 ? (
+                        <div style={{ padding: '18px 14px', textAlign: 'center', fontSize: 13, color: '#717A76' }}>
+                          Đang tải thông báo...
                         </div>
-                      </div>
-                      <div className="navbar-notification-item">
-                        <span className="navbar-notification-item-dot" />
-                        <div>
-                          <strong>Trải nghiệm làm gốm Bát Tràng</strong>
-                          <p style={{ margin: '2px 0 0', color: '#717A76' }}>
-                            Suất trải nghiệm nghệ nhân cuối tuần đang mở đăng ký.
-                          </p>
+                      ) : notifications.length === 0 ? (
+                        <div style={{ padding: '20px 14px', textAlign: 'center', fontSize: 13, color: '#717A76' }}>
+                          Hiện chưa có thông báo nào.
                         </div>
-                      </div>
+                      ) : (
+                        notifications.slice(0, 12).map((notif) => (
+                          <div
+                            key={notif.notification_id}
+                            className="navbar-notification-item"
+                            onClick={() => handleMarkNotifRead(notif)}
+                            style={{
+                              cursor: 'pointer',
+                              opacity: notif.is_read ? 0.72 : 1,
+                              background: notif.is_read ? 'transparent' : 'rgba(246, 243, 237, 0.7)',
+                            }}
+                          >
+                            <span
+                              className="navbar-notification-item-dot"
+                              style={{
+                                background: notif.is_read ? '#C0C8C5' : '#984628',
+                              }}
+                            />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <strong style={{ display: 'block', fontSize: 13, color: '#002720' }}>
+                                {notif.title}
+                              </strong>
+                              <p style={{ margin: '2px 0 0', color: '#5D6663', fontSize: 12.5, lineHeight: 1.45 }}>
+                                {notif.message}
+                              </p>
+                              {notif.created_at && (
+                                <span style={{ display: 'block', marginTop: 4, fontSize: 11, color: '#8A928F' }}>
+                                  {formatNotifTime(notif.created_at)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                    <div className="navbar-notification-footer">
+                      <button
+                        type="button"
+                        className="navbar-notification-view-all"
+                        onClick={handleOpenNotificationsPage}
+                      >
+                        <span>Xem tất cả thông báo</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                          <polyline points="12 5 19 12 12 19" />
+                        </svg>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -434,19 +727,76 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <div className="navbar-dropdown-header-name">{displayName}</div>
                       <div className="navbar-dropdown-header-email">{userEmail || 'Thành viên LocalCraft'}</div>
                     </div>
+                    {(currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')) && (
+                      <button
+                        type="button"
+                        className="navbar-dropdown-item"
+                        style={{ color: '#002720', fontWeight: 700, background: '#f2f7f4' }}
+                        onClick={() => {
+                          setUserDropdownOpen(false);
+                          window.dispatchEvent(
+                            new CustomEvent('lc:navigate-admin', { detail: { section: 'dashboard' } })
+                          );
+                        }}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                          <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
+                          <path d="M9 12l2 2 4-4" />
+                        </svg>
+                        Trang quản trị (Admin)
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="navbar-dropdown-item"
                       onClick={() => {
                         setUserDropdownOpen(false);
-                        onOpenProfile?.();
+                        if (currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')) {
+                          window.dispatchEvent(
+                            new CustomEvent('lc:navigate-admin', { detail: { section: 'profile' } })
+                          );
+                        } else {
+                          onOpenProfile?.();
+                        }
                       }}
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                         <circle cx="12" cy="7" r="4" />
                       </svg>
-                      Hồ sơ cá nhân
+                      {currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')
+                        ? 'Hồ sơ quản trị viên'
+                        : 'Hồ sơ cá nhân'}
+                    </button>
+                    <button
+                      type="button"
+                      className="navbar-dropdown-item"
+                      onClick={handleOpenNotificationsPage}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                      </svg>
+                      <span style={{ flex: 1, textAlign: 'left' }}>Thông báo</span>
+                      {unreadNotifCount > 0 && (
+                        <span
+                          style={{
+                            minWidth: 18,
+                            height: 18,
+                            padding: '0 6px',
+                            borderRadius: 999,
+                            background: '#984628',
+                            color: '#FFFFFF',
+                            fontSize: 11,
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {unreadNotifCount > 99 ? '99+' : unreadNotifCount}
+                        </span>
+                      )}
                     </button>
                     <button
                       type="button"
@@ -556,8 +906,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               key={item.href}
               href={item.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="navbar-mobile-link"
+              onClick={(e) => handleNavClick(e, item.section)}
+              className={`navbar-mobile-link ${activeNav === item.section ? 'active' : ''}`}
             >
               {item.label}
             </a>
@@ -566,16 +916,45 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="navbar-mobile-actions">
             {isLoggedIn ? (
               <>
+                {(currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')) && (
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    fullWidth
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      window.dispatchEvent(new CustomEvent('lc:navigate-admin'));
+                    }}
+                  >
+                    Trang quản trị (Admin)
+                  </Button>
+                )}
                 <Button
                   variant="primary"
                   size="md"
                   fullWidth
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    onOpenProfile?.();
+                    if (currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')) {
+                      window.dispatchEvent(
+                        new CustomEvent('lc:navigate-admin', { detail: { section: 'profile' } })
+                      );
+                    } else {
+                      onOpenProfile?.();
+                    }
                   }}
                 >
-                  Hồ sơ cá nhân
+                  {currentUser?.roles?.includes('ADMIN') || dbUser?.roles?.includes('ADMIN')
+                    ? 'Hồ sơ quản trị viên'
+                    : 'Hồ sơ cá nhân'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="md"
+                  fullWidth
+                  onClick={handleOpenNotificationsPage}
+                >
+                  Thông báo{unreadNotifCount > 0 ? ` (${unreadNotifCount})` : ''}
                 </Button>
                 <Button
                   variant="outline"

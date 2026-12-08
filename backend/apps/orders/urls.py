@@ -5,9 +5,10 @@ from .views import (
     CartItemUpdateDeleteView,
     OrderListCreateView,
     OrderDetailView,
-    VendorOrderListView,
-    VendorOrderDetailView,
-    VendorOrderStatusUpdateView,
+    OrderCancelView,
+    OrderConfirmReceivedView,
+    VillageOrderListView,
+    OrderStatusUpdateView,
 )
 
 urlpatterns = [
@@ -16,12 +17,11 @@ urlpatterns = [
     path('cart/items/', CartItemAddView.as_view(), name='cart-item-add'),
     path('cart/items/<int:pk>/', CartItemUpdateDeleteView.as_view(), name='cart-item-manage'),
 
-    # Orders (Customer / Admin)
+    # Orders (Customer & Craft Village Manager)
     path('orders/', OrderListCreateView.as_view(), name='order-list-create'),
+    path('orders/village/', VillageOrderListView.as_view(), name='village-order-list'),
     path('orders/<int:pk>/', OrderDetailView.as_view(), name='order-detail'),
-
-    # Vendor Orders (Craft Village Manager / Admin)
-    path('vendor-orders/', VendorOrderListView.as_view(), name='vendor-order-list'),
-    path('vendor-orders/<int:pk>/', VendorOrderDetailView.as_view(), name='vendor-order-detail'),
-    path('vendor-orders/<int:pk>/status/', VendorOrderStatusUpdateView.as_view(), name='vendor-order-status-update'),
+    path('orders/<int:pk>/cancel/', OrderCancelView.as_view(), name='order-cancel'),
+    path('orders/<int:pk>/confirm-received/', OrderConfirmReceivedView.as_view(), name='order-confirm-received'),
+    path('orders/<int:pk>/status/', OrderStatusUpdateView.as_view(), name='order-status-update'),
 ]

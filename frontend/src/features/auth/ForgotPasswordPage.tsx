@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import AppIcon from '@/components/ui/AppIcon';
 import CraftParticles from '@/components/ui/CraftParticles';
 import bannerImage from '@/assets/Images/Banner.jpg';
+import brandFullLogo from '@/assets/Logo/LocalCraft Emblem Logo.png';
 
 import { authApi } from '@/services/api';
 
@@ -128,8 +129,8 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
     }
   };
 
-  // Handle Step 2 submit: Verify OTP
-  const handleVerifyOtp = (e: React.FormEvent) => {
+  // Handle Step 2 submit: Verify OTP against backend before moving to ResetPasswordPage
+  const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const enteredCode = otp.join('');
     if (enteredCode.length < 6) {
@@ -138,10 +139,23 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
       return;
     }
 
-    showNotification('Xác thực OTP thành công! Chuyển sang đặt lại mật khẩu...');
-    setTimeout(() => {
-      onOtpVerified?.(email.trim(), enteredCode);
-    }, 500);
+    setIsLoading(true);
+    setOtpError(false);
+    try {
+      await authApi.verifyResetOtp({
+        email: email.trim(),
+        otp: enteredCode,
+      });
+      setIsLoading(false);
+      showNotification('Xác thực OTP thành công! Chuyển sang đặt lại mật khẩu...');
+      setTimeout(() => {
+        onOtpVerified?.(email.trim(), enteredCode);
+      }, 450);
+    } catch (err: any) {
+      setIsLoading(false);
+      setOtpError(true);
+      showNotification(err.message || 'Mã OTP không chính xác hoặc đã hết hạn.');
+    }
   };
 
   return (
@@ -208,26 +222,16 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
         <div className="auth-card-header">
           <div
             onClick={onBackToHome}
-            className="auth-card-brand-emblem"
+            className="auth-card-brand-logo"
             title="Về trang chủ LocalCraft"
           >
-            {step === 'email' ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" color="var(--color-peach)">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 9.9-1" />
-              </svg>
-            ) : (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" color="var(--color-peach)">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <polyline points="9 12 11 14 15 10" />
-              </svg>
-            )}
+            <img src={brandFullLogo} alt="LocalCraft" className="auth-card-brand-logo-img" />
           </div>
 
           <div className="auth-card-badge">
             <span className="auth-card-badge-dot" />
             <span className="auth-card-badge-text">
-              {step === 'email' ? 'Khôi Phục Mật Khẩu (S04)' : 'Xác Thực Bảo Mật (OTP)'}
+              {step === 'email' ? 'Khôi Phục Mật Khẩu' : 'Xác Thực Bảo Mật (OTP)'}
             </span>
           </div>
 

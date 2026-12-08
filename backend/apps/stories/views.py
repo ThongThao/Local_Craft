@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework import generics, permissions, status
 # pyrefly: ignore [missing-import]
 from apps.common.responses import api_success, api_error
@@ -23,19 +24,33 @@ class CraftStoryListView(generics.ListCreateAPIView):
         qs = CraftStory.objects.select_related('village', 'artisan')
 
         user = self.request.user
-        is_manager_or_admin = (
-            user and user.is_authenticated and
-            (user_has_role(user, 'ADMIN') or user_has_role(user, 'CRAFT_VILLAGE'))
-        )
-        if not is_manager_or_admin:
+        if user and user.is_authenticated and user_has_role(user, 'ADMIN'):
+            pass
+        elif user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE'):
+            managed_village = getattr(user, 'managed_village', None)
+            if managed_village:
+                qs = qs.filter(
+                    Q(status=CraftStory.StoryStatus.APPROVED)
+                    | Q(village_id=managed_village.village_id)
+                )
+            else:
+                qs = qs.filter(status=CraftStory.StoryStatus.APPROVED)
+        else:
             qs = qs.filter(status=CraftStory.StoryStatus.APPROVED)
 
         village_id = self.request.query_params.get('village_id')
-        if village_id:
-            qs = qs.filter(village_id=village_id)
+        if village_id and str(village_id).isdigit():
+            qs = qs.filter(village_id=int(village_id))
         artisan_id = self.request.query_params.get('artisan_id')
-        if artisan_id:
-            qs = qs.filter(artisan_id=artisan_id)
+        if artisan_id and str(artisan_id).isdigit():
+            qs = qs.filter(artisan_id=int(artisan_id))
+        search = self.request.query_params.get('search')
+        if search:
+            qs = qs.filter(
+                Q(title__icontains=search)
+                | Q(summary__icontains=search)
+                | Q(village__village_name__icontains=search)
+            )
         return qs.order_by('-published_at', '-created_at')
 
     def list(self, request, *args, **kwargs):
@@ -69,7 +84,19 @@ class CraftStoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     DELETE /api/v1/stories/<id>/ - Delete story (Village Manager or Admin)
     """
     serializer_class = CraftStorySerializer
-    queryset = CraftStory.objects.select_related('village', 'artisan')
+    def get_queryset(self):
+        qs = CraftStory.objects.select_related('village', 'artisan')
+        user = self.request.user
+        if user and user.is_authenticated and user_has_role(user, 'ADMIN'):
+            return qs
+        if user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE'):
+            managed_village = getattr(user, 'managed_village', None)
+            if managed_village:
+                return qs.filter(
+                    Q(status=CraftStory.StoryStatus.APPROVED)
+                    | Q(village_id=managed_village.village_id)
+                )
+        return qs.filter(status=CraftStory.StoryStatus.APPROVED)
 
     def get_permissions(self):
         if self.request.method in permissions.SAFE_METHODS:

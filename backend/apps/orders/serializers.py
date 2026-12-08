@@ -1,14 +1,53 @@
+import re
 import uuid
+from datetime import timedelta
 from decimal import Decimal
 from django.db import transaction
+from django.utils import timezone
 from rest_framework import serializers
-from .models import Cart, CartItem, Order, OrderItem, VendorOrder
+# pyrefly: ignore [missing-import]
+from apps.notifications.services import notify_user, notify_village_manager
+# pyrefly: ignore [missing-import]
+from apps.products.models import Inventory, Product, ProductVariant
+from .models import Cart, CartItem, Order, OrderItem
+
+ORDER_UNPAID_TTL_MINUTES = 30
+
+SHIPPING_FEES = {
+    Order.ShippingMethod.STANDARD: Decimal('30000.00'),
+    Order.ShippingMethod.EXPRESS: Decimal('60000.00'),
+}
+
+
+def infer_packaging_note(village_name: str, category_name: str = '') -> str:
+    text = f'{village_name} {category_name}'.lower()
+    if 'gốm' in text or 'sứ' in text:
+        return 'Đóng gói chống sốc gốm sứ chuyên dụng'
+    if 'lụa' in text or 'dệt' in text or 'thêu' in text:
+        return 'Hộp quà lụa truyền thống chống ẩm'
+    if 'mây' in text or 'tre' in text or 'nón' in text:
+        return 'Thùng carton cứng định hình thủ công'
+    if 'gỗ' in text or 'sơn mài' in text or 'đồng' in text:
+        return 'Bọc xốp bảo vệ bề mặt chế tác tay'
+    return 'Đóng gói bảo vệ sản phẩm thủ công chuẩn xưởng'
 
 
 class CartItemSerializer(serializers.ModelSerializer):
-    variant_name = serializers.CharField(source='variant.variant_name', read_only=True)
+    product_id = serializers.IntegerField(source='variant.product.product_id', read_only=True)
+    product_slug = serializers.CharField(source='variant.product.slug', read_only=True)
     product_name = serializers.CharField(source='variant.product.product_name', read_only=True)
     product_image = serializers.CharField(source='variant.product.cover_image_url', read_only=True)
+    variant_name = serializers.CharField(source='variant.variant_name', read_only=True)
+    variant_color = serializers.CharField(source='variant.color', read_only=True, allow_null=True)
+    variant_size = serializers.CharField(source='variant.size', read_only=True, allow_null=True)
+    village_id = serializers.IntegerField(source='variant.product.village.village_id', read_only=True)
+    village_name = serializers.CharField(source='variant.product.village.village_name', read_only=True)
+    village_slug = serializers.CharField(source='variant.product.village.slug', read_only=True)
+    village_district = serializers.CharField(source='variant.product.village.district', read_only=True, allow_null=True)
+    village_province = serializers.CharField(source='variant.product.village.province', read_only=True, allow_null=True)
+    artisan_name = serializers.SerializerMethodField()
+    sellable_quantity = serializers.SerializerMethodField()
+    is_available = serializers.SerializerMethodField()
     price = serializers.DecimalField(source='variant.price', max_digits=12, decimal_places=2, read_only=True)
     line_total = serializers.SerializerMethodField()
 
@@ -17,14 +56,43 @@ class CartItemSerializer(serializers.ModelSerializer):
         fields = [
             'cart_item_id',
             'variant',
-            'variant_name',
+            'product_id',
+            'product_slug',
             'product_name',
             'product_image',
+            'variant_name',
+            'variant_color',
+            'variant_size',
+            'village_id',
+            'village_name',
+            'village_slug',
+            'village_district',
+            'village_province',
+            'artisan_name',
+            'sellable_quantity',
+            'is_available',
             'price',
             'quantity',
             'line_total',
             'updated_at',
         ]
+
+    def get_artisan_name(self, obj):
+        artisan = getattr(obj.variant.product, 'artisan', None)
+        return artisan.display_name if artisan else ''
+
+    def get_sellable_quantity(self, obj):
+        inv = getattr(obj.variant, 'inventory', None)
+        return inv.sellable_quantity if inv else 0
+
+    def get_is_available(self, obj):
+        inv = getattr(obj.variant, 'inventory', None)
+        avail = inv.sellable_quantity if inv else 0
+        return (
+            bool(obj.variant.is_active)
+            and obj.variant.product.status == Product.ProductStatus.APPROVED
+            and avail >= obj.quantity
+        )
 
     def get_line_total(self, obj):
         return obj.variant.price * obj.quantity
@@ -45,99 +113,278 @@ class CartSerializer(serializers.ModelSerializer):
             'updated_at',
         ]
 
+    def _is_item_sellable(self, item) -> bool:
+        inv = getattr(item.variant, 'inventory', None)
+        avail = inv.sellable_quantity if inv else 0
+        return (
+            bool(item.variant.is_active)
+            and item.variant.product.status == Product.ProductStatus.APPROVED
+            and avail >= item.quantity
+        )
+
     def get_total_amount(self, obj):
-        return sum(item.variant.price * item.quantity for item in obj.items.all())
+        return sum(
+            item.variant.price * item.quantity
+            for item in obj.items.all()
+            if self._is_item_sellable(item)
+        )
 
     def get_total_items(self, obj):
-        return sum(item.quantity for item in obj.items.all())
+        return sum(
+            item.quantity
+            for item in obj.items.all()
+            if self._is_item_sellable(item)
+        )
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
+    # Prefer immutable purchase-time snapshots; fall back to variant FK for legacy rows
+    product_id = serializers.IntegerField(source='variant.product.product_id', read_only=True)
+    product_slug = serializers.CharField(source='variant.product.slug', read_only=True)
+    product_image = serializers.SerializerMethodField()
+    product_name_snapshot = serializers.SerializerMethodField()
+    variant_name_snapshot = serializers.SerializerMethodField()
+    sku_snapshot = serializers.SerializerMethodField()
+    is_reviewed = serializers.SerializerMethodField()
+
     class Meta:
         model = OrderItem
         fields = [
             'order_item_id',
             'order',
-            'vendor_order',
             'variant',
+            'product_id',
+            'product_slug',
+            'product_image',
             'product_name_snapshot',
             'variant_name_snapshot',
             'sku_snapshot',
+            'is_reviewed',
             'unit_price',
             'quantity',
             'line_total',
         ]
 
+    def get_product_image(self, obj):
+        if obj.image_url_snapshot:
+            return obj.image_url_snapshot
+        return obj.variant.product.cover_image_url if obj.variant_id else ''
 
-class VendorOrderSerializer(serializers.ModelSerializer):
-    village_name = serializers.CharField(source='village.village_name', read_only=True)
-    items = OrderItemSerializer(many=True, read_only=True)
+    def get_product_name_snapshot(self, obj):
+        if obj.product_name_snapshot:
+            return obj.product_name_snapshot
+        return obj.variant.product.product_name if obj.variant_id else ''
 
-    class Meta:
-        model = VendorOrder
-        fields = [
-            'vendor_order_id',
-            'vendor_order_code',
-            'order',
-            'village',
-            'village_name',
-            'subtotal',
-            'shipping_fee',
-            'discount_amount',
-            'total_amount',
-            'status',
-            'payment_status',
-            'recipient_name',
-            'recipient_phone',
-            'shipping_address',
-            'shipping_note',
-            'tracking_code',
-            'shipped_at',
-            'delivered_at',
-            'items',
-            'created_at',
-            'updated_at',
-        ]
+    def get_variant_name_snapshot(self, obj):
+        if obj.variant_name_snapshot:
+            return obj.variant_name_snapshot
+        return obj.variant.variant_name if obj.variant_id else ''
+
+    def get_sku_snapshot(self, obj):
+        if obj.sku_snapshot:
+            return obj.sku_snapshot
+        return obj.variant.sku if obj.variant_id else ''
+
+    def get_is_reviewed(self, obj):
+        reviewed_ids = self.context.get('reviewed_product_ids')
+        if not reviewed_ids or not obj.variant_id:
+            return False
+        return obj.variant.product_id in reviewed_ids
 
 
 class OrderSerializer(serializers.ModelSerializer):
+    recipient_email = serializers.EmailField(source='user.email', read_only=True)
+    village_name = serializers.SerializerMethodField()
+    village_slug = serializers.SerializerMethodField()
+    artisan_name = serializers.SerializerMethodField()
+    packaging_note = serializers.SerializerMethodField()
+    refund = serializers.SerializerMethodField()
+    refund_policy_preview = serializers.SerializerMethodField()
     items = OrderItemSerializer(many=True, read_only=True)
-    vendor_orders = VendorOrderSerializer(many=True, read_only=True)
 
     class Meta:
         model = Order
         fields = [
             'order_id',
             'order_code',
+            'village',
+            'village_name',
+            'village_slug',
+            'artisan_name',
             'subtotal',
             'shipping_fee',
-            'discount_amount',
             'total_amount',
             'recipient_name',
             'recipient_phone',
+            'recipient_email',
             'shipping_address',
             'shipping_note',
+            'shipping_method',
+            'packaging_note',
+            'payment_method',
             'status',
             'payment_status',
+            'tracking_code',
+            'placed_at',
+            'expires_at',
+            'shipped_at',
+            'delivered_at',
+            'refund',
+            'refund_policy_preview',
             'items',
-            'vendor_orders',
             'created_at',
+            'updated_at',
         ]
+
+    def get_refund(self, obj):
+        latest_refund = None
+        for p in obj.payments.all():
+            for r in p.refunds.all():
+                if latest_refund is None or r.created_at > latest_refund.created_at:
+                    latest_refund = r
+        if not latest_refund:
+            return None
+        return {
+            'refund_id': latest_refund.refund_id,
+            'refund_code': latest_refund.refund_code,
+            'status': latest_refund.status,
+            'amount_requested': str(latest_refund.amount_requested),
+            'amount_approved': str(latest_refund.amount_approved) if latest_refund.amount_approved is not None else None,
+            'reason': latest_refund.reason,
+            'bank_name': latest_refund.bank_name,
+            'bank_account_number': latest_refund.bank_account_number,
+            'bank_account_holder': latest_refund.bank_account_holder,
+            'admin_note': latest_refund.admin_note,
+            'requested_at': latest_refund.requested_at.isoformat() if latest_refund.requested_at else None,
+            'processed_at': latest_refund.processed_at.isoformat() if latest_refund.processed_at else None,
+        }
+
+    def get_refund_policy_preview(self, obj):
+        from apps.payments.refund_services import calculate_order_refund_amount
+        amt, pol, pct, summary = calculate_order_refund_amount(obj, obj.total_amount)
+        return {
+            'policy_id': pol.refund_policy_id if pol else None,
+            'policy_name': pol.policy_name if pol else 'Chính sách hoàn tiền mặc định',
+            'refund_percentage': float(pct),
+            'estimated_refund_amount': str(amt),
+            'summary': summary,
+        }
+
+    def get_village_name(self, obj):
+        if obj.village_id and obj.village:
+            return obj.village.village_name
+        first_item = next(iter(obj.items.all()), None)
+        if first_item and first_item.variant_id:
+            return first_item.variant.product.village.village_name
+        return 'Làng nghề LocalCraft'
+
+    def get_village_slug(self, obj):
+        if obj.village_id and obj.village:
+            return obj.village.slug
+        return ''
+
+    def get_artisan_name(self, obj):
+        for item in obj.items.all():
+            variant = getattr(item, 'variant', None)
+            product = getattr(variant, 'product', None) if variant else None
+            artisan = getattr(product, 'artisan', None) if product else None
+            if artisan and artisan.display_name:
+                return artisan.display_name
+        return ''
+
+    def get_packaging_note(self, obj):
+        v_name = self.get_village_name(obj)
+        cat_name = ''
+        first_item = next(iter(obj.items.all()), None)
+        if first_item and first_item.variant_id:
+            cat = getattr(first_item.variant.product, 'category', None)
+            cat_name = cat.category_name if cat else ''
+        return infer_packaging_note(v_name, cat_name)
 
 
 class CreateOrderSerializer(serializers.Serializer):
+    """
+    Creates ONE independent Order per Craft Village represented in the checkout items.
+    No parent order or child vendor_order split is created.
+    """
+
     recipient_name = serializers.CharField(max_length=150)
     recipient_phone = serializers.CharField(max_length=20)
     shipping_address = serializers.CharField(max_length=500)
     shipping_note = serializers.CharField(required=False, allow_blank=True, default='')
+    payment_method = serializers.ChoiceField(choices=['VNPAY', 'COD'], required=False, default='VNPAY')
+    # Map of { "<village_id>": "STANDARD" | "EXPRESS" }
+    vendor_shipping_methods = serializers.DictField(
+        child=serializers.ChoiceField(choices=Order.ShippingMethod.values),
+        required=False,
+        default=dict,
+    )
+    # Optional direct Buy-Now mode (orders a single variant without touching existing cart items)
+    variant_id = serializers.IntegerField(required=False, allow_null=True)
+    quantity = serializers.IntegerField(required=False, min_value=1, default=1)
+    # Optional selective cart checkout (orders & deletes only chosen cart_item_ids)
+    cart_item_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        required=False,
+        allow_empty=False,
+    )
+
+    def validate_recipient_phone(self, value):
+        cleaned = re.sub(r'\s+', '', value or '')
+        if not re.match(r'^[0-9+]{9,15}$', cleaned):
+            raise serializers.ValidationError('Số điện thoại người nhận không hợp lệ (9–15 chữ số).')
+        return cleaned
+
+    def validate_shipping_address(self, value):
+        cleaned = (value or '').strip()
+        if len(cleaned) < 6:
+            raise serializers.ValidationError('Vui lòng nhập địa chỉ giao hàng chi tiết hơn.')
+        return cleaned
 
     def validate(self, attrs):
         user = self.context['request'].user
-        cart = Cart.objects.filter(user=user).prefetch_related('items__variant__inventory', 'items__variant__product__village').first()
+        variant_id = attrs.get('variant_id')
+        cart_item_ids = attrs.get('cart_item_ids')
+
+        if variant_id:
+            qty = attrs.get('quantity', 1)
+            try:
+                variant = ProductVariant.objects.select_related(
+                    'product__village', 'product__category', 'inventory'
+                ).get(
+                    pk=variant_id,
+                    is_active=True,
+                    product__status=Product.ProductStatus.APPROVED,
+                )
+            except ProductVariant.DoesNotExist:
+                raise serializers.ValidationError({'variant_id': 'Biến thể sản phẩm không tồn tại hoặc không khả dụng.'})
+            inv = getattr(variant, 'inventory', None)
+            if not inv or inv.sellable_quantity < qty:
+                raise serializers.ValidationError(
+                    f"Sản phẩm {variant.variant_name} không đủ số lượng tồn kho."
+                )
+            attrs['direct_item'] = (variant, qty)
+            attrs['cart'] = None
+            attrs['selected_cart_item_ids'] = None
+            return attrs
+
+        cart = Cart.objects.filter(user=user).prefetch_related(
+            'items__variant__inventory', 'items__variant__product__village'
+        ).first()
         if not cart or not cart.items.exists():
             raise serializers.ValidationError("Giỏ hàng của bạn đang trống.")
 
-        for item in cart.items.all():
+        items_qs = cart.items.all()
+        if cart_item_ids:
+            items_qs = [it for it in items_qs if it.cart_item_id in set(cart_item_ids)]
+            if not items_qs:
+                raise serializers.ValidationError("Không tìm thấy sản phẩm đã chọn trong giỏ hàng.")
+
+        for item in items_qs:
+            if not item.variant.is_active or item.variant.product.status != Product.ProductStatus.APPROVED:
+                raise serializers.ValidationError(
+                    f"Sản phẩm {item.variant.product.product_name} hiện không khả dụng."
+                )
             inv = getattr(item.variant, 'inventory', None)
             if not inv or inv.sellable_quantity < item.quantity:
                 raise serializers.ValidationError(
@@ -145,96 +392,155 @@ class CreateOrderSerializer(serializers.Serializer):
                 )
 
         attrs['cart'] = cart
+        attrs['direct_item'] = None
+        attrs['selected_cart_item_ids'] = list(set(cart_item_ids)) if cart_item_ids else None
         return attrs
 
     def create(self, validated_data):
         user = self.context['request'].user
-        cart = validated_data['cart']
-        cart_items = list(cart.items.select_related('variant__product__village', 'variant__inventory'))
+        cart = validated_data.get('cart')
+        direct_item = validated_data.get('direct_item')
+        selected_ids = validated_data.get('selected_cart_item_ids')
+        vendor_shipping_methods = validated_data.get('vendor_shipping_methods') or {}
+        now = timezone.now()
 
-        # Group items by village
-        items_by_village = {}
-        for item in cart_items:
-            village = item.variant.product.village
-            if village not in items_by_village:
-                items_by_village[village] = []
-            items_by_village[village].append(item)
-
-        standard_shipping_per_vendor = Decimal('30000.00')
+        created_orders: list[Order] = []
 
         with transaction.atomic():
-            order_code = f"ORD-{uuid.uuid4().hex[:8].upper()}"
-            parent_order = Order.objects.create(
-                order_code=order_code,
-                user=user,
-                subtotal=Decimal('0.00'),
-                shipping_fee=Decimal('0.00'),
-                discount_amount=Decimal('0.00'),
-                total_amount=Decimal('0.00'),
-                recipient_name=validated_data['recipient_name'],
-                recipient_phone=validated_data['recipient_phone'],
-                shipping_address=validated_data['shipping_address'],
-                shipping_note=validated_data.get('shipping_note', ''),
-                status=Order.OrderStatus.PENDING,
-                payment_status=Order.PaymentStatus.UNPAID,
-            )
+            if direct_item:
+                variant_obj, direct_qty = direct_item
+                line_entries = [(variant_obj, direct_qty)]
+            else:
+                qs = cart.items.select_related(
+                    'variant__product__village',
+                    'variant__product__category',
+                    'variant__product__artisan',
+                    'variant__inventory',
+                )
+                if selected_ids:
+                    qs = qs.filter(cart_item_id__in=selected_ids)
+                cart_items = list(qs)
+                if not cart_items:
+                    raise serializers.ValidationError("Giỏ hàng của bạn đang trống.")
+                line_entries = [(it.variant, it.quantity) for it in cart_items]
 
-            parent_subtotal = Decimal('0.00')
-            parent_shipping = Decimal('0.00')
-            parent_discount = Decimal('0.00')
+            # Lock and re-verify inventory inside atomic transaction to prevent overselling
+            variant_ids = [v.variant_id for v, _ in line_entries]
+            locked_invs = {
+                inv.variant_id: inv
+                for inv in Inventory.objects.select_for_update().filter(variant_id__in=variant_ids)
+            }
 
-            for village, v_items in items_by_village.items():
-                v_subtotal = sum(it.variant.price * it.quantity for it in v_items)
-                v_shipping = standard_shipping_per_vendor
-                v_discount = Decimal('0.00')
-                v_total = v_subtotal + v_shipping - v_discount
+            items_by_village = {}
+            for variant, qty in line_entries:
+                if not variant.is_active or variant.product.status != Product.ProductStatus.APPROVED:
+                    raise serializers.ValidationError(
+                        f"Sản phẩm {variant.product.product_name} hiện không khả dụng."
+                    )
+                inv = locked_invs.get(variant.variant_id)
+                if not inv or inv.sellable_quantity < qty:
+                    raise serializers.ValidationError(
+                        f"Sản phẩm {variant.variant_name} không đủ số lượng tồn kho."
+                    )
+                village = variant.product.village
+                items_by_village.setdefault(village, []).append((variant, qty, inv))
 
-                vendor_order_code = f"VORD-{village.village_id}-{uuid.uuid4().hex[:6].upper()}"
-                vendor_order = VendorOrder.objects.create(
-                    vendor_order_code=vendor_order_code,
-                    order=parent_order,
+            # Create ONE independent Order per Craft Village
+            for village, v_entries in items_by_village.items():
+                v_subtotal = sum(v.price * qty for v, qty, _ in v_entries)
+                chosen_method = str(
+                    vendor_shipping_methods.get(str(village.village_id))
+                    or vendor_shipping_methods.get(village.village_id)
+                    or Order.ShippingMethod.STANDARD
+                ).upper()
+                if chosen_method not in SHIPPING_FEES:
+                    chosen_method = Order.ShippingMethod.STANDARD
+                v_shipping = SHIPPING_FEES[chosen_method]
+                v_total = v_subtotal + v_shipping
+
+                order_code = f"ORD-{village.village_id}-{uuid.uuid4().hex[:6].upper()}"
+                pay_method = validated_data.get('payment_method', 'VNPAY')
+                order = Order.objects.create(
+                    order_code=order_code,
+                    user=user,
                     village=village,
                     subtotal=v_subtotal,
                     shipping_fee=v_shipping,
-                    discount_amount=v_discount,
                     total_amount=v_total,
-                    status=VendorOrder.VendorOrderStatus.PENDING,
-                    payment_status=Order.PaymentStatus.UNPAID,
                     recipient_name=validated_data['recipient_name'],
                     recipient_phone=validated_data['recipient_phone'],
                     shipping_address=validated_data['shipping_address'],
                     shipping_note=validated_data.get('shipping_note', ''),
+                    shipping_method=chosen_method,
+                    payment_method=pay_method,
+                    status=Order.OrderStatus.PENDING,
+                    payment_status=Order.PaymentStatus.UNPAID,
+                    placed_at=now,
+                    expires_at=(
+                        now + timedelta(minutes=ORDER_UNPAID_TTL_MINUTES)
+                        if pay_method == 'VNPAY'
+                        else None
+                    ),
                 )
 
-                for item in v_items:
+                for variant, qty, inv in v_entries:
                     OrderItem.objects.create(
-                        order=parent_order,
-                        vendor_order=vendor_order,
-                        variant=item.variant,
-                        product_name_snapshot=item.variant.product.product_name,
-                        variant_name_snapshot=item.variant.variant_name,
-                        sku_snapshot=item.variant.sku,
-                        unit_price=item.variant.price,
-                        quantity=item.quantity,
-                        line_total=item.variant.price * item.quantity,
+                        order=order,
+                        variant=variant,
+                        product_name_snapshot=variant.product.product_name,
+                        variant_name_snapshot=variant.variant_name,
+                        sku_snapshot=variant.sku or '',
+                        image_url_snapshot=variant.product.cover_image_url or '',
+                        unit_price=variant.price,
+                        quantity=qty,
+                        line_total=variant.price * qty,
                     )
-
-                    # Deduct inventory atomically
-                    inv = item.variant.inventory
-                    inv.quantity = max(0, inv.quantity - item.quantity)
+                    inv.quantity = max(0, inv.quantity - qty)
                     inv.save(update_fields=['quantity', 'updated_at'])
 
-                parent_subtotal += v_subtotal
-                parent_shipping += v_shipping
-                parent_discount += v_discount
+                created_orders.append(order)
+                notify_user(
+                    user,
+                    notification_type='ORDER_CREATED',
+                    title=f"Đã tạo đơn hàng {order.order_code}",
+                    message=(
+                        f"Đơn hàng tại {village.village_name} ({int(v_total):,}₫ - "
+                        f"{'Thanh toán khi nhận hàng COD' if pay_method == 'COD' else 'Chờ thanh toán VNPay trong 30 phút'}) đã được ghi nhận."
+                    ),
+                    target_type='ORDER',
+                    target_id=order.order_id,
+                )
+                notify_village_manager(
+                    village,
+                    notification_type='ORDER_CREATED',
+                    title=f"Đơn hàng mới {order.order_code}",
+                    message=f"Khách hàng {order.recipient_name} vừa đặt đơn {order.order_code} ({int(v_total):,}₫, {pay_method}).",
+                    target_type='ORDER',
+                    target_id=order.order_id,
+                )
+                # Auto-send HTML invoice email immediately for COD orders (VNPay sends on payment success)
+                if pay_method == 'COD':
+                    from apps.notifications.email_service import send_order_invoice_email
+                    send_order_invoice_email(order)
 
-            parent_order.subtotal = parent_subtotal
-            parent_order.shipping_fee = parent_shipping
-            parent_order.discount_amount = parent_discount
-            parent_order.total_amount = parent_subtotal + parent_shipping - parent_discount
-            parent_order.save(update_fields=['subtotal', 'shipping_fee', 'discount_amount', 'total_amount', 'updated_at'])
+            # Clear only checked-out items (never wipe unchecked items or cart during direct Buy-Now!)
+            if cart is not None:
+                if selected_ids:
+                    cart.items.filter(cart_item_id__in=selected_ids).delete()
+                else:
+                    cart.items.all().delete()
 
-            # Clear cart items
-            cart.items.all().delete()
-
-        return parent_order
+        # Re-fetch with prefetched FK relations for clean zero-N+1 serialization
+        created_ids = [o.order_id for o in created_orders]
+        orders_map = {
+            o.order_id: o
+            for o in Order.objects.filter(order_id__in=created_ids).select_related(
+                'user', 'village'
+            ).prefetch_related(
+                'items__variant__product__artisan',
+                'items__variant__product__category',
+                'items__variant__product__village',
+                'payments__refunds',
+            )
+        }
+        return [orders_map[oid] for oid in created_ids]

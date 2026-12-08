@@ -1,0 +1,108 @@
+/* ==========================================================================
+   LOCALCRAFT — SHARED PAGINATION COMPONENT
+   Unified heritage editorial styling across all listing screens
+   ========================================================================== */
+
+.lc-pagination {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(230, 216, 197, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lc-pagination.is-compact {
+  margin-top: 16px;
+  padding-top: 14px;
+}
+
+.lc-pagination-info {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  color: #5b6662;
+}
+
+.lc-pagination-info strong {
+  color: #002720;
+  font-weight: 700;
+}
+
+.lc-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lc-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 61, 53, 0.16);
+  background: #ffffff;
+  color: #002720;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.lc-pagination.is-compact .lc-page-btn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.lc-page-btn.nav {
+  padding: 0 12px;
+}
+
+.lc-page-btn:hover:not(:disabled):not(.active) {
+  background: #f6f3ed;
+  border-color: #002720;
+}
+
+.lc-page-btn.active {
+  background: #002720;
+  border-color: #002720;
+  color: #fcf9f3;
+  box-shadow: 0 4px 12px rgba(0, 39, 32, 0.18);
+}
+
+.lc-page-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.lc-page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 36px;
+  color: #7c8682;
+  font-weight: 700;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .lc-pagination {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .lc-page-btn.nav span {
+    display: none;
+  }
+}

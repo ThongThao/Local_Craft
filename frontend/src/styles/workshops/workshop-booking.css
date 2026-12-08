@@ -1,0 +1,3278 @@
+/* ==========================================================================
+   LOCALCRAFT — WORKSHOP BOOKING PAGE (/workshops/:slug/book)
+   Synchronized with LocalCraft Design System & WorkshopDetailPage
+   ========================================================================== */
+
+.wb-page {
+  min-height: 100vh;
+  background-color: var(--color-cream, #fcf9f3);
+  color: var(--color-ink, #1c1c18);
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-main {
+  flex: 1;
+  padding-top: 76px;
+  padding-bottom: 64px;
+}
+
+.wb-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ==========================================================================
+   1. TOP BREADCRUMB BAR
+   ========================================================================== */
+.wb-breadcrumb-bar {
+  background: #f6f3ed;
+  border-bottom: 1px solid #ebe6dc;
+}
+
+.wb-breadcrumb-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.wb-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #414846;
+}
+
+.wb-breadcrumb-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #414846;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.wb-breadcrumb-link:hover {
+  color: var(--color-clay, #984628);
+}
+
+.wb-breadcrumb-sep {
+  color: #8a928f;
+  display: inline-flex;
+  align-items: center;
+}
+
+.wb-breadcrumb-current {
+  color: #002720;
+  font-weight: 700;
+}
+
+.wb-back-link {
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #984628;
+  cursor: pointer;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.wb-back-link:hover {
+  color: #7c351c;
+  transform: translateX(-2px);
+}
+
+/* ==========================================================================
+   2. PAGE HEADER + 3-STEP PROGRESS BAR
+   ========================================================================== */
+.wb-header-section {
+  padding-top: 28px;
+  padding-bottom: 24px;
+}
+
+.wb-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #ebe6dc;
+  flex-wrap: wrap;
+}
+
+.wb-header-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 620px;
+}
+
+.wb-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: #f0eee8;
+  color: #984628;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+}
+
+.wb-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: clamp(28px, 3.2vw, 40px);
+  font-weight: 700;
+  line-height: 1.18;
+  color: #002720;
+  letter-spacing: -0.02em;
+}
+
+.wb-subtitle {
+  margin: 0;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 15px;
+  line-height: 1.6;
+  color: #414846;
+}
+
+/* 3-Step Indicator Card */
+.wb-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid rgba(23, 61, 53, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 39, 32, 0.04);
+}
+
+.wb-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+
+.wb-step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  background: #ebe8e2;
+  color: #5c6461;
+  transition: all 0.2s ease;
+}
+
+.wb-step-pill.active .wb-step-dot,
+.wb-step-pill.done .wb-step-dot {
+  background: #173d35;
+  color: #c2ebdf;
+}
+
+.wb-step-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #5c6461;
+  white-space: nowrap;
+}
+
+.wb-step-pill.active .wb-step-label,
+.wb-step-pill.done .wb-step-label {
+  color: #002720;
+}
+
+.wb-step-line {
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: #e2dfd8;
+}
+
+.wb-step-line.filled {
+  background: #173d35;
+}
+
+/* ==========================================================================
+   3. MAIN 2-COLUMN LAYOUT
+   ========================================================================== */
+.wb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.wb-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.wb-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid rgba(23, 61, 53, 0.08);
+  box-shadow: 0 2px 10px rgba(0, 39, 32, 0.035);
+}
+
+/* ==========================================================================
+   4. WORKSHOP SUMMARY CARD (TOP OF LEFT COLUMN)
+   ========================================================================== */
+.wb-ws-summary {
+  padding: 18px;
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+}
+
+.wb-ws-thumb-wrap {
+  width: 182px;
+  min-width: 182px;
+  height: 148px;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  background: #f0eee8;
+}
+
+.wb-ws-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wb-ws-code-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(0, 39, 32, 0.84);
+  backdrop-filter: blur(6px);
+  color: #c2ebdf;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.wb-ws-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wb-ws-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wb-mint-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #c2ebdf;
+  color: #00201a;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+}
+
+.wb-lineage-text {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  color: #984628;
+}
+
+.wb-ws-name {
+  margin: 0;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.36;
+  color: #002720;
+}
+
+.wb-ws-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+
+.wb-ws-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #414846;
+  line-height: 1.45;
+}
+
+.wb-ws-meta-item svg {
+  color: #984628;
+  flex-shrink: 0;
+}
+
+.wb-ws-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed #ebe6dc;
+  flex-wrap: wrap;
+}
+
+.wb-ws-takeaway {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #6b7370;
+}
+
+.wb-change-ws-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #984628;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.wb-change-ws-btn:hover {
+  color: #7a341a;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   5. STEP CARD HEADERS
+   ========================================================================== */
+.wb-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.wb-card-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wb-step-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #173d35;
+  color: #c2ebdf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.wb-card-title {
+  margin: 0;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: #002720;
+  line-height: 1.35;
+}
+
+.wb-month-badge {
+  padding: 4px 11px;
+  border-radius: 9999px;
+  background: #f6f3ed;
+  color: #414846;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wb-sub-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1c1c18;
+  margin-bottom: 10px;
+  display: block;
+}
+
+/* ==========================================================================
+   6. STEP 1 — DATE TILES & SHIFT CARDS
+   ========================================================================== */
+.wb-dates-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.wb-date-tile {
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 12px 6px;
+  background: #f6f3ed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.wb-date-tile:hover:not(:disabled):not(.active) {
+  background: #efeae0;
+  border-color: rgba(0, 39, 32, 0.25);
+  transform: translateY(-1px);
+}
+
+.wb-date-tile.active {
+  background: #002720;
+  border-color: #002720;
+  box-shadow: 0 4px 12px rgba(0, 39, 32, 0.18);
+}
+
+.wb-date-tile.full,
+.wb-date-tile:disabled {
+  background: #ebe8e2;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wb-date-weekday {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  color: #414846;
+}
+
+.wb-date-tile.active .wb-date-weekday {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.wb-date-num {
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1c1c18;
+}
+
+.wb-date-tile.active .wb-date-num {
+  color: #ffffff;
+}
+
+.wb-date-tile.full .wb-date-num {
+  color: #5c6461;
+}
+
+.wb-date-status {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #717976;
+  white-space: nowrap;
+}
+
+.wb-date-status.low {
+  color: #984628;
+}
+
+.wb-date-tile.active .wb-date-status {
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: #984628;
+  color: #ffffff;
+}
+
+/* Shifts Grid */
+.wb-shifts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wb-shift-card {
+  text-align: left;
+  min-height: 126px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: #f6f3ed;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.wb-shift-card:hover:not(:disabled):not(.active) {
+  background: #efeae0;
+  border-color: rgba(0, 39, 32, 0.25);
+}
+
+.wb-shift-card.active {
+  background: rgba(194, 235, 223, 0.22);
+  border-color: #002720;
+  box-shadow: 0 3px 12px rgba(0, 39, 32, 0.08);
+}
+
+.wb-shift-card.full,
+.wb-shift-card:disabled {
+  background: #ebe8e2;
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.wb-shift-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wb-shift-radio-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wb-radio {
+  width: 17px;
+  height: 17px;
+  border-radius: 9999px;
+  background: #e2dfd8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease;
+}
+
+.wb-shift-card.active .wb-radio {
+  background: #002720;
+}
+
+.wb-radio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.wb-shift-card.active .wb-radio-dot {
+  opacity: 1;
+}
+
+.wb-shift-title {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #1c1c18;
+}
+
+.wb-shift-card.active .wb-shift-title {
+  color: #002720;
+}
+
+.wb-shift-card.full .wb-shift-title {
+  color: #717976;
+  font-weight: 600;
+}
+
+.wb-seat-pill {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  background: #ece9e1;
+  color: #414846;
+  white-space: nowrap;
+}
+
+.wb-seat-pill.low {
+  background: #ffdbcf;
+  color: #390c00;
+}
+
+.wb-seat-pill.full {
+  background: #dedad2;
+  color: #6b7370;
+  border-radius: 6px;
+}
+
+.wb-shift-time {
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: #002720;
+  line-height: 1.3;
+}
+
+.wb-shift-card.full .wb-shift-time {
+  color: #717976;
+  font-weight: 600;
+}
+
+.wb-shift-focus {
+  font-size: 12.5px;
+  color: #414846;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.wb-shift-card.full .wb-shift-focus {
+  color: #717976;
+}
+
+/* ==========================================================================
+   7. STEP 2 — PARTICIPANT COUNTER
+   ========================================================================== */
+.wb-qty-box {
+  padding: 18px;
+  background: #f6f3ed;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+
+.wb-qty-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wb-qty-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wb-qty-heading {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: #1c1c18;
+}
+
+.wb-station-badge {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #173d35;
+  color: #c2ebdf;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.wb-qty-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.wb-qty-price {
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 21px;
+  font-weight: 700;
+  color: #984628;
+}
+
+.wb-qty-unit {
+  font-size: 13px;
+  color: #414846;
+}
+
+.wb-qty-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #414846;
+  max-width: 520px;
+}
+
+.wb-stepper-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  background: #ffffff;
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px rgba(0, 39, 32, 0.08);
+  flex-shrink: 0;
+}
+
+.wb-stepper-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.wb-stepper-btn.minus {
+  background: #f6f3ed;
+  color: #002720;
+}
+
+.wb-stepper-btn.minus:hover:not(:disabled) {
+  background: #e9e4da;
+}
+
+.wb-stepper-btn.plus {
+  background: #002720;
+  color: #ffffff;
+}
+
+.wb-stepper-btn.plus:hover:not(:disabled) {
+  background: #173d35;
+}
+
+.wb-stepper-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.wb-stepper-count {
+  min-width: 32px;
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.wb-callout-muted {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f0eee8;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #414846;
+}
+
+.wb-callout-muted svg {
+  color: #984628;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   8. STEP 3 — CONTACT FORM
+   ========================================================================== */
+.wb-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wb-field.full {
+  grid-column: 1 / -1;
+}
+
+.wb-field-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1c1c18;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wb-required {
+  color: #984628;
+}
+
+.wb-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.wb-input,
+.wb-textarea {
+  width: 100%;
+  background: #f6f3ed;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  padding: 12px 42px 12px 15px;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 14.5px;
+  color: #1c1c18;
+  line-height: 1.5;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wb-textarea {
+  padding: 12px 15px;
+  min-height: 92px;
+  resize: vertical;
+}
+
+.wb-input::placeholder,
+.wb-textarea::placeholder {
+  color: #8a928f;
+}
+
+.wb-input:focus,
+.wb-textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #173d35;
+  box-shadow: 0 0 0 3px rgba(23, 61, 53, 0.1);
+}
+
+.wb-input.error {
+  border-color: #c0392b;
+  background: #fff9f8;
+}
+
+.wb-input-icon {
+  position: absolute;
+  right: 14px;
+  color: #717976;
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.wb-field-hint {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5c6461;
+}
+
+.wb-field-error {
+  font-size: 12px;
+  font-weight: 600;
+  color: #c0392b;
+}
+
+.wb-terms-block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #f0eee8;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wb-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #1c1c18;
+}
+
+.wb-checkbox-input {
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+  accent-color: #002720;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wb-policy-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #984628;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.wb-policy-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f6f3ed;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #414846;
+}
+
+.wb-policy-box svg {
+  color: #002720;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   9. RIGHT COLUMN — STICKY SUMMARY CARD
+   ========================================================================== */
+.wb-summary-card {
+  position: sticky;
+  top: 96px;
+  background: #f6f3ed;
+  border-radius: 18px;
+  padding: 24px;
+  border: 1px solid rgba(23, 61, 53, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 39, 32, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wb-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e7e3da;
+}
+
+.wb-summary-title {
+  margin: 0;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.wb-summary-mini {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wb-summary-mini-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #eae6dd;
+  flex-shrink: 0;
+}
+
+.wb-summary-mini-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wb-summary-mini-name {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #002720;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.wb-summary-mini-artisan {
+  font-size: 12.5px;
+  color: #414846;
+}
+
+.wb-summary-mini-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #984628;
+}
+
+/* Inner White Recap Box */
+.wb-recap-box {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid rgba(23, 61, 53, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wb-recap-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.wb-recap-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #414846;
+  white-space: nowrap;
+}
+
+.wb-recap-label svg {
+  color: #002720;
+  flex-shrink: 0;
+}
+
+.wb-recap-val {
+  text-align: right;
+  font-weight: 600;
+  color: #1c1c18;
+  max-width: 210px;
+}
+
+/* Price Breakdown */
+.wb-price-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.wb-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: #414846;
+}
+
+.wb-price-row.tuition {
+  color: #1c1c18;
+}
+
+.wb-price-row-val {
+  font-weight: 600;
+  color: #002720;
+  white-space: nowrap;
+}
+
+.wb-price-row-perk {
+  font-weight: 600;
+  color: #173d35;
+  white-space: nowrap;
+}
+
+.wb-price-divider {
+  height: 1px;
+  background: #e2dfd7;
+  margin: 4px 0;
+}
+
+.wb-total-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wb-total-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: #002720;
+  line-height: 1.3;
+}
+
+.wb-total-sub {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  color: #5c6461;
+  margin-top: 2px;
+}
+
+.wb-total-amount {
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 30px;
+  font-weight: 800;
+  color: #984628;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.wb-submit-btn {
+  width: 100%;
+  padding: 15px 24px;
+  border: none;
+  border-radius: 12px;
+  background: #002720;
+  color: #ffffff;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 39, 32, 0.2);
+  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wb-submit-btn:hover:not(:disabled) {
+  background: #173d35;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0, 39, 32, 0.24);
+}
+
+.wb-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.wb-auth-notice {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff5ec;
+  border: 1px solid #f0d7c5;
+  font-size: 12.5px;
+  color: #7c351c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wb-auth-notice button {
+  background: #984628;
+  color: #fff;
+  border: none;
+  border-radius: 9999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wb-trust-list {
+  padding-top: 12px;
+  border-top: 1px solid #e7e3da;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.wb-trust-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #414846;
+}
+
+.wb-trust-line svg {
+  color: #002720;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   10. STEP 2 — CONFIRMATION SCREEN (.wbc-*)
+   ========================================================================== */
+.wb-step-pill.clickable {
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.wb-step-pill.clickable:hover {
+  background: #f6f3ed;
+}
+
+.wb-step-pill.active .wb-step-dot {
+  background: #002720;
+  color: #ffffff;
+}
+
+.wb-step-pill.done .wb-step-dot {
+  background: #173d35;
+  color: #c2ebdf;
+}
+
+.wbc-hero-card {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  padding: 22px;
+}
+
+.wbc-hero-thumb-wrap {
+  width: 224px;
+  min-width: 224px;
+  min-height: 196px;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  background: #f0eee8;
+}
+
+.wbc-hero-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wbc-village-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(23, 61, 53, 0.84);
+  backdrop-filter: blur(10px);
+  color: #c2ebdf;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.wbc-hero-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wbc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #984628;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+}
+
+.wbc-ws-title {
+  margin: 4px 0 0;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #002720;
+}
+
+.wbc-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wbc-meta-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #414846;
+}
+
+.wbc-meta-line strong {
+  color: #1c1c18;
+  font-weight: 600;
+}
+
+.wbc-meta-line svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.wbc-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.wbc-pill-sand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: #f0eee8;
+  color: #414846;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.wbc-pill-mint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: rgba(194, 235, 223, 0.42);
+  color: #284d45;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.wbc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.wbc-card-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wbc-icon-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: #173d35;
+  color: #c2ebdf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wbc-card-heading {
+  margin: 0;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.wbc-edit-btn {
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #984628;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.wbc-edit-btn:hover {
+  background: #fdf2ee;
+  color: #7c351c;
+}
+
+/* Schedule 2x2 Grid */
+.wbc-schedule-grid {
+  padding: 18px;
+  background: #f6f3ed;
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.wbc-schedule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wbc-item-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 39, 32, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #002720;
+  flex-shrink: 0;
+}
+
+.wbc-item-tile.cal {
+  color: #984628;
+  gap: 0;
+}
+
+.wbc-cal-month {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.1;
+  letter-spacing: 0.3px;
+}
+
+.wbc-cal-day {
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.wbc-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wbc-item-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.44px;
+  text-transform: uppercase;
+  color: #5c6461;
+}
+
+.wbc-item-val {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #002720;
+  line-height: 1.35;
+}
+
+.wbc-item-sub {
+  font-size: 12.5px;
+  color: #6b7370;
+  line-height: 1.45;
+}
+
+/* Artisan Note Box */
+.wbc-note-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f0eee8;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.wbc-note-box svg {
+  color: #984628;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.wbc-note-title {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  color: #984628;
+  margin-bottom: 3px;
+}
+
+.wbc-note-text {
+  margin: 0;
+  font-size: 13.5px;
+  font-style: italic;
+  color: #1c1c18;
+  line-height: 1.55;
+}
+
+/* Contact Info 3-Column Tiles */
+.wbc-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.wbc-contact-tile {
+  padding: 15px;
+  border-radius: 10px;
+  background: #f6f3ed;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wbc-contact-val {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #002720;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.wbc-contact-sub {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5c6461;
+}
+
+.wbc-dispatch-note {
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(235, 232, 226, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #414846;
+}
+
+.wbc-dispatch-note svg {
+  color: #002720;
+  flex-shrink: 0;
+}
+
+/* Policy Card */
+.wbc-policy-card {
+  background: #f6f3ed;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid rgba(23, 61, 53, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wbc-policy-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.wbc-policy-head svg {
+  color: #984628;
+  flex-shrink: 0;
+}
+
+.wbc-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wbc-policy-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.wbc-policy-item svg {
+  color: #984628;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.wbc-policy-item-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1c1c18;
+  margin-bottom: 3px;
+}
+
+.wbc-policy-item-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #414846;
+}
+
+.wbc-policy-more-btn {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #984628;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wbc-policy-more-btn:hover {
+  text-decoration: underline;
+}
+
+.wbc-confirm-check-wrap {
+  padding-top: 12px;
+  border-top: 1px solid #e5e1d8;
+}
+
+/* Right Column Stack on Step 2 */
+.wbc-right-col {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wbc-cost-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid rgba(23, 61, 53, 0.09);
+  box-shadow: 0 8px 24px rgba(0, 39, 32, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wbc-cost-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f0eee8;
+}
+
+.wbc-reserve-pill {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #ebe8e2;
+  color: #414846;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.wbc-perk-clay {
+  font-weight: 600;
+  color: #984628;
+  white-space: nowrap;
+}
+
+.wbc-perk-ink {
+  font-weight: 500;
+  color: #1c1c18;
+  white-space: nowrap;
+}
+
+.wbc-vnd-note {
+  text-align: right;
+  font-size: 11px;
+  font-weight: 500;
+  color: #5c6461;
+  margin-top: 2px;
+}
+
+.wbc-vat-note {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5c6461;
+  line-height: 1.5;
+}
+
+.wbc-cert-strip {
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(194, 235, 223, 0.24);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wbc-cert-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #e5e2dc;
+}
+
+.wbc-cert-title {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  color: #002720;
+  margin-bottom: 2px;
+}
+
+.wbc-cert-desc {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #414846;
+}
+
+.wbc-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wbc-secondary-btn {
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #ebe8e2;
+  color: #002720;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.wbc-secondary-btn:hover {
+  background: #e0dcd3;
+}
+
+.wbc-trust-list {
+  padding-top: 10px;
+  border-top: 1px solid #f0eee8;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.wbc-trust-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #414846;
+}
+
+.wbc-trust-line svg {
+  color: #984628;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Dark Forest Impact Card */
+.wbc-impact-card {
+  background: #002720;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 6px 18px rgba(0, 39, 32, 0.14);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wbc-impact-icon {
+  color: #c2ebdf;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.wbc-impact-title {
+  margin: 0 0 4px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #c2ebdf;
+}
+
+.wbc-impact-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #94b8ad;
+}
+
+/* ==========================================================================
+   11. STEP 3 — PAYMENT SCREEN (.wbp-*)
+   ========================================================================== */
+.wbp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.wbp-tx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wbp-tx-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.wbp-tx-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wbp-tx-title-row svg {
+  color: #002720;
+  flex-shrink: 0;
+}
+
+.wbp-tx-heading {
+  margin: 0;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.wbp-type-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 9999px;
+  background: #f0eee8;
+  gap: 4px;
+}
+
+.wbp-type-tab {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.35px;
+  color: #5c6461;
+  border: none;
+  background: transparent;
+}
+
+.wbp-type-tab.active {
+  background: #173d35;
+  color: #ffffff;
+}
+
+.wbp-type-tab.muted {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.wbp-cover-wrap {
+  position: relative;
+  width: 100%;
+  height: 236px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f0eee8;
+}
+
+.wbp-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wbp-cover-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(252, 249, 243, 0.92);
+  backdrop-filter: blur(6px);
+  color: #002720;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+}
+
+.wbp-ws-name {
+  margin: 0 0 6px;
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #1c1c18;
+}
+
+.wbp-artisan-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #984628;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wbp-detail-box {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f6f3ed;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wbp-detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.wbp-detail-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #414846;
+  white-space: nowrap;
+}
+
+.wbp-detail-label svg {
+  color: #5c6461;
+  flex-shrink: 0;
+}
+
+.wbp-detail-val {
+  text-align: right;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1c1c18;
+}
+
+.wbp-subtotal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px dashed #e5e1d8;
+}
+
+.wbp-subtotal-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: #414846;
+}
+
+.wbp-subtotal-val {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: #002720;
+}
+
+/* Right Column: Payment Methods & Total */
+.wbp-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.wbp-methods-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.wbp-methods-hint {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5c6461;
+  letter-spacing: 0.35px;
+}
+
+.wbp-methods-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wbp-method-item {
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: #f6f3ed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.wbp-method-item:hover:not(:disabled):not(.active) {
+  background: #efeae0;
+  border-color: rgba(23, 61, 53, 0.22);
+}
+
+.wbp-method-item.active {
+  background: rgba(194, 235, 223, 0.3);
+  border-color: #173d35;
+  box-shadow: 0 3px 12px rgba(23, 61, 53, 0.08);
+}
+
+.wbp-method-item.disabled,
+.wbp-method-item:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.wbp-method-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.wbp-method-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wbp-method-icon.vnpay {
+  background: #173d35;
+  color: #ffffff;
+}
+
+.wbp-method-icon.momo {
+  background: #ffdbcf;
+  color: #390c00;
+}
+
+.wbp-method-icon.vietqr {
+  background: #d6e8cf;
+  color: #111f0f;
+}
+
+.wbp-method-icon.cod {
+  background: #ebe8e2;
+  color: #414846;
+}
+
+.wbp-method-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wbp-method-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wbp-method-name {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #1c1c18;
+}
+
+.wbp-method-item.active .wbp-method-name {
+  color: #002720;
+}
+
+.wbp-method-disabled-pill {
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: #ebe8e2;
+  color: #414846;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.wbp-method-desc {
+  font-size: 13px;
+  color: #414846;
+  line-height: 1.45;
+}
+
+.wbp-method-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #e5e2dc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease;
+}
+
+.wbp-method-item.active .wbp-method-check {
+  background: #173d35;
+}
+
+/* Total Card */
+.wbp-total-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wbp-total-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wbp-total-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14.5px;
+  color: #414846;
+}
+
+.wbp-total-line strong {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-weight: 600;
+  color: #1c1c18;
+}
+
+.wbp-total-line .free {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-weight: 700;
+  color: #002720;
+}
+
+.wbp-grand-box {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #f6f3ed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.wbp-grand-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 17.5px;
+  font-weight: 700;
+  color: #1c1c18;
+}
+
+.wbp-grand-amount {
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 32px;
+  font-weight: 700;
+  color: #002720;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.wbp-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wbp-pay-btn {
+  flex: 1;
+  padding: 15px 24px;
+  border: none;
+  border-radius: 10px;
+  background: #173d35;
+  color: #ffffff;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(23, 61, 53, 0.2);
+  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wbp-pay-btn:hover:not(:disabled) {
+  background: #002720;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0, 39, 32, 0.24);
+}
+
+.wbp-pay-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.wbp-back-btn {
+  padding: 15px 24px;
+  border: none;
+  border-radius: 10px;
+  background: #ebe8e2;
+  color: #1c1c18;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.wbp-back-btn:hover {
+  background: #e0dcd3;
+}
+
+.wbp-security-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #414846;
+  text-align: center;
+}
+
+.wbp-security-row svg {
+  color: #002720;
+  flex-shrink: 0;
+}
+
+/* VNPay Sub-channel Selector inside Payment Step */
+.wbp-vnpay-channels {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f9f7f2;
+  border: 1px dashed rgba(23, 61, 53, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wbp-vnpay-channels-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #002720;
+  letter-spacing: 0.3px;
+}
+
+.wbp-vnpay-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wbp-vnpay-chip {
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid #dcd7cc;
+  background: #ffffff;
+  color: #414846;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.wbp-vnpay-chip:hover {
+  border-color: #173d35;
+  color: #002720;
+}
+
+.wbp-vnpay-chip.active {
+  background: #173d35;
+  border-color: #173d35;
+  color: #ffffff;
+}
+
+/* VNPay Return & Sandbox Simulator */
+.vnp-sim-wrap {
+  max-width: 720px;
+  margin: 36px auto 12px;
+}
+
+.vnp-sim-card {
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 61, 53, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 39, 32, 0.08);
+}
+
+.vnp-sim-banner {
+  background: linear-gradient(135deg, #003b73 0%, #005baa 55%, #173d35 100%);
+  color: #ffffff;
+  padding: 26px 30px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.vnp-sim-badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #e6f4ff;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  margin-bottom: 8px;
+}
+
+.vnp-sim-title {
+  margin: 0 0 8px;
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.vnp-sim-sub {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 520px;
+}
+
+.vnp-sim-sub code {
+  background: rgba(255, 255, 255, 0.16);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+
+.vnp-sim-logo {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #005baa;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.vnp-sim-body {
+  padding: 26px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vnp-sim-summary {
+  background: #f6f3ed;
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vnp-sim-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  color: #414846;
+}
+
+.vnp-sim-row strong {
+  color: #1c1c18;
+  text-align: right;
+}
+
+.vnp-sim-row.total {
+  padding-top: 10px;
+  border-top: 1px dashed #ddd7cb;
+  font-weight: 700;
+}
+
+.vnp-sim-amount {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 24px;
+  color: #984628 !important;
+}
+
+.vnp-sim-testcard {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(194, 235, 223, 0.25);
+  border: 1px solid rgba(23, 61, 53, 0.14);
+}
+
+.vnp-sim-testcard-title {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  color: #002720;
+  margin-bottom: 6px;
+}
+
+.vnp-sim-testcard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  font-size: 12.5px;
+  color: #414846;
+}
+
+.vnp-sim-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vnp-sim-secondary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vnp-fail-banner {
+  background: linear-gradient(135deg, #7c2d12 0%, #984628 100%);
+  color: #ffffff;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.vnp-fail-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffede6;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+}
+
+.vnp-spinner {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+  border-radius: 9999px;
+  border: 4px solid #e7e3da;
+  border-top-color: #173d35;
+  animation: vnpSpin 0.8s linear infinite;
+}
+
+@keyframes vnpSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   12. PAYMENT RESULT VIEW (.wpr-*) — Synchronized with Figma Design
+   ========================================================================== */
+.wpr-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 32px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.wpr-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  color: #414846;
+}
+
+.wpr-breadcrumb-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #414846;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+
+.wpr-breadcrumb-link:hover {
+  color: #984628;
+}
+
+.wpr-breadcrumb-slash {
+  color: #c0c8c5;
+}
+
+.wpr-breadcrumb-current {
+  color: #1c1c18;
+  font-weight: 600;
+}
+
+/* Status & Type Strip */
+.wpr-meta-strip {
+  padding: 14px 18px;
+  background: #f6f3ed;
+  border-radius: 12px;
+  border: 1px solid rgba(23, 61, 53, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.wpr-strip-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wpr-strip-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  color: #414846;
+  margin-right: 4px;
+}
+
+.wpr-strip-pill {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: #ebe8e1;
+  color: #5c6461;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.wpr-strip-pill.active-success {
+  background: #173d35;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.wpr-strip-pill.active-fail {
+  background: #984628;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.wpr-strip-pill.active-pending {
+  background: #173d35;
+  color: #c2ebdf;
+  font-weight: 600;
+}
+
+/* Hero Result Card */
+.wpr-hero-card {
+  padding: 40px 28px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(23, 61, 53, 0.08);
+  box-shadow: 0 4px 18px rgba(0, 39, 32, 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.wpr-hero-inner {
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wpr-status-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.wpr-status-circle.success {
+  background: #c2ebdf;
+  color: #173d35;
+}
+
+.wpr-status-circle.fail {
+  background: #ffdbcf;
+  color: #984628;
+}
+
+.wpr-status-circle.processing {
+  background: #f0eee8;
+  color: #173d35;
+}
+
+.wpr-hero-title {
+  margin: 0 0 6px;
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1c1c18;
+}
+
+.wpr-hero-sub {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #414846;
+}
+
+.wpr-hero-amount {
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: clamp(32px, 3.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #173d35;
+  letter-spacing: -0.02em;
+}
+
+.wpr-hero-amount.fail {
+  color: #984628;
+}
+
+/* 2-Column Detail Cards */
+.wpr-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.wpr-detail-card {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 61, 53, 0.08);
+  box-shadow: 0 2px 12px rgba(0, 39, 32, 0.035);
+  display: flex;
+  flex-direction: column;
+}
+
+.wpr-card-head {
+  padding: 18px 24px;
+  background: rgba(246, 243, 237, 0.65);
+  border-bottom: 1px solid #f0eee8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wpr-card-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: #1c1c18;
+}
+
+.wpr-badge {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  white-space: nowrap;
+}
+
+.wpr-badge.paid {
+  background: #c2ebdf;
+  color: #00201a;
+}
+
+.wpr-badge.confirmed {
+  background: #d6e8cf;
+  color: #111f0f;
+}
+
+.wpr-badge.pending {
+  background: #fff0db;
+  color: #984628;
+}
+
+.wpr-badge.failed {
+  background: #ffdbcf;
+  color: #390c00;
+}
+
+.wpr-card-body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.wpr-kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wpr-kv-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.wpr-kv-label {
+  color: #414846;
+  white-space: nowrap;
+}
+
+.wpr-kv-val {
+  text-align: right;
+  color: #1c1c18;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.wpr-kv-val.strong {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-weight: 700;
+}
+
+.wpr-amount-pill-row {
+  margin-top: auto;
+  padding: 12px 16px;
+  background: #f6f3ed;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wpr-amount-pill-label {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #1c1c18;
+}
+
+.wpr-amount-pill-val {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 18.5px;
+  font-weight: 700;
+  color: #173d35;
+}
+
+/* Booking Preview inside Right Card */
+.wpr-ws-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed #ebe6dc;
+}
+
+.wpr-ws-thumb {
+  width: 124px;
+  height: 92px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #f0eee8;
+  flex-shrink: 0;
+}
+
+.wpr-ws-eyebrow {
+  display: block;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  color: #984628;
+  margin-bottom: 4px;
+}
+
+.wpr-ws-title {
+  margin: 0;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #1c1c18;
+}
+
+.wpr-pending-note {
+  margin-top: auto;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fdf6ec;
+  border: 1px solid #f2dfc4;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #7c351c;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.wpr-pending-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Centered Action Buttons */
+.wpr-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 6px;
+  flex-wrap: wrap;
+}
+
+.wpr-btn-primary {
+  padding: 13px 26px;
+  border-radius: 10px;
+  border: none;
+  background: #173d35;
+  color: #ffffff;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(23, 61, 53, 0.18);
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+.wpr-btn-primary:hover {
+  background: #002720;
+  transform: translateY(-1px);
+}
+
+.wpr-btn-secondary {
+  padding: 13px 26px;
+  border-radius: 10px;
+  border: none;
+  background: #f0eee8;
+  color: #173d35;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.wpr-btn-secondary:hover {
+  background: #e5e1d7;
+}
+
+@media (max-width: 860px) {
+  .wpr-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wpr-container {
+    padding: 24px 16px 48px;
+  }
+
+  .wpr-ws-preview {
+    flex-direction: column;
+  }
+
+  .wpr-ws-thumb {
+    width: 100%;
+    height: 160px;
+  }
+}
+
+/* ==========================================================================
+   13. BOOKING SUCCESS TICKET VIEW (LEGACY FALLBACK)
+   ========================================================================== */
+.wb-success-wrap {
+  max-width: 780px;
+  margin: 36px auto 12px;
+}
+
+.wb-ticket-card {
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 61, 53, 0.1);
+  box-shadow: 0 14px 36px rgba(0, 39, 32, 0.08);
+}
+
+.wb-ticket-banner {
+  background: linear-gradient(135deg, #002720 0%, #173d35 100%);
+  color: #ffffff;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.wb-ticket-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: rgba(194, 235, 223, 0.18);
+  color: #c2ebdf;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+}
+
+.wb-ticket-title {
+  margin: 0 0 6px;
+  font-family: 'Plus Jakarta Sans', var(--font-heading, 'Manrope', sans-serif);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.wb-ticket-sub {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.wb-ticket-code-box {
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(194, 235, 223, 0.55);
+  text-align: center;
+}
+
+.wb-ticket-code-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #c2ebdf;
+}
+
+.wb-ticket-code-val {
+  font-family: 'Plus Jakarta Sans', monospace;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 1px;
+}
+
+.wb-ticket-body {
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wb-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wb-ticket-panel {
+  background: #f6f3ed;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.wb-ticket-panel h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #984628;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.wb-ticket-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0eee8;
+  flex-wrap: wrap;
+}
+
+.wb-btn-outline {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1.5px solid #002720;
+  background: transparent;
+  color: #002720;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.wb-btn-outline:hover {
+  background: #f6f3ed;
+}
+
+.wb-btn-solid {
+  padding: 12px 22px;
+  border-radius: 10px;
+  border: none;
+  background: #002720;
+  color: #ffffff;
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.wb-btn-solid:hover {
+  background: #173d35;
+}
+
+/* ==========================================================================
+   11. LOADING SKELETON & RESPONSIVE
+   ========================================================================== */
+.wb-skeleton {
+  background: linear-gradient(90deg, #f0eee8 25%, #f8f6f1 50%, #f0eee8 75%);
+  background-size: 200% 100%;
+  animation: wbShimmer 1.3s infinite;
+  border-radius: 14px;
+}
+
+@keyframes wbShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 1060px) {
+  .wb-grid,
+  .wbp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wb-summary-card,
+  .wbc-right-col {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .wb-container,
+  .wb-breadcrumb-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .wb-ws-summary,
+  .wbc-hero-card {
+    flex-direction: column;
+  }
+
+  .wb-ws-thumb-wrap,
+  .wbc-hero-thumb-wrap {
+    width: 100%;
+    min-width: 0;
+    height: 196px;
+  }
+
+  .wbc-schedule-grid,
+  .wbc-contact-grid,
+  .wbc-policy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wbp-actions-row {
+    flex-direction: column;
+  }
+
+  .wbp-pay-btn,
+  .wbp-back-btn {
+    width: 100%;
+  }
+
+  .wb-dates-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .wb-shifts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wb-qty-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .wb-form-grid,
+  .wb-ticket-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wb-stepper {
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+
+  .wb-step-line {
+    width: 12px;
+  }
+}

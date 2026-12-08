@@ -42,6 +42,7 @@ class Review(models.Model):
     )
     title = models.CharField(max_length=200, null=True, blank=True)
     content = models.TextField(null=True, blank=True)
+    image_urls = models.JSONField(default=list, blank=True)
     status = models.CharField(
         max_length=20,
         choices=ReviewStatus.choices,
@@ -57,6 +58,10 @@ class Review(models.Model):
         indexes = [
             models.Index(fields=['product', 'status'], name='idx_reviews_prod_status'),
             models.Index(fields=['booking', 'status'], name='idx_reviews_book_status'),
+        ]
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'product'], name='uq_reviews_user_product'),
+            models.UniqueConstraint(fields=['user', 'booking'], name='uq_reviews_user_booking'),
         ]
 
     def clean(self):

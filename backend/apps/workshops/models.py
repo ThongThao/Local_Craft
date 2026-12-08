@@ -100,6 +100,8 @@ class WorkshopSession(models.Model):
     capacity = models.SmallIntegerField()
     booked_participants = models.IntegerField(default=0)
     price_per_person = models.DecimalField(max_digits=12, decimal_places=2)
+    shift_label = models.CharField(max_length=60, blank=True, default='')
+    session_focus = models.CharField(max_length=200, blank=True, default='')
     status = models.CharField(
         max_length=20,
         choices=SessionStatus.choices,
@@ -123,3 +125,49 @@ class WorkshopSession(models.Model):
     @property
     def remaining_seats(self):
         return max(0, self.capacity - self.booked_participants)
+
+
+class WorkshopDetail(models.Model):
+    """
+    Extension table: workshop_details (1-to-1 with workshops)
+    Stores gallery captions, 4-step experiential agenda, preparation notes,
+    artisan quote/lineage, and craft-specific booking details.
+    """
+
+    detail_id = models.BigAutoField(primary_key=True)
+    workshop = models.OneToOneField(
+        Workshop,
+        on_delete=models.CASCADE,
+        related_name='detail',
+        db_column='workshop_id',
+        verbose_name='Workshop',
+    )
+    workshop_code = models.CharField(max_length=60, null=True, blank=True)
+    experience_badge = models.CharField(max_length=140, null=True, blank=True)
+    heritage_cert_label = models.CharField(max_length=180, null=True, blank=True)
+    gallery_tags = models.JSONField(default=list, blank=True)
+    gallery_images = models.JSONField(default=list, blank=True)
+    takeaway_summary = models.CharField(max_length=120, null=True, blank=True)
+    price_badge = models.CharField(max_length=120, null=True, blank=True)
+    included_summary = models.CharField(max_length=320, null=True, blank=True)
+    process_subtitle = models.CharField(max_length=320, null=True, blank=True)
+    agenda_steps = models.JSONField(default=list, blank=True)
+    preparation_notes = models.JSONField(default=list, blank=True)
+    artisan_quote = models.CharField(max_length=360, null=True, blank=True)
+    artisan_lineage = models.CharField(max_length=180, null=True, blank=True)
+    artisan_specialty = models.CharField(max_length=180, null=True, blank=True)
+    distance_note = models.CharField(max_length=160, null=True, blank=True)
+    participant_eligibility = models.CharField(max_length=160, null=True, blank=True)
+    station_badge = models.CharField(max_length=120, null=True, blank=True)
+    included_items = models.JSONField(default=list, blank=True)
+    booking_policy_note = models.CharField(max_length=360, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'workshop_details'
+        verbose_name = 'Chi tiết Workshop'
+        verbose_name_plural = 'Chi tiết Workshop'
+
+    def __str__(self):
+        return f'Chi tiết: {self.workshop.workshop_name}'

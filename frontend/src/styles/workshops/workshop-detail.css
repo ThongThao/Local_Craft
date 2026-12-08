@@ -1,0 +1,1001 @@
+/* ==========================================================================
+   LocalCraft Workshop Detail Page Styles
+   Synchronized with LocalCraft Design System (variables.css, workshops.css, product-detail.css)
+   ========================================================================== */
+
+.wd-page {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--color-cream);
+  color: var(--color-text-dark);
+  display: flex;
+  flex-direction: column;
+}
+
+.wd-main {
+  flex: 1;
+  padding-top: 80px; /* Offset for fixed 80px shared Navbar */
+  width: 100%;
+}
+
+.wd-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ==========================================================================
+   Section 1: Top Hero Grid (Left Gallery + Info | Right Sticky Booking Card)
+   ========================================================================== */
+.wd-hero-section {
+  padding: 24px 0 48px;
+  background: var(--color-cream);
+}
+
+.wd-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.92fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.wd-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Gallery */
+.wd-gallery-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wd-main-media {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--color-parchment);
+  box-shadow: 0 8px 26px rgba(0, 39, 32, 0.08);
+  cursor: zoom-in;
+}
+
+.wd-main-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wd-main-media:hover .wd-main-img {
+  transform: scale(1.03);
+}
+
+.wd-main-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0, 39, 32, 0.78) 0%, rgba(0, 39, 32, 0) 52%);
+  pointer-events: none;
+}
+
+.wd-main-overlay-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  z-index: 2;
+}
+
+.wd-gallery-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wd-tag-cream {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(252, 249, 243, 0.95);
+  backdrop-filter: blur(10px);
+  color: var(--color-forest);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.wd-tag-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--color-clay);
+}
+
+.wd-tag-forest {
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: rgba(23, 61, 53, 0.92);
+  color: #c2ebdf;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.wd-gallery-count-btn {
+  border: none;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(0, 39, 32, 0.55);
+  backdrop-filter: blur(6px);
+  color: #fcf9f3;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.wd-gallery-count-btn:hover {
+  background: rgba(0, 39, 32, 0.8);
+}
+
+.wd-sub-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wd-sub-thumb {
+  position: relative;
+  height: 152px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  padding: 0;
+  background: var(--color-parchment);
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.wd-sub-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wd-sub-thumb:hover {
+  transform: translateY(-2px);
+}
+
+.wd-sub-thumb.active {
+  border-color: var(--color-forest);
+}
+
+.wd-sub-caption {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(0, 39, 32, 0.68);
+  backdrop-filter: blur(4px);
+  color: #fcf9f3;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Title & 5-column Quick Facts */
+.wd-intro-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wd-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wd-exp-pill {
+  padding: 5px 13px;
+  border-radius: 9999px;
+  background: rgba(194, 235, 223, 0.65);
+  color: var(--color-forest);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.65px;
+}
+
+.wd-code-pill {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #f0eee8;
+  color: var(--color-text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.wd-cert-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-clay);
+}
+
+.wd-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 700;
+  color: var(--color-forest);
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+
+.wd-lead {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+
+.wd-facts-strip {
+  padding: 16px 18px;
+  background: var(--color-sand);
+  border: 1px solid rgba(0, 39, 32, 0.06);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wd-fact-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wd-fact-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.wd-fact-label svg {
+  color: var(--color-clay);
+  flex-shrink: 0;
+}
+
+.wd-fact-val {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-forest);
+}
+
+/* ==========================================================================
+   Right Column: Sticky Interactive Booking Card
+   ========================================================================== */
+.wd-booking-card {
+  position: sticky;
+  top: 98px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 39, 32, 0.08);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px -12px rgba(23, 61, 53, 0.14);
+}
+
+.wd-booking-head {
+  padding: 22px 24px 18px;
+  background: rgba(246, 243, 237, 0.65);
+  border-bottom: 1px solid rgba(0, 39, 32, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wd-booking-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wd-booking-price-val {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-forest);
+  line-height: 1.15;
+}
+
+.wd-booking-price-unit {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+  margin-left: 4px;
+}
+
+.wd-price-badge {
+  padding: 4px 11px;
+  border-radius: 9999px;
+  background: #ffdbcf;
+  color: #390c00;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.wd-included-note {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.wd-booking-body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.wd-step-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wd-step-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.wd-step-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-forest);
+}
+
+.wd-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #173d35;
+  color: #c2ebdf;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 5 Date Tiles */
+.wd-date-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wd-date-tile {
+  padding: 10px 4px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: var(--color-sand);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.wd-date-tile:hover:not(.active) {
+  background: #ebe7de;
+  border-color: rgba(0, 39, 32, 0.15);
+}
+
+.wd-date-tile.active {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  box-shadow: 0 6px 14px rgba(0, 39, 32, 0.2);
+}
+
+.wd-date-weekday {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.wd-date-day {
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-forest);
+  line-height: 22px;
+}
+
+.wd-date-month {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  color: #717976;
+}
+
+.wd-date-tile.active .wd-date-weekday,
+.wd-date-tile.active .wd-date-day,
+.wd-date-tile.active .wd-date-month {
+  color: #ffffff;
+}
+
+/* Shift Cards (Ca sáng / Ca chiều) */
+.wd-shift-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wd-shift-card {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1.5px solid transparent;
+  background: var(--color-sand);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.18s ease;
+}
+
+.wd-shift-card:hover:not(:disabled):not(.active) {
+  background: #ebe7de;
+  border-color: rgba(0, 39, 32, 0.16);
+}
+
+.wd-shift-card.active {
+  background: #173d35;
+  border-color: #173d35;
+  box-shadow: 0 8px 18px -6px rgba(23, 61, 53, 0.4);
+}
+
+.wd-shift-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wd-shift-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.wd-shift-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-forest);
+}
+
+.wd-shift-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #c0c8c5;
+}
+
+.wd-shift-card.active .wd-shift-name {
+  color: #ffffff;
+}
+
+.wd-shift-card.active .wd-shift-dot {
+  background: #fd9571;
+}
+
+.wd-shift-time {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-forest);
+}
+
+.wd-shift-card.active .wd-shift-time {
+  color: #ffffff;
+}
+
+.wd-shift-seats {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.wd-shift-card.active .wd-shift-seats {
+  color: #c2ebdf;
+}
+
+/* Participants & Total Row */
+.wd-booking-qty-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--color-cream);
+  border-radius: 10px;
+  border: 1px solid rgba(0, 39, 32, 0.06);
+}
+
+.wd-booking-submit-btn {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: #173d35;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -6px rgba(23, 61, 53, 0.45);
+  transition: background 0.18s ease, transform 0.16s ease;
+}
+
+.wd-booking-submit-btn:hover:not(:disabled) {
+  background: var(--color-forest);
+  transform: translateY(-1px);
+}
+
+.wd-booking-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wd-trust-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.wd-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wd-trust-check {
+  color: var(--color-forest);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Section 2: 4-Step Artisan Process Band
+   ========================================================================== */
+.wd-process-section {
+  padding: 52px 0;
+  background: var(--color-sand);
+  border-top: 1px solid rgba(0, 39, 32, 0.06);
+  border-bottom: 1px solid rgba(0, 39, 32, 0.06);
+}
+
+.wd-process-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.wd-agenda-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 39, 32, 0.06);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 39, 32, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wd-agenda-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wd-agenda-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: #f0eee8;
+  color: var(--color-forest);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wd-agenda-num.highlighted {
+  background: #173d35;
+  color: #c2ebdf;
+}
+
+.wd-agenda-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-forest);
+  line-height: 1.4;
+}
+
+.wd-agenda-desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.62;
+}
+
+.wd-agenda-duration {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #f0eee8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-clay);
+}
+
+/* ==========================================================================
+   Section 3: 2-Column Venue + Artisan Split Cards
+   ========================================================================== */
+.wd-hosts-section {
+  padding: 52px 0;
+  background: var(--color-cream);
+}
+
+.wd-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  align-items: stretch;
+}
+
+.wd-host-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 39, 32, 0.06);
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 4px 18px rgba(0, 39, 32, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wd-host-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wd-host-badge-mint {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(194, 235, 223, 0.55);
+  color: var(--color-forest);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+
+.wd-host-badge-blush {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #ffdbcf;
+  color: #390c00;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+
+.wd-host-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-clay);
+}
+
+.wd-venue-banner {
+  position: relative;
+  height: 198px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-parchment);
+}
+
+.wd-venue-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wd-venue-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0, 39, 32, 0.82) 0%, rgba(0, 39, 32, 0) 58%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px 16px;
+  color: #fcf9f3;
+}
+
+.wd-venue-address-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-sand);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wd-venue-pin-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: rgba(152, 70, 40, 0.1);
+  color: var(--color-clay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wd-artisan-profile-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.wd-artisan-portrait {
+  width: 118px;
+  height: 118px;
+  border-radius: 9999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 4px #f0eee8, 0 6px 14px rgba(0, 39, 32, 0.1);
+  flex-shrink: 0;
+}
+
+.wd-artisan-quote {
+  margin: 6px 0 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-style: italic;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.wd-artisan-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-sand);
+}
+
+.wd-host-link {
+  margin-top: auto;
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-forest);
+  cursor: pointer;
+  transition: color 0.16s ease, gap 0.16s ease;
+}
+
+.wd-host-link:hover {
+  color: var(--color-clay);
+  gap: 10px;
+}
+
+/* ==========================================================================
+   Section 4: Preparation Notes (2x2 Grid)
+   ========================================================================== */
+.wd-prep-section {
+  padding: 52px 0;
+  background: var(--color-sand);
+  border-top: 1px solid rgba(0, 39, 32, 0.06);
+  border-bottom: 1px solid rgba(0, 39, 32, 0.06);
+}
+
+.wd-prep-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.wd-prep-card {
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 39, 32, 0.06);
+  border-radius: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: 0 2px 8px rgba(0, 39, 32, 0.03);
+}
+
+.wd-prep-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #ebe8e2;
+  color: var(--color-forest);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wd-prep-title {
+  margin: 0 0 4px;
+  font-family: var(--font-ui);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--color-forest);
+}
+
+.wd-prep-desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   Section 5: Related Workshops (3-Column Grid)
+   ========================================================================== */
+.wd-related-section {
+  padding: 52px 0 64px;
+  background: var(--color-cream);
+}
+
+.wd-related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .wd-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wd-booking-card {
+    position: static;
+  }
+
+  .wd-process-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wd-hosts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wd-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .wd-container {
+    padding: 0 20px;
+  }
+
+  .wd-main-media {
+    height: 280px;
+  }
+
+  .wd-sub-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wd-sub-thumb {
+    height: 105px;
+  }
+
+  .wd-facts-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wd-process-grid,
+  .wd-prep-grid,
+  .wd-related-grid,
+  .wd-shift-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wd-artisan-profile-row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}

@@ -6,6 +6,9 @@
 @import './ui/buttons.css';
 @import './ui/badges.css';
 @import './ui/modals.css';
+@import './ui/review-modal.css';
+@import './ui/pagination.css';
+@import './ui/vn-address.css';
 @import './ui/craft-3d.css';
 @import './ui/floating-bubbles.css';
 
@@ -32,3 +35,43 @@
 
 /* User Profile Styles */
 @import './profile/profile.css';
+@import './profile/profile-support.css';
+
+/* Explore Page Styles */
+@import './explore/explore.css';
+
+/* Villages Directory & Detail Page Styles */
+@import './villages/villages.css';
+@import './villages/village-detail.css';
+
+/* Products Catalog & Detail Page Styles */
+@import './products/products.css';
+@import './products/product-detail.css';
+
+/* Workshops Directory, Detail & Booking Page Styles */
+@import './workshops/workshops.css';
+@import './workshops/workshop-detail.css';
+@import './workshops/workshop-booking.css';
+@import './workshops/booking-detail.css';
+
+/* Cart & Checkout Page Styles */
+@import './cart/cart.css';
+@import './cart/checkout.css';
+
+/* Order Detail Page Styles */
+@import './orders/order-detail.css';
+
+/* Notifications Center Page Styles */
+@import './notifications/notifications.css';
+
+/* Onboarding Styles (Tourist Preferences & Craft Village Setup) */
+@import './onboarding/onboarding.css';
+@import './onboarding/village-onboarding.css';
+
+/* Admin Panel Styles */
+@import './admin/admin.css';
+@import './admin/admin-profile.css';
+@import './admin/admin-accounts.css';
+@import './admin/admin-support.css';
+@import './admin/admin-villages.css';
+@import './admin/admin-village-detail.css';

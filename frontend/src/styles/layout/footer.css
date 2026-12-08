@@ -35,6 +35,15 @@
   transition: opacity 0.2s ease;
 }
 
+.footer-brand-logo-img {
+  height: 70px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+}
+
 .footer-brand-header:hover {
   opacity: 0.85;
 }

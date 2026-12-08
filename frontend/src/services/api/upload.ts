@@ -28,7 +28,7 @@ export const uploadApi = {
     return apiClient<UploadResponseDto>('/upload/', {
       method: 'POST',
       body: formData,
-      requiresAuth: false,
+      requiresAuth: true,
     });
   },
 };

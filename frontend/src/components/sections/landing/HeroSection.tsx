@@ -9,11 +9,18 @@ import heroVideo from '@/assets/Videos/hero.mp4';
 interface HeroSectionProps {
   onExploreClick?: () => void;
   onWatchVideoClick?: () => void;
+  liveStats?: {
+    villageCount: number;
+    productCount: number;
+    workshopCount: number;
+    artisanCount: number;
+  } | null;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onExploreClick,
   onWatchVideoClick,
+  liveStats = null,
 }) => {
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -205,7 +212,29 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* 3D Glassmorphism Stat Cards Bento Row */}
             <div className="hero-stats-row">
-              {HERO_DATA.stats.map((stat, i) => (
+              {(liveStats
+                ? [
+                    {
+                      iconType: 'compass',
+                      bgTone: 'sage',
+                      value: `${liveStats.villageCount} Làng nghề`,
+                      label: 'Di sản bản địa đang kết nối',
+                    },
+                    {
+                      iconType: 'sparkles',
+                      bgTone: 'peach',
+                      value: `${liveStats.artisanCount} Nghệ nhân`,
+                      label: 'Trực tiếp truyền nghề & chế tác',
+                    },
+                    {
+                      iconType: 'map-pin',
+                      bgTone: 'sage',
+                      value: `${liveStats.productCount} Tác phẩm · ${liveStats.workshopCount} Workshop`,
+                      label: 'Dữ liệu cập nhật trực tiếp',
+                    },
+                  ]
+                : HERO_DATA.stats
+              ).map((stat, i) => (
                 <TiltCard
                   key={i}
                   maxTilt={6}

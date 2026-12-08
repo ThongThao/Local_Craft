@@ -7,6 +7,9 @@ from .base import *  # noqa: F401, F403
 
 DEBUG = False
 
+if not os.getenv('DJANGO_SECRET_KEY') or SECRET_KEY.startswith('localcraft-dev-insecure'):
+    raise RuntimeError('DJANGO_SECRET_KEY must be set to a strong value in production.')
+
 # Ensure strict hosts in production
 ALLOWED_HOSTS = [
     host.strip()

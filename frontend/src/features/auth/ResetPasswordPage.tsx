@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import AppIcon from '@/components/ui/AppIcon';
 import CraftParticles from '@/components/ui/CraftParticles';
 import bannerImage from '@/assets/Images/Banner.jpg';
+import brandFullLogo from '@/assets/Logo/LocalCraft Emblem Logo.png';
 
 import { authApi } from '@/services/api';
 
@@ -20,9 +21,24 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
   onBackToHome,
   onResetSuccess,
 }) => {
+  const [resolvedEmail, setResolvedEmail] = useState<string>(() => {
+    if (email) return email;
+    try {
+      return sessionStorage.getItem('lc_reset_email') || '';
+    } catch {
+      return '';
+    }
+  });
   const [newPassword, setNewPassword] = useState<string>('');
   const [confirmPassword, setConfirmPassword] = useState<string>('');
-  const [otpInput, setOtpInput] = useState<string>(otpCode);
+  const [otpInput, setOtpInput] = useState<string>(() => {
+    if (otpCode) return otpCode;
+    try {
+      return sessionStorage.getItem('lc_reset_otp') || '';
+    } catch {
+      return '';
+    }
+  });
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -81,6 +97,12 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
       return;
     }
 
+    const emailToUse = (email || resolvedEmail).trim();
+    if (!emailToUse) {
+      showNotification('Thiếu địa chỉ email khôi phục. Vui lòng nhập email hoặc quay lại bước Quên mật khẩu.');
+      return;
+    }
+
     const codeToUse = (otpCode || otpInput).trim();
     if (!codeToUse) {
       showNotification('Thiếu mã xác thực OTP.');
@@ -90,7 +112,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
     setIsLoading(true);
     try {
       await authApi.resetPassword({
-        email: email.trim(),
+        email: emailToUse,
         otp: codeToUse,
         new_password: newPassword,
       });
@@ -168,20 +190,16 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
         <div className="auth-card-header">
           <div
             onClick={onBackToHome}
-            className="auth-card-brand-emblem"
+            className="auth-card-brand-logo"
             title="Về trang chủ LocalCraft"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" color="var(--color-peach)">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              <circle cx="12" cy="16" r="1.5" />
-            </svg>
+            <img src={brandFullLogo} alt="LocalCraft" className="auth-card-brand-logo-img" />
           </div>
 
           <div className="auth-card-badge">
             <span className="auth-card-badge-dot" />
             <span className="auth-card-badge-text">
-              Thiết Lập Mật Khẩu Mới (S05)
+              Thiết Lập Mật Khẩu Mới
             </span>
           </div>
 
@@ -190,12 +208,38 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
           </h1>
 
           <p className="auth-card-subtitle">
-            Tạo mật khẩu mới cho tài khoản <strong>{email}</strong> để tiếp tục trải nghiệm LocalCraft.
+            {email || resolvedEmail ? (
+              <>
+                Tạo mật khẩu mới cho tài khoản <strong>{email || resolvedEmail}</strong> để tiếp tục trải nghiệm LocalCraft.
+              </>
+            ) : (
+              'Nhập email và mã OTP đã nhận để thiết lập mật khẩu mới cho tài khoản LocalCraft.'
+            )}
           </p>
         </div>
 
         {/* Reset Password Form */}
         <form onSubmit={handleSubmit} className="auth-center-form">
+          {!email && (
+            <div className="auth-center-field-group">
+              <div className="auth-center-label-row">
+                <label htmlFor="auth-reset-email" className="auth-center-label">
+                  Email tài khoản <span className="auth-center-label-req">*</span>
+                </label>
+              </div>
+              <div className="auth-center-input-wrap">
+                <input
+                  id="auth-reset-email"
+                  type="email"
+                  value={resolvedEmail}
+                  onChange={(e) => setResolvedEmail(e.target.value)}
+                  placeholder="ban@example.com"
+                  className="auth-center-input"
+                  required
+                />
+              </div>
+            </div>
+          )}
           {!otpCode && (
             <div className="auth-center-field-group">
               <div className="auth-center-label-row">

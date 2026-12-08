@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import TiltCard from '@/components/ui/TiltCard';
+import { VillageDto } from '@/services/api';
 
 interface RegionData {
   id: 'bac' | 'trung' | 'nam';
@@ -13,6 +14,7 @@ interface RegionData {
   pins: Array<{
     name: string;
     craft: string;
+    image: string;
     top: string;
     left: string;
   }>;
@@ -30,8 +32,20 @@ const REGIONS: Record<'bac' | 'trung' | 'nam', RegionData> = {
     craftTypes: 'Gốm Sứ · Tơ Lụa · Đồng Đúc',
     masterArtisans: '18 Nghệ Nhân Ưu Tú',
     pins: [
-      { name: 'Gốm Bát Tràng', craft: 'Men Rạn Cổ', top: '35%', left: '28%' },
-      { name: 'Lụa Vạn Phúc', craft: 'Tơ Tằm Vân Thêu', top: '60%', left: '62%' },
+      {
+        name: 'Gốm Bát Tràng',
+        craft: 'Men Rạn Cổ',
+        image: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=800&q=80',
+        top: '35%',
+        left: '28%',
+      },
+      {
+        name: 'Lụa Vạn Phúc',
+        craft: 'Tơ Tằm Vân Thêu',
+        image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80',
+        top: '60%',
+        left: '62%',
+      },
     ],
   },
   trung: {
@@ -45,8 +59,20 @@ const REGIONS: Record<'bac' | 'trung' | 'nam', RegionData> = {
     craftTypes: 'Trầm Hương · Khắc Đá · Nón Bài Thơ',
     masterArtisans: '14 Nghệ Nhân Ưu Tú',
     pins: [
-      { name: 'Hương Thủy Xuân', craft: 'Trầm Trầm Cung Đình', top: '40%', left: '42%' },
-      { name: 'Đá Non Nước', craft: 'Điêu Khắc Cẩm Thạch', top: '65%', left: '70%' },
+      {
+        name: 'Hương Thủy Xuân',
+        craft: 'Trầm Hương Cung Đình',
+        image: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=800&q=80',
+        top: '40%',
+        left: '42%',
+      },
+      {
+        name: 'Đá Non Nước',
+        craft: 'Điêu Khắc Cẩm Thạch',
+        image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=800&q=80',
+        top: '65%',
+        left: '70%',
+      },
     ],
   },
   nam: {
@@ -60,19 +86,62 @@ const REGIONS: Record<'bac' | 'trung' | 'nam', RegionData> = {
     craftTypes: 'Sơn Mài · Dệt Chiếu · Đan Lục Bình',
     masterArtisans: '12 Nghệ Nhân Ưu Tú',
     pins: [
-      { name: 'Sơn Mài Tương Bình Hiệp', craft: 'Cẩn Trứng & Thếp Vàng', top: '30%', left: '55%' },
-      { name: 'Chiếu Định Yên', craft: 'Chiếu Dệt Hoa Đồng Tháp', top: '70%', left: '35%' },
+      {
+        name: 'Sơn Mài Tương Bình Hiệp',
+        craft: 'Cẩn Trứng & Thếp Vàng',
+        image: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=80',
+        top: '30%',
+        left: '55%',
+      },
+      {
+        name: 'Chiếu Định Yên',
+        craft: 'Chiếu Dệt Hoa Đồng Tháp',
+        image: 'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=800&q=80',
+        top: '70%',
+        left: '35%',
+      },
     ],
   },
 };
 
 interface HeritageRegionsSectionProps {
-  onSelectPin?: (pinName: string, craft: string) => void;
+  onSelectPin?: (pinName: string, craft: string, image?: string) => void;
+  villages?: VillageDto[];
 }
 
-export const HeritageRegionsSection: React.FC<HeritageRegionsSectionProps> = ({ onSelectPin }) => {
+const REGION_PROVINCE_KEYWORDS: Record<'bac' | 'trung' | 'nam', string[]> = {
+  bac: ['hà nội', 'bắc ninh', 'hải dương', 'nam định', 'ninh bình', 'thái bình', 'phú thọ', 'hưng yên'],
+  trung: ['huế', 'thừa thiên', 'đà nẵng', 'quảng nam', 'hội an', 'nghệ an', 'thanh hóa', 'bình định', 'khánh hòa'],
+  nam: ['hồ chí minh', 'bình dương', 'đồng tháp', 'bến tre', 'an giang', 'cần thơ', 'vĩnh long', 'tây ninh'],
+};
+
+export const HeritageRegionsSection: React.FC<HeritageRegionsSectionProps> = ({
+  onSelectPin,
+  villages = [],
+}) => {
   const [activeRegion, setActiveRegion] = useState<'bac' | 'trung' | 'nam'>('bac');
   const region = REGIONS[activeRegion];
+
+  const liveRegionStats = useMemo(() => {
+    if (!villages || villages.length === 0) return null;
+    const kws = REGION_PROVINCE_KEYWORDS[activeRegion];
+    const matched = villages.filter((v) =>
+      kws.some((kw) => (v.province || '').toLowerCase().includes(kw))
+    );
+    const totalArtisans = matched.reduce((sum, v) => sum + Number(v.artisan_count || 0), 0);
+    const craftSet = new Set<string>();
+    matched.forEach((v) => {
+      (v.craft_categories || []).forEach((c: string) => craftSet.add(c));
+    });
+    return {
+      villagesCount: `${matched.length} Làng nghề kết nối`,
+      masterArtisans: `${totalArtisans} Nghệ nhân xác thực`,
+      craftTypes:
+        craftSet.size > 0
+          ? Array.from(craftSet).slice(0, 3).join(' · ')
+          : region.craftTypes,
+    };
+  }, [villages, activeRegion, region.craftTypes]);
 
   return (
     <section id="lang-nghe" className="story-section regions-section">
@@ -140,7 +209,7 @@ export const HeritageRegionsSection: React.FC<HeritageRegionsSectionProps> = ({ 
                   key={idx}
                   className="region-stage-pin"
                   style={{ top: pin.top, left: pin.left }}
-                  onClick={() => onSelectPin?.(pin.name, pin.craft)}
+                  onClick={() => onSelectPin?.(pin.name, pin.craft, pin.image)}
                   title={`Bấm để khám phá: ${pin.name}`}
                 >
                   <span className="region-stage-pin-radar" />
@@ -161,15 +230,21 @@ export const HeritageRegionsSection: React.FC<HeritageRegionsSectionProps> = ({ 
             {/* Cultural stats */}
             <div className="region-highlights-row">
               <div className="region-highlight-box">
-                <span className="region-highlight-value">{region.villagesCount}</span>
+                <span className="region-highlight-value">
+                  {liveRegionStats ? liveRegionStats.villagesCount : region.villagesCount}
+                </span>
                 <span className="region-highlight-label">Điểm di sản bảo tồn</span>
               </div>
               <div className="region-highlight-box">
-                <span className="region-highlight-value">{region.masterArtisans}</span>
+                <span className="region-highlight-value">
+                  {liveRegionStats ? liveRegionStats.masterArtisans : region.masterArtisans}
+                </span>
                 <span className="region-highlight-label">Nghệ nhân truyền lửa</span>
               </div>
               <div className="region-highlight-box">
-                <span className="region-highlight-value">{region.craftTypes}</span>
+                <span className="region-highlight-value">
+                  {liveRegionStats ? liveRegionStats.craftTypes : region.craftTypes}
+                </span>
                 <span className="region-highlight-label">Chất liệu bản địa</span>
               </div>
             </div>

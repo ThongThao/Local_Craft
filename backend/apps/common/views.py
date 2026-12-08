@@ -46,6 +46,7 @@ class HealthCheckView(APIView):
         return api_error(message='Hệ thống gặp sự cố kết nối cơ sở dữ liệu.', errors=health_data, status_code=503)
 
 
+import logging
 import os
 import uuid
 import cloudinary
@@ -54,14 +55,54 @@ from django.conf import settings
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
 from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.permissions import IsAuthenticated
+
+logger = logging.getLogger(__name__)
+
+ALLOWED_UPLOAD_FOLDERS = {
+    'localcraft/avatars',
+    'localcraft/products',
+    'localcraft/villages',
+    'localcraft/workshops',
+    'localcraft/stories',
+    'localcraft/uploads',
+}
+
+ALLOWED_IMAGE_MIMES = {
+    'image/jpeg': '.jpg',
+    'image/jpg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'image/gif': '.gif',
+    'image/avif': '.avif',
+}
+
+
+def _detect_image_extension(header_bytes: bytes) -> str | None:
+    """Verify real image signature via magic bytes to prevent spoofed uploads / XSS."""
+    if len(header_bytes) < 12:
+        return None
+    if header_bytes[:3] == b'\xff\xd8\xff':
+        return '.jpg'
+    if header_bytes[:8] == b'\x89PNG\r\n\x1a\n':
+        return '.png'
+    if header_bytes[:6] in (b'GIF87a', b'GIF89a'):
+        return '.gif'
+    if header_bytes[:4] == b'RIFF' and header_bytes[8:12] == b'WEBP':
+        return '.webp'
+    if header_bytes[4:8] == b'ftyp' and any(
+        brand in header_bytes[8:16] for brand in (b'avif', b'avis', b'mif1')
+    ):
+        return '.avif'
+    return None
 
 
 class CloudinaryUploadView(APIView):
     """
     POST /api/v1/upload/
-    Uploads image to Cloudinary (or fallback local media storage) and returns secure URL.
+    Authenticated image upload to Cloudinary (or safe local fallback) with strict MIME & magic-byte checks.
     """
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request):
@@ -80,16 +121,27 @@ class CloudinaryUploadView(APIView):
                 status_code=400
             )
 
-        # Validate mime type
-        valid_types = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/svg+xml']
-        content_type = getattr(file_obj, 'content_type', '').lower()
-        if content_type and content_type not in valid_types:
+        # Validate MIME type (SVG strictly disallowed to prevent Stored XSS)
+        content_type = (getattr(file_obj, 'content_type', '') or '').lower().strip()
+        if content_type not in ALLOWED_IMAGE_MIMES:
             return api_error(
-                message=f'Định dạng tệp không được hỗ trợ ({content_type}). Vui lòng tải lên ảnh (JPG, PNG, WEBP, GIF, SVG).',
+                message='Định dạng tệp không được hỗ trợ. Chỉ chấp nhận ảnh JPG, PNG, WEBP, GIF hoặc AVIF.',
                 status_code=400
             )
 
-        folder = request.data.get('folder', 'localcraft/uploads').strip()
+        # Validate actual file magic bytes
+        raw_bytes = file_obj.read()
+        verified_ext = _detect_image_extension(raw_bytes[:32])
+        if not verified_ext:
+            return api_error(
+                message='Nội dung tệp không phải hình ảnh hợp lệ.',
+                status_code=400
+            )
+        file_obj.seek(0)
+
+        # Strict folder allowlist (prevents path traversal / arbitrary namespace writes)
+        requested_folder = str(request.data.get('folder', 'localcraft/uploads') or '').strip().strip('/')
+        folder = requested_folder if requested_folder in ALLOWED_UPLOAD_FOLDERS else 'localcraft/uploads'
 
         # Check if Cloudinary is configured
         cloud_name = getattr(settings, 'CLOUDINARY_CLOUD_NAME', None)
@@ -99,7 +151,7 @@ class CloudinaryUploadView(APIView):
         if cloud_name and api_key and api_secret:
             try:
                 upload_result = cloudinary.uploader.upload(
-                    file_obj,
+                    ContentFile(raw_bytes, name=f"{uuid.uuid4().hex}{verified_ext}"),
                     folder=folder,
                     resource_type='image',
                     overwrite=True,
@@ -119,15 +171,13 @@ class CloudinaryUploadView(APIView):
                     data=response_data,
                     message='Tải ảnh lên Cloudinary thành công!'
                 )
-            except Exception as e:
-                # Log and fallback to local media storage
-                pass
+            except Exception as exc:
+                logger.warning('Cloudinary upload failed, falling back to local storage: %s', exc)
 
-        # Fallback local media storage
-        ext = os.path.splitext(file_obj.name)[1] or '.jpg'
-        unique_filename = f"{uuid.uuid4().hex}{ext}"
+        # Safe fallback local media storage using verified extension & buffered bytes
+        unique_filename = f"{uuid.uuid4().hex}{verified_ext}"
         relative_path = os.path.join(folder, unique_filename).replace('\\', '/')
-        saved_path = default_storage.save(relative_path, ContentFile(file_obj.read()))
+        saved_path = default_storage.save(relative_path, ContentFile(raw_bytes))
         local_url = request.build_absolute_uri(settings.MEDIA_URL + saved_path)
 
         return api_success(
@@ -137,5 +187,5 @@ class CloudinaryUploadView(APIView):
                 'public_id': saved_path,
                 'storage': 'local_fallback',
             },
-            message='Tải ảnh lên thành công (lưu trữ cục bộ). Cấu hình CLOUDINARY_CLOUD_NAME trong .env để đồng bộ Cloudinary CDN.'
+            message='Tải ảnh lên thành công (lưu trữ cục bộ).'
         )

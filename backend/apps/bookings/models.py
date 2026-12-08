@@ -9,18 +9,17 @@ class WorkshopBooking(models.Model):
     """
 
     class BookingStatus(models.TextChoices):
-        PENDING = 'PENDING', 'Chờ xác nhận'
+        PENDING = 'PENDING', 'Chờ thanh toán'
         CONFIRMED = 'CONFIRMED', 'Đã xác nhận'
-        CANCELLED = 'CANCELLED', 'Đã hủy'
         COMPLETED = 'COMPLETED', 'Đã hoàn thành'
         NO_SHOW = 'NO_SHOW', 'Vắng mặt'
-        EXPIRED = 'EXPIRED', 'Hết hạn'
+        CANCELLED = 'CANCELLED', 'Đã hủy'
 
     booking_id = models.BigAutoField(primary_key=True)
     booking_code = models.CharField(max_length=50, unique=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='bookings',
         db_column='user_id',
     )
@@ -38,7 +37,11 @@ class WorkshopBooking(models.Model):
         choices=BookingStatus.choices,
         default=BookingStatus.PENDING,
     )
+    contact_name = models.CharField(max_length=120, blank=True, default='')
+    contact_phone = models.CharField(max_length=30, blank=True, default='')
+    contact_email = models.EmailField(max_length=255, blank=True, default='')
     special_request = models.TextField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -1,5 +1,5 @@
 from decimal import Decimal
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.db import IntegrityError
 from django.core.exceptions import ValidationError
 from rest_framework.test import APIClient
@@ -8,8 +8,7 @@ from apps.villages.models import CraftVillage
 from apps.artisans.models import ArtisanProfile
 from apps.products.models import Category, Product, ProductVariant, Inventory
 from apps.workshops.models import Workshop, WorkshopSession
-from apps.orders.models import Order, OrderItem, VendorOrder, Cart, CartItem
-from apps.orders.services import sync_parent_order_status
+from apps.orders.models import Order, OrderItem, Cart, CartItem
 from apps.payments.models import Payment, Refund
 
 
@@ -243,8 +242,8 @@ class BusinessModelComprehensiveTests(TestCase):
         }, format='json')
         self.assertEqual(res_ws.status_code, 403)
 
-    def test_08_single_village_cart_creates_one_parent_and_one_vendor_order(self):
-        """8. Single-village cart creates one parent order and one child vendor order."""
+    def test_08_single_village_cart_creates_one_independent_order(self):
+        """8. Single-village cart creates one independent order directly linked to that village."""
         self.client.force_authenticate(user=self.tourist)
 
         # Add item from Village A
@@ -261,13 +260,13 @@ class BusinessModelComprehensiveTests(TestCase):
         self.assertEqual(res.status_code, 201)
         data = res.data['data']
 
-        # 1 parent order, 1 vendor order
-        self.assertEqual(len(data['vendor_orders']), 1)
-        self.assertEqual(data['vendor_orders'][0]['village'], self.village_a.village_id)
-        self.assertEqual(Decimal(data['subtotal']), Decimal('1300000.00'))
+        self.assertEqual(data['order_count'], 1)
+        self.assertEqual(len(data['orders']), 1)
+        self.assertEqual(data['orders'][0]['village'], self.village_a.village_id)
+        self.assertEqual(Decimal(data['orders'][0]['subtotal']), Decimal('1300000.00'))
 
-    def test_09_multi_village_cart_creates_one_parent_and_multiple_vendor_orders(self):
-        """9. Multi-village cart creates one parent order and one child vendor order per village."""
+    def test_09_multi_village_cart_creates_separate_independent_orders(self):
+        """9. Multi-village cart creates one separate independent order per craft village (no parent order)."""
         self.client.force_authenticate(user=self.tourist)
 
         # Add items from Village A and Village B
@@ -286,16 +285,14 @@ class BusinessModelComprehensiveTests(TestCase):
             'shipping_address': '456 Hai Bà Trưng, Hà Nội',
         })
         self.assertEqual(res.status_code, 201)
-        order_data = res.data['data']
+        created_orders = res.data['data']['orders']
 
-        # 1 parent order, 2 vendor orders
-        vendor_orders = order_data['vendor_orders']
-        self.assertEqual(len(vendor_orders), 2)
-        villages_in_vo = {vo['village'] for vo in vendor_orders}
-        self.assertEqual(villages_in_vo, {self.village_a.village_id, self.village_b.village_id})
+        self.assertEqual(len(created_orders), 2)
+        villages_in_orders = {o['village'] for o in created_orders}
+        self.assertEqual(villages_in_orders, {self.village_a.village_id, self.village_b.village_id})
 
-    def test_10_order_items_associated_with_correct_vendor_order(self):
-        """10. Each order item belongs to the correct vendor order."""
+    def test_10_order_items_associated_with_matching_village_order(self):
+        """10. Each order item belongs to the independent order of its product's craft village."""
         self.client.force_authenticate(user=self.tourist)
         self.client.post('/api/v1/cart/items/', {'variant_id': self.variant_a.variant_id, 'quantity': 1})
         self.client.post('/api/v1/cart/items/', {'variant_id': self.variant_b.variant_id, 'quantity': 1})
@@ -303,16 +300,16 @@ class BusinessModelComprehensiveTests(TestCase):
         res = self.client.post('/api/v1/orders/', {
             'recipient_name': 'Test Delivery',
             'recipient_phone': '0901234567',
-            'shipping_address': 'Test Address',
+            'shipping_address': 'Số 10 Phố Huế, Hai Bà Trưng, Hà Nội',
+            'payment_method': 'COD',
         })
-        order = Order.objects.get(order_id=res.data['data']['order_id'])
+        order_ids = [o['order_id'] for o in res.data['data']['orders']]
+        for order in Order.objects.filter(order_id__in=order_ids):
+            for item in order.items.all():
+                self.assertEqual(order.village_id, item.variant.product.village_id)
 
-        for item in order.items.all():
-            self.assertIsNotNone(item.vendor_order)
-            self.assertEqual(item.vendor_order.village, item.variant.product.village)
-
-    def test_11_parent_and_child_totals_calculated_consistently(self):
-        """11. Parent totals equal sum of child vendor orders."""
+    def test_11_multi_village_orders_totals_calculated_consistently(self):
+        """11. Sum of created independent orders equals total checkout subtotal + shipping."""
         self.client.force_authenticate(user=self.tourist)
         self.client.post('/api/v1/cart/items/', {'variant_id': self.variant_a.variant_id, 'quantity': 2})  # 1,300,000
         self.client.post('/api/v1/cart/items/', {'variant_id': self.variant_b.variant_id, 'quantity': 1})  # 450,000
@@ -320,16 +317,17 @@ class BusinessModelComprehensiveTests(TestCase):
         res = self.client.post('/api/v1/orders/', {
             'recipient_name': 'Test Delivery',
             'recipient_phone': '0901234567',
-            'shipping_address': 'Test Address',
+            'shipping_address': 'Số 10 Phố Huế, Hai Bà Trưng, Hà Nội',
+            'payment_method': 'COD',
         })
-        order = Order.objects.get(order_id=res.data['data']['order_id'])
+        order_ids = [o['order_id'] for o in res.data['data']['orders']]
+        orders = list(Order.objects.filter(order_id__in=order_ids))
 
-        vo_sum_subtotal = sum(vo.subtotal for vo in order.vendor_orders.all())
-        vo_sum_total = sum(vo.total_amount for vo in order.vendor_orders.all())
+        sum_subtotal = sum(o.subtotal for o in orders)
+        sum_total = sum(o.total_amount for o in orders)
 
-        self.assertEqual(order.subtotal, vo_sum_subtotal)
-        self.assertEqual(order.total_amount, vo_sum_total)
-        self.assertEqual(order.subtotal, Decimal('1750000.00'))
+        self.assertEqual(sum_subtotal, Decimal('1750000.00'))
+        self.assertEqual(sum_total, Decimal(res.data['data']['total_amount']))
 
     def test_12_inventory_reservation_and_rollback(self):
         """12. Atomic inventory validation rolls back on insufficient stock."""
@@ -347,7 +345,8 @@ class BusinessModelComprehensiveTests(TestCase):
         res = self.client.post('/api/v1/orders/', {
             'recipient_name': 'Test Delivery',
             'recipient_phone': '0901234567',
-            'shipping_address': 'Test Address',
+            'shipping_address': 'Số 10 Phố Huế, Hai Bà Trưng, Hà Nội',
+            'payment_method': 'COD',
         })
         self.assertEqual(res.status_code, 400)
         self.assertFalse(res.data['success'])
@@ -357,8 +356,8 @@ class BusinessModelComprehensiveTests(TestCase):
         self.inventory_a.refresh_from_db()
         self.assertEqual(self.inventory_a.quantity, 1)
 
-    def test_13_child_order_status_cascade_to_parent(self):
-        """13. Child vendor order status updates roll up to parent order status."""
+    def test_13_village_manager_updates_own_order_status_only(self):
+        """13. Village manager can update status of their own village's order and is blocked on another village."""
         self.client.force_authenticate(user=self.tourist)
         self.client.post('/api/v1/cart/items/', {'variant_id': self.variant_a.variant_id, 'quantity': 1})
         self.client.post('/api/v1/cart/items/', {'variant_id': self.variant_b.variant_id, 'quantity': 1})
@@ -366,38 +365,28 @@ class BusinessModelComprehensiveTests(TestCase):
         res = self.client.post('/api/v1/orders/', {
             'recipient_name': 'Test Delivery',
             'recipient_phone': '0901234567',
-            'shipping_address': 'Test Address',
+            'shipping_address': 'Số 10 Phố Huế, Hai Bà Trưng, Hà Nội',
+            'payment_method': 'COD',
         })
-        order = Order.objects.get(order_id=res.data['data']['order_id'])
-        vo_list = list(order.vendor_orders.all())
+        by_village = {o['village']: o['order_id'] for o in res.data['data']['orders']}
+        order_a_id = by_village[self.village_a.village_id]
+        order_b_id = by_village[self.village_b.village_id]
 
-        # Update first child to PROCESSING -> parent becomes PROCESSING
-        vo_list[0].status = VendorOrder.VendorOrderStatus.PROCESSING
-        vo_list[0].save()
-        sync_parent_order_status(order)
-        order.refresh_from_db()
-        self.assertEqual(order.status, Order.OrderStatus.PROCESSING)
+        # Village A manager can confirm Order A, but gets 403 on Order B
+        self.client.force_authenticate(user=self.manager_a)
+        ok = self.client.patch(f'/api/v1/orders/{order_a_id}/status/', {'status': 'CONFIRMED'}, format='json')
+        self.assertEqual(ok.status_code, 200)
+        self.assertEqual(ok.data['data']['status'], 'CONFIRMED')
 
-        # Update all to SHIPPED -> parent becomes SHIPPED
-        for vo in vo_list:
-            vo.status = VendorOrder.VendorOrderStatus.SHIPPED
-            vo.save()
-        sync_parent_order_status(order)
-        order.refresh_from_db()
-        self.assertEqual(order.status, Order.OrderStatus.SHIPPED)
+        denied = self.client.patch(f'/api/v1/orders/{order_b_id}/status/', {'status': 'CONFIRMED'}, format='json')
+        self.assertEqual(denied.status_code, 403)
 
-        # Update all to COMPLETED -> parent becomes COMPLETED
-        for vo in vo_list:
-            vo.status = VendorOrder.VendorOrderStatus.COMPLETED
-            vo.save()
-        sync_parent_order_status(order)
-        order.refresh_from_db()
-        self.assertEqual(order.status, Order.OrderStatus.COMPLETED)
-
-    def test_14_payment_idempotency_and_vendor_orders_paid(self):
-        """14. Payment verification marks vendor orders as paid idempotently."""
-        order = Order.objects.create(
+    @override_settings(DEBUG=True)
+    def test_14_payment_idempotency_and_grouped_multi_order_payment(self):
+        """14. Grouped payment verifies multiple independent village orders idempotently."""
+        order_a = Order.objects.create(
             user=self.tourist,
+            village=self.village_a,
             order_code='ORD-TEST-PAY-01',
             subtotal=Decimal('650000.00'),
             total_amount=Decimal('650000.00'),
@@ -405,42 +394,40 @@ class BusinessModelComprehensiveTests(TestCase):
             recipient_phone='0901234567',
             shipping_address='Hà Nội',
         )
-        vo = VendorOrder.objects.create(
-            order=order,
-            village=self.village_a,
-            vendor_order_code='VORD-TEST-01',
-            subtotal=Decimal('650000.00'),
-            total_amount=Decimal('650000.00'),
+        order_b = Order.objects.create(
+            user=self.tourist,
+            village=self.village_b,
+            order_code='ORD-TEST-PAY-02',
+            subtotal=Decimal('450000.00'),
+            total_amount=Decimal('450000.00'),
             recipient_name='Test Tourist',
             recipient_phone='0901234567',
             shipping_address='Hà Nội',
         )
-        payment = Payment.objects.create(
-            order=order,
-            payment_code='PAY-TEST-CODE-01',
-            amount=Decimal('650000.00'),
-            payment_method='VNPAY',
-        )
 
         self.client.force_authenticate(user=self.tourist)
-        # Call payment verification
-        res1 = self.client.post('/api/v1/payments/verify/', {
-            'payment_code': 'PAY-TEST-CODE-01',
-        })
+        vnp = self.client.post('/api/v1/payments/vnpay/create-url/', {
+            'order_ids': [order_a.order_id, order_b.order_id],
+        }, format='json')
+        self.assertEqual(vnp.status_code, 201)
+        txn_ref = vnp.data['data']['vnp_txn_ref']
+        self.assertTrue(txn_ref.startswith('PAYGRP-'))
+
+        # Verify grouped payment settles BOTH orders atomically
+        res1 = self.client.post('/api/v1/payments/verify/', {'payment_code': txn_ref})
         self.assertEqual(res1.status_code, 200)
 
-        order.refresh_from_db()
-        vo.refresh_from_db()
-        self.assertEqual(order.payment_status, Order.PaymentStatus.PAID)
-        self.assertEqual(vo.payment_status, Order.PaymentStatus.PAID)
-        self.assertEqual(vo.status, VendorOrder.VendorOrderStatus.CONFIRMED)
+        order_a.refresh_from_db()
+        order_b.refresh_from_db()
+        self.assertEqual(order_a.payment_status, Order.PaymentStatus.PAID)
+        self.assertEqual(order_a.status, Order.OrderStatus.CONFIRMED)
+        self.assertEqual(order_b.payment_status, Order.PaymentStatus.PAID)
+        self.assertEqual(order_b.status, Order.OrderStatus.CONFIRMED)
 
-        # Second call is idempotent and succeeds without duplicate payments
-        res2 = self.client.post('/api/v1/payments/verify/', {
-            'payment_code': 'PAY-TEST-CODE-01',
-        })
+        # Second call is idempotent
+        res2 = self.client.post('/api/v1/payments/verify/', {'payment_code': txn_ref})
         self.assertEqual(res2.status_code, 200)
-        self.assertEqual(Payment.objects.filter(order=order).count(), 1)
+        self.assertEqual(Payment.objects.filter(checkout_group=txn_ref).count(), 2)
 
     def test_15_refund_limits_and_validation(self):
         """15. Refund validation rejects amounts exceeding payment amount."""

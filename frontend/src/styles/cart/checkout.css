@@ -1,0 +1,978 @@
+/* ==========================================================================
+   LOCALCRAFT — CHECKOUT PAGE (/checkout)
+   Synchronized Heritage Artisan Aesthetic (#FCF9F3 / #002720 / #173D35 / #984628)
+   ========================================================================== */
+
+.chk-page {
+  min-height: 100vh;
+  background-color: #FCF9F3;
+  color: #002720;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.chk-main {
+  flex: 1;
+  padding: 96px 0 88px;
+}
+
+.chk-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* Breadcrumb */
+.chk-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6B7571;
+  margin-bottom: 16px;
+}
+
+.chk-crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #414846;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.chk-crumb-btn:hover {
+  color: #173D35;
+  text-decoration: underline;
+}
+
+.chk-crumb-current {
+  color: #002720;
+  font-weight: 700;
+}
+
+/* Page Header + 3-Step Progress Bar */
+.chk-top-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.chk-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #002720;
+  line-height: 1.2;
+}
+
+.chk-subtitle {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  color: #5C6562;
+  line-height: 1.5;
+}
+
+/* Stepper */
+.chk-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 61, 53, 0.1);
+  border-radius: 999px;
+  padding: 8px 16px;
+  box-shadow: 0 2px 10px rgba(0, 39, 32, 0.04);
+}
+
+.chk-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7A8581;
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  border-radius: 999px;
+  transition: color 0.2s ease;
+}
+
+.chk-step.clickable {
+  cursor: pointer;
+}
+
+.chk-step.clickable:hover {
+  color: #173D35;
+}
+
+.chk-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: #ECEAE3;
+  color: #6E7874;
+}
+
+.chk-step.done {
+  color: #173D35;
+}
+
+.chk-step.done .chk-step-num {
+  background: rgba(23, 61, 53, 0.12);
+  color: #173D35;
+}
+
+.chk-step.active {
+  color: #002720;
+  font-weight: 700;
+}
+
+.chk-step.active .chk-step-num {
+  background: #173D35;
+  color: #FFFFFF;
+}
+
+.chk-step-divider {
+  width: 22px;
+  height: 1.5px;
+  background: rgba(23, 61, 53, 0.18);
+  border-radius: 2px;
+}
+
+/* Main 2-Column Grid */
+.chk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(350px, 415px);
+  gap: 28px;
+  align-items: start;
+}
+
+.chk-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.chk-right-col {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Card Shell */
+.chk-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 61, 53, 0.09);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 39, 32, 0.035);
+  overflow: hidden;
+}
+
+.chk-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(23, 61, 53, 0.08);
+  background: #FAF7F1;
+}
+
+.chk-card-head-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chk-sec-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #173D35;
+  color: #FCF9F3;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chk-card-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.chk-card-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #68736F;
+}
+
+.chk-card-body {
+  padding: 22px 24px 24px;
+}
+
+/* Address Mode Toggle Cards */
+.chk-addr-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.chk-mode-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(23, 61, 53, 0.14);
+  background: #FCFBF8;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.chk-mode-card:hover {
+  border-color: rgba(23, 61, 53, 0.35);
+}
+
+.chk-mode-card.active {
+  border-color: #173D35;
+  background: rgba(23, 61, 53, 0.045);
+  box-shadow: 0 0 0 3px rgba(23, 61, 53, 0.07);
+}
+
+.chk-radio-dot {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid #9AA5A1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.chk-mode-card.active .chk-radio-dot,
+.chk-ship-opt.active .chk-radio-dot,
+.chk-pay-opt.active .chk-radio-dot {
+  border-color: #173D35;
+  background: #173D35;
+}
+
+.chk-mode-card.active .chk-radio-dot::after,
+.chk-ship-opt.active .chk-radio-dot::after,
+.chk-pay-opt.active .chk-radio-dot::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.chk-mode-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chk-mode-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.chk-default-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(23, 61, 53, 0.12);
+  color: #173D35;
+}
+
+.chk-mode-desc {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #636E6A;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Address Form Grid */
+.chk-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.chk-form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  grid-column: 1 / -1;
+}
+
+.chk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chk-field.full {
+  grid-column: 1 / -1;
+}
+
+.chk-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2E3B37;
+}
+
+.chk-req {
+  color: #C04A2B;
+  margin-left: 2px;
+}
+
+.chk-input,
+.chk-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(23, 61, 53, 0.16);
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #002720;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chk-input {
+  height: 44px;
+}
+
+.chk-textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.chk-input:focus,
+.chk-textarea:focus {
+  outline: none;
+  border-color: #173D35;
+  box-shadow: 0 0 0 3px rgba(23, 61, 53, 0.1);
+}
+
+.chk-input.has-error {
+  border-color: #C04A2B;
+}
+
+.chk-field-err {
+  font-size: 12px;
+  color: #C04A2B;
+  font-weight: 600;
+}
+
+/* Village Parcel Cards inside Section 2 */
+.chk-parcel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chk-parcel {
+  border: 1px solid rgba(23, 61, 53, 0.11);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.chk-parcel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 18px;
+  background: #F7F4EE;
+  border-bottom: 1px solid rgba(23, 61, 53, 0.08);
+}
+
+.chk-parcel-vendor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chk-parcel-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #173D35;
+  color: #FCF9F3;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chk-parcel-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.chk-parcel-loc {
+  font-size: 12px;
+  color: #66726E;
+}
+
+.chk-pack-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #173D35;
+  background: rgba(23, 61, 53, 0.09);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* Items inside parcel */
+.chk-item-list {
+  padding: 4px 18px;
+}
+
+.chk-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px dashed rgba(23, 61, 53, 0.1);
+}
+
+.chk-item-row:last-child {
+  border-bottom: none;
+}
+
+.chk-item-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  flex: 1;
+}
+
+.chk-item-thumb {
+  width: 62px;
+  height: 62px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(23, 61, 53, 0.08);
+  background: #F6F3ED;
+  flex-shrink: 0;
+}
+
+.chk-item-info {
+  min-width: 0;
+}
+
+.chk-item-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #002720;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chk-item-meta {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: #6B7672;
+}
+
+.chk-item-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.chk-item-qty {
+  font-size: 12px;
+  color: #6B7672;
+}
+
+.chk-item-total {
+  margin-top: 2px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #002720;
+}
+
+/* Per-Village Shipping Method Selector */
+.chk-ship-section {
+  padding: 14px 18px 16px;
+  background: #FCFBF8;
+  border-top: 1px solid rgba(23, 61, 53, 0.08);
+}
+
+.chk-ship-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5C6763;
+  margin-bottom: 10px;
+}
+
+.chk-ship-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.chk-ship-opt {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(23, 61, 53, 0.13);
+  background: #FFFFFF;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.chk-ship-opt:hover {
+  border-color: rgba(23, 61, 53, 0.35);
+}
+
+.chk-ship-opt.active {
+  border-color: #173D35;
+  background: rgba(23, 61, 53, 0.04);
+}
+
+.chk-ship-opt-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.chk-ship-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.chk-ship-eta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #6B7672;
+}
+
+.chk-ship-price {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #173D35;
+  white-space: nowrap;
+}
+
+/* Embedded WorkshopBookingPaymentStep wrapper (Step 3) */
+.chk-payment-step-wrap .wb-container {
+  max-width: 100%;
+  padding: 0;
+}
+
+.chk-pay-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FAF7F1;
+  border: 1px solid rgba(23, 61, 53, 0.08);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.chk-pay-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chk-pay-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.chk-pay-item-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(23, 61, 53, 0.08);
+  flex-shrink: 0;
+}
+
+.chk-pay-item-info {
+  min-width: 0;
+}
+
+.chk-pay-item-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #002720;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chk-pay-item-meta {
+  font-size: 11.5px;
+  color: #6B7672;
+  margin-top: 2px;
+}
+
+.chk-pay-item-price {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #002720;
+  white-space: nowrap;
+}
+
+/* Right Sticky Order Summary */
+.chk-summary-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 61, 53, 0.1);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 39, 32, 0.06);
+}
+
+.chk-sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.chk-sum-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #002720;
+}
+
+.chk-sum-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: #173D35;
+  background: rgba(23, 61, 53, 0.09);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Summary Lines */
+.chk-sum-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(23, 61, 53, 0.1);
+}
+
+.chk-sum-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: #4D5854;
+}
+
+.chk-sum-row strong {
+  color: #002720;
+  font-weight: 700;
+  text-align: right;
+}
+
+.chk-sum-row.discount strong {
+  color: #1B7A54;
+}
+
+.chk-sum-sub {
+  display: block;
+  font-size: 11.5px;
+  color: #77827E;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.chk-sum-total {
+  padding: 16px 0 18px;
+}
+
+.chk-sum-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chk-sum-total-label {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #002720;
+}
+
+.chk-sum-total-val {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: #984628;
+  letter-spacing: -0.02em;
+}
+
+.chk-sum-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #6B7672;
+  line-height: 1.45;
+}
+
+/* Action Buttons */
+.chk-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chk-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.chk-btn.primary {
+  background: #173D35;
+  color: #FCF9F3;
+  box-shadow: 0 8px 18px rgba(23, 61, 53, 0.22);
+}
+
+.chk-btn.primary:hover:not(:disabled) {
+  background: #0F2B25;
+  transform: translateY(-1px);
+}
+
+.chk-btn.primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.chk-btn.outline {
+  background: transparent;
+  color: #173D35;
+  border: 1.5px solid rgba(23, 61, 53, 0.22);
+}
+
+.chk-btn.outline:hover {
+  background: rgba(23, 61, 53, 0.05);
+  border-color: #173D35;
+}
+
+/* Guarantee Card */
+.chk-guarantee {
+  background: #F6F3ED;
+  border: 1px solid rgba(23, 61, 53, 0.08);
+  border-radius: 14px;
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.chk-guarantee-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #46524E;
+  line-height: 1.45;
+}
+
+.chk-guarantee-icon {
+  color: #173D35;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Toast */
+.chk-toast {
+  position: fixed;
+  top: 90px;
+  right: 28px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #002720;
+  color: #FCF9F3;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 12px 30px rgba(0, 39, 32, 0.25);
+  max-width: 420px;
+}
+
+/* Empty / Skeleton */
+.chk-empty-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 61, 53, 0.09);
+  border-radius: 18px;
+  padding: 56px 28px;
+  text-align: center;
+  max-width: 560px;
+  margin: 24px auto 0;
+}
+
+.chk-empty-title {
+  margin: 14px 0 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  color: #002720;
+}
+
+.chk-empty-desc {
+  margin: 0 0 22px;
+  font-size: 14px;
+  color: #5C6562;
+  line-height: 1.55;
+}
+
+.chk-skeleton {
+  border-radius: 16px;
+  background: linear-gradient(90deg, #EFECE5 25%, #F7F4EE 50%, #EFECE5 75%);
+  background-size: 200% 100%;
+  animation: chkShimmer 1.4s infinite;
+}
+
+@keyframes chkShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .chk-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chk-right-col {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .chk-main {
+    padding: 84px 0 64px;
+  }
+
+  .chk-container {
+    padding: 0 16px;
+  }
+
+  .chk-title {
+    font-size: 25px;
+  }
+
+  .chk-stepper {
+    width: 100%;
+    justify-content: space-between;
+    padding: 8px 12px;
+    gap: 4px;
+  }
+
+  .chk-step-divider {
+    display: none;
+  }
+
+  .chk-addr-modes,
+  .chk-form-grid,
+  .chk-form-grid-3,
+  .chk-ship-options,
+  .chk-pay-options {
+    grid-template-columns: 1fr;
+  }
+
+  .chk-card-head,
+  .chk-card-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

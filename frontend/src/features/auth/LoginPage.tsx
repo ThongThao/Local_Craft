@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import AppIcon from '@/components/ui/AppIcon';
 import CraftParticles from '@/components/ui/CraftParticles';
 import bannerImage from '@/assets/Images/Banner.jpg';
+import brandFullLogo from '@/assets/Logo/LocalCraft Emblem Logo.png';
 
 import { authApi } from '@/services/api';
 
@@ -9,7 +10,14 @@ interface LoginPageProps {
   onBackToHome?: () => void;
   onSwitchToRegister?: () => void;
   onForgotPassword?: () => void;
-  onLoginSuccess?: (data: { email: string; fullName?: string }) => void;
+  onLoginSuccess?: (data: {
+    email: string;
+    fullName?: string;
+    avatarUrl?: string;
+    roles?: string[];
+    managedVillageId?: number | null;
+    managedVillageStatus?: string | null;
+  }) => void;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({
@@ -21,9 +29,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [rememberMe, setRememberMe] = useState<boolean>(false);
+  const [rememberMe, setRememberMe] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+  const [verifyOtpCode, setVerifyOtpCode] = useState<string>('');
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState<boolean>(false);
 
   const showNotification = (msg: string) => {
     setToastMsg(msg);
@@ -39,7 +50,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
     setIsLoading(true);
     try {
-      const res = await authApi.login({ email: email.trim(), password });
+      const res = await authApi.login({ email: email.trim(), password }, rememberMe);
       showNotification('Đăng nhập thành công! Đang chuyển hướng...');
       setTimeout(() => {
         setIsLoading(false);
@@ -47,6 +58,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           onLoginSuccess({
             email: res.data.user.email,
             fullName: res.data.user.full_name,
+            avatarUrl: res.data.user.avatar_url || undefined,
+            roles: res.data.user.roles || [],
+            managedVillageId: res.data.user.managed_village_id ?? null,
+            managedVillageStatus: res.data.user.managed_village_status ?? null,
           });
         } else {
           onBackToHome?.();
@@ -54,12 +69,54 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       }, 500);
     } catch (err: any) {
       setIsLoading(false);
+      if (err?.errors?.is_unverified) {
+        const targetEmail =
+          typeof err.errors.email === 'string' ? err.errors.email : email.trim();
+        setUnverifiedEmail(targetEmail);
+      }
       showNotification(err.message || 'Đăng nhập không thành công. Vui lòng kiểm tra lại.');
     }
   };
 
-  const handleGoogleLogin = () => {
-    showNotification('Tính năng đăng nhập Google đang được kết nối OAuth2.');
+  const handleVerifyUnverifiedAccount = async () => {
+    if (!unverifiedEmail || verifyOtpCode.trim().length !== 6) {
+      showNotification('Vui lòng nhập đủ 6 chữ số OTP xác thực.');
+      return;
+    }
+    setIsVerifyingOtp(true);
+    try {
+      const res = await authApi.verifyEmail({
+        email: unverifiedEmail,
+        otp: verifyOtpCode.trim(),
+      });
+      showNotification('Xác thực email thành công! Đang đăng nhập...');
+      setUnverifiedEmail(null);
+      setVerifyOtpCode('');
+      if (onLoginSuccess && res.data?.user) {
+        onLoginSuccess({
+          email: res.data.user.email,
+          fullName: res.data.user.full_name,
+          avatarUrl: res.data.user.avatar_url || undefined,
+          roles: res.data.user.roles || [],
+          managedVillageId: res.data.user.managed_village_id ?? null,
+          managedVillageStatus: res.data.user.managed_village_status ?? null,
+        });
+      }
+    } catch (err: any) {
+      showNotification(err.message || 'Mã OTP không chính xác hoặc đã hết hạn.');
+    } finally {
+      setIsVerifyingOtp(false);
+    }
+  };
+
+  const handleResendUnverifiedOtp = async () => {
+    if (!unverifiedEmail) return;
+    try {
+      await authApi.resendVerificationOtp(unverifiedEmail);
+      showNotification('Mã OTP xác thực mới đã được gửi tới email của bạn.');
+    } catch (err: any) {
+      showNotification(err.message || 'Không thể gửi lại mã OTP lúc này.');
+    }
   };
 
   return (
@@ -121,13 +178,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       <div className="auth-card-container">
         {/* Card Header */}
         <div className="auth-card-header">
-          {/* Brand Emblem */}
+          {/* Brand Logo */}
           <div
             onClick={onBackToHome}
-            className="auth-card-brand-emblem"
+            className="auth-card-brand-logo"
             title="Về trang chủ LocalCraft"
           >
-            <AppIcon name="pottery" size={26} />
+            <img src={brandFullLogo} alt="LocalCraft" className="auth-card-brand-logo-img" />
           </div>
 
           {/* Badge */}
@@ -151,9 +208,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         {/* Google OAuth Button */}
         <button
           type="button"
-          onClick={handleGoogleLogin}
           className="auth-btn-google-centered"
-          disabled={isLoading}
+          disabled={true}
+          title="Tính năng đăng nhập Google sẽ sớm ra mắt"
+          style={{ opacity: 0.62, cursor: 'not-allowed' }}
         >
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <path
@@ -173,7 +231,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               fill="#EA4335"
             />
           </svg>
-          <span>Tiếp tục với Google</span>
+          <span>Tiếp tục với Google (Sắp ra mắt)</span>
         </button>
 
         {/* Divider */}
@@ -284,6 +342,72 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               Ghi nhớ đăng nhập trên thiết bị này
             </span>
           </div>
+
+          {/* Inline OTP verification panel when account is not yet verified */}
+          {unverifiedEmail && (
+            <div
+              style={{
+                marginTop: 12,
+                padding: '14px 16px',
+                borderRadius: 12,
+                background: '#fef6e7',
+                border: '1px solid rgba(152, 70, 40, 0.35)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }}
+            >
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#002720' }}>
+                Xác thực email cho {unverifiedEmail}
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  type="text"
+                  maxLength={6}
+                  inputMode="numeric"
+                  placeholder="Nhập mã OTP 6 số..."
+                  value={verifyOtpCode}
+                  onChange={(e) => setVerifyOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="auth-center-input"
+                  style={{ paddingLeft: 12, flex: 1 }}
+                />
+                <button
+                  type="button"
+                  disabled={isVerifyingOtp}
+                  onClick={handleVerifyUnverifiedAccount}
+                  style={{
+                    padding: '0 14px',
+                    borderRadius: 10,
+                    background: '#002720',
+                    color: '#fcf9f3',
+                    border: 'none',
+                    fontWeight: 700,
+                    fontSize: 13,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {isVerifyingOtp ? 'Đang kiểm tra...' : 'Xác thực'}
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={handleResendUnverifiedOtp}
+                style={{
+                  alignSelf: 'flex-start',
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  color: '#984628',
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                }}
+              >
+                Gửi lại mã OTP xác thực
+              </button>
+            </div>
+          )}
 
           {/* Submit Button */}
           <button

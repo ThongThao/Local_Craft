@@ -64,6 +64,7 @@ SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 THIRD_PARTY_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
 ]
 
@@ -195,16 +196,41 @@ REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'apps.common.exceptions.custom_exception_handler',
 }
 
-# Cache Configuration (Redis Cache via Docker Desktop on 127.0.0.1:6379, fallback to FileBasedCache)
+# Cache Configuration (Redis Cache when available, automatic LocMemCache fallback for tests/local dev)
+import socket as _socket
+
 CACHE_BACKEND = os.getenv('CACHE_BACKEND', 'django.core.cache.backends.redis.RedisCache')
 REDIS_URL = os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/1')
+_is_test_run = 'test' in sys.argv
+_redis_required = os.getenv('REDIS_REQUIRED', 'False').lower() in ('true', '1')
 
-CACHES = {
-    'default': {
-        'BACKEND': CACHE_BACKEND,
-        'LOCATION': REDIS_URL if 'redis' in CACHE_BACKEND.lower() else str(BASE_DIR / '.cache'),
+
+def _is_redis_reachable(url: str) -> bool:
+    try:
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        host = parsed.hostname or '127.0.0.1'
+        port = parsed.port or 6379
+        with _socket.create_connection((host, port), timeout=0.25):
+            return True
+    except OSError:
+        return False
+
+
+if _is_test_run or ('redis' in CACHE_BACKEND.lower() and not _redis_required and not _is_redis_reachable(REDIS_URL)):
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'localcraft-local-cache',
+        }
     }
-}
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': CACHE_BACKEND,
+            'LOCATION': REDIS_URL if 'redis' in CACHE_BACKEND.lower() else str(BASE_DIR / '.cache'),
+        }
+    }
 
 # Email Configuration (SMTP with Gmail or custom SMTP, console fallback)
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
@@ -249,3 +275,21 @@ CORS_ALLOWED_ORIGINS = [
     ).split(',')
     if origin.strip()
 ]
+
+# VNPay Payment Gateway Configuration (v2.1.0 - HMAC-SHA512)
+VNPAY_TMN_CODE = os.getenv('VNPAY_TMN_CODE', '').strip()
+VNPAY_HASH_SECRET = os.getenv('VNPAY_HASH_SECRET', '').strip()
+VNPAY_PAYMENT_URL = os.getenv(
+    'VNPAY_PAYMENT_URL',
+    'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'
+).strip()
+VNPAY_RETURN_URL = os.getenv(
+    'VNPAY_RETURN_URL',
+    'http://localhost:5173/payment/vnpay-return'
+).strip()
+VNPAY_API_URL = os.getenv(
+    'VNPAY_API_URL',
+    'https://sandbox.vnpayment.vn/merchant_webapi/api/transaction'
+).strip()
+VNPAY_VERSION = os.getenv('VNPAY_VERSION', '2.1.0').strip()
+VNPAY_CURR_CODE = 'VND'

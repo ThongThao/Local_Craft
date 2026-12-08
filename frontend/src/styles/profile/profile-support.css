@@ -1,0 +1,515 @@
+/* ==========================================================================
+   TOURIST PROFILE — SUPPORT REQUESTS TAB (.psup-*)
+   Harmonized with LocalCraft Warm Ivory & Deep Emerald Editorial Palette
+   ========================================================================== */
+
+.psup-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.psup-hero-card {
+  background: linear-gradient(135deg, #ffffff 0%, #faf6ee 64%, #f4ede1 100%);
+  border-radius: 18px;
+  padding: 22px 24px;
+  border: 1px solid rgba(230, 216, 197, 0.92);
+  box-shadow: 0 6px 22px -4px rgba(0, 39, 32, 0.05);
+}
+
+.psup-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.psup-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: #984628;
+  margin-bottom: 6px;
+}
+
+.psup-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #984628;
+}
+
+.psup-hero-title {
+  margin: 0;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 21px;
+  font-weight: 800;
+  color: #002720;
+}
+
+.psup-hero-desc {
+  margin: 6px 0 0;
+  max-width: 610px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #4f5956;
+}
+
+.psup-hero-kpis {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.psup-kpi-pill {
+  min-width: 116px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(23, 61, 53, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.psup-kpi-pill span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7571;
+}
+
+.psup-kpi-pill strong {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: #002720;
+  line-height: 1.2;
+}
+
+/* Category Selector */
+.psup-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.psup-cat-card {
+  text-align: left;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1.5px solid #e7dfd1;
+  background: #fdfcf9;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.psup-cat-card:hover {
+  border-color: #173d35;
+  background: #f8f5ee;
+  transform: translateY(-1px);
+}
+
+.psup-cat-card.active {
+  border-color: #173d35;
+  background: #f1f7f4;
+  box-shadow: 0 4px 12px rgba(23, 61, 53, 0.08);
+}
+
+.psup-cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.psup-cat-title {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.psup-cat-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #173d35;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.psup-cat-desc {
+  font-size: 11.5px;
+  color: #67726e;
+  line-height: 1.4;
+}
+
+.psup-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.psup-callout.warning {
+  background: #fff8ec;
+  border: 1px solid #f0d7b5;
+  border-left: 4px solid #c9792b;
+  color: #6b3b10;
+}
+
+.psup-callout svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.psup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.psup-email-box {
+  background: #faf7f1;
+  border: 1px solid #e6dccb;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.psup-email-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+
+.psup-email-arrow {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #984628;
+  padding: 0 2px;
+}
+
+.psup-email-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #5a6561;
+  line-height: 1.5;
+}
+
+.psup-textarea {
+  height: auto !important;
+  min-height: 104px;
+  padding: 12px 14px !important;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.psup-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.psup-form-footnote {
+  font-size: 12px;
+  color: #65716d;
+}
+
+/* History Section */
+.psup-history-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.psup-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px !important;
+  font-size: 12.5px !important;
+}
+
+.psup-filter-pills {
+  margin-bottom: 16px;
+}
+
+.psup-empty {
+  padding: 30px 18px;
+  text-align: center;
+  border-radius: 14px;
+  background: #faf8f3;
+  border: 1px dashed #dfd6c7;
+  color: #68736f;
+  font-size: 13.5px;
+}
+
+.psup-empty-title {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #002720;
+  margin-bottom: 4px;
+}
+
+.psup-empty-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #68736f;
+}
+
+.psup-ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.psup-ticket-card {
+  border: 1px solid #e7dfd0;
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.psup-ticket-card:hover {
+  border-color: #d4c6ae;
+  box-shadow: 0 4px 14px rgba(0, 39, 32, 0.04);
+}
+
+.psup-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.psup-ticket-id-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.psup-ticket-code {
+  font-family: 'Plus Jakarta Sans', monospace, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: #002720;
+  background: #f2ede3;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.psup-ticket-cat {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #173d35;
+  background: #e9f3ef;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.psup-email-applied-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.psup-status-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.psup-status-pill.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.psup-status-pill.progress {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.psup-status-pill.resolved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.psup-status-pill.rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.psup-ticket-subject {
+  margin: 0;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #002720;
+}
+
+.psup-ticket-email-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #faf7f1;
+  border: 1px solid #e6dccb;
+  font-size: 12.5px;
+  color: #54605c;
+  width: fit-content;
+}
+
+.psup-diff-arrow {
+  color: #984628;
+  font-weight: 800;
+}
+
+.psup-ticket-email-diff strong {
+  color: #002720;
+}
+
+.psup-ticket-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: #3c4643;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.psup-admin-reply {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #f2f8f5;
+  border: 1px solid #cde4d9;
+  border-left: 3.5px solid #173d35;
+}
+
+.psup-admin-reply.rejected {
+  background: #fdf4f3;
+  border-color: #f1cdc8;
+  border-left-color: #b53835;
+}
+
+.psup-admin-reply-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.psup-admin-reply-head strong {
+  color: #002720;
+}
+
+.psup-admin-reply-head span {
+  color: #6a7672;
+}
+
+.psup-admin-reply p {
+  margin: 0;
+  font-size: 13px;
+  color: #2c3633;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.psup-ticket-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed #ece5d8;
+  font-size: 11.5px;
+  color: #74807c;
+}
+
+/* Inline shortcut link under locked Email field on Profile tab */
+.profile-email-support-hint {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #67726e;
+}
+
+.profile-email-support-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #984628;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.15s ease;
+}
+
+.profile-email-support-link:hover {
+  color: #173d35;
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .psup-email-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .psup-email-arrow {
+    height: auto;
+    transform: rotate(90deg);
+  }
+}

@@ -1,13 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
-
-interface CartItem {
-  id: string;
-  name: string;
-  sub: string;
-  price: number;
-  qty: number;
-  image: string;
-}
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  ordersApi,
+  chatbotApi,
+  getAccessToken,
+  CartItemDto,
+} from '@/services/api';
 
 interface ChatMessage {
   id: string;
@@ -15,45 +12,78 @@ interface ChatMessage {
   text: string;
 }
 
+const FALLBACK_PRODUCT_IMG =
+  'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=180&q=80';
+
 export const FloatingActionBubbles: React.FC = () => {
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
   const [chatOpen, setChatOpen] = useState<boolean>(false);
   const [cartOpen, setCartOpen] = useState<boolean>(false);
   const [inputMsg, setInputMsg] = useState<string>('');
+  const [chatSessionId, setChatSessionId] = useState<number | null>(null);
+  const [isSendingChat, setIsSendingChat] = useState<boolean>(false);
 
   const chatRef = useRef<HTMLDivElement>(null);
   const cartRef = useRef<HTMLDivElement>(null);
 
-  // Initial cart demo items
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    {
-      id: 'item-1',
-      name: 'Bình Gốm Men Rạn Cổ Bát Tràng',
-      sub: 'Kèm chứng thư phả hệ di sản & triện vàng',
-      price: 1250000,
-      qty: 1,
-      image: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=180&q=80',
-    },
-    {
-      id: 'item-2',
-      name: 'Suất Trải Nghiệm Gốm Vuốt Tay',
-      sub: 'Workshop cùng Nghệ nhân Bát Tràng (Cuối tuần)',
-      price: 450000,
-      qty: 1,
-      image: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=180&q=80',
-    },
-  ]);
+  // Real backend cart state
+  const [cartItems, setCartItems] = useState<CartItemDto[]>([]);
+  const [cartTotalCount, setCartTotalCount] = useState<number>(0);
+  const [cartTotalAmount, setCartTotalAmount] = useState<number>(0);
+  const [isLoadingCart, setIsLoadingCart] = useState<boolean>(false);
+  const [cartBusyId, setCartBusyId] = useState<number | null>(null);
+  const [cartFeedback, setCartFeedback] = useState<string | null>(null);
 
-  // Initial chat conversation
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
-    {
-      id: 'msg-1',
-      sender: 'assistant',
-      text: 'Dạ xin chào! Em là Trợ lý Di sản LocalCraft. Quý khách đang tìm kiếm tác phẩm thủ công độc bản, muốn tìm hiểu về nghệ nhân hay muốn đặt lịch trải nghiệm làng nghề ạ?',
-    },
-  ]);
+  // Real AI chat conversation
+  const DEFAULT_GREETING: ChatMessage = {
+    id: 'msg-1',
+    sender: 'assistant',
+    text: 'Dạ xin chào! Em là Trợ lý Di sản LocalCraft. Quý khách đang tìm kiếm tác phẩm thủ công, làng nghề hay workshop trải nghiệm nào ạ?',
+  };
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([DEFAULT_GREETING]);
+  const [chatHistoryLoaded, setChatHistoryLoaded] = useState<boolean>(false);
 
-  // Track scroll position to display Back to Top button
+  const fetchRealCart = useCallback(async () => {
+    if (!getAccessToken()) {
+      setCartItems([]);
+      setCartTotalCount(0);
+      setCartTotalAmount(0);
+      return;
+    }
+    setIsLoadingCart(true);
+    try {
+      const res = await ordersApi.getCart();
+      if (res.success && res.data) {
+        setCartItems(Array.isArray(res.data.items) ? res.data.items : []);
+        setCartTotalCount(Number(res.data.total_items || 0));
+        setCartTotalAmount(Number(res.data.total_amount || 0));
+      }
+    } catch {
+      // keep silent when unauthenticated
+    } finally {
+      setIsLoadingCart(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRealCart();
+    const handleCartUpdated = () => fetchRealCart();
+    const handleAuthExpired = () => {
+      setCartItems([]);
+      setCartTotalCount(0);
+      setCartTotalAmount(0);
+      setChatSessionId(null);
+      setChatMessages([DEFAULT_GREETING]);
+      setChatHistoryLoaded(false);
+    };
+    window.addEventListener('lc:cart-updated', handleCartUpdated);
+    window.addEventListener('lc:auth-expired', handleAuthExpired);
+    return () => {
+      window.removeEventListener('lc:cart-updated', handleCartUpdated);
+      window.removeEventListener('lc:auth-expired', handleAuthExpired);
+    };
+  }, [fetchRealCart]);
+
   useEffect(() => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 280);
@@ -62,7 +92,6 @@ export const FloatingActionBubbles: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close popovers on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (chatRef.current && !chatRef.current.contains(e.target as Node)) {
@@ -80,71 +109,123 @@ export const FloatingActionBubbles: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const loadRecentChatHistory = useCallback(async () => {
+    if (!getAccessToken() || chatHistoryLoaded) return;
+    try {
+      const res = await chatbotApi.getSessions();
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        const latest = res.data[0];
+        if (latest.messages && latest.messages.length > 0) {
+          setChatSessionId(latest.chat_session_id);
+          setChatMessages(
+            latest.messages.map((m) => ({
+              id: `db-${m.chat_message_id}`,
+              sender: m.sender_type === 'USER' ? 'user' : 'assistant',
+              text: m.message_content,
+            }))
+          );
+        }
+      }
+    } catch {
+      // keep default greeting if unavailable
+    } finally {
+      setChatHistoryLoaded(true);
+    }
+  }, [chatHistoryLoaded]);
+
   const toggleChat = () => {
     setCartOpen(false);
-    setChatOpen(!chatOpen);
+    const next = !chatOpen;
+    setChatOpen(next);
+    if (next) {
+      loadRecentChatHistory();
+    }
+  };
+
+  const handleResetChat = () => {
+    setChatSessionId(null);
+    setChatMessages([DEFAULT_GREETING]);
   };
 
   const toggleCart = () => {
     setChatOpen(false);
-    setCartOpen(!cartOpen);
+    const next = !cartOpen;
+    setCartOpen(next);
+    if (next) {
+      setCartFeedback(null);
+      fetchRealCart();
+    }
   };
 
-  // Cart actions
-  const updateQty = (id: string, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) => {
-          if (item.id === id) {
-            const newQty = item.qty + delta;
-            return newQty > 0 ? { ...item, qty: newQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean) as CartItem[]
-    );
-  };
-
-  const totalCartCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
-  const totalAmount = cartItems.reduce((acc, item) => acc + item.price * item.qty, 0);
-
-  // Chat message sending
-  const handleSendMessage = (customText?: string) => {
-    const textToSend = customText || inputMsg.trim();
-    if (!textToSend) return;
-
-    const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
-      sender: 'user',
-      text: textToSend,
-    };
-
-    setChatMessages((prev) => [...prev, userMsg]);
-    if (!customText) setInputMsg('');
-
-    // Simulated knowledgeable heritage assistant response
-    setTimeout(() => {
-      let reply = 'Cảm ơn quý khách! Em đã ghi nhận câu hỏi và kết nối trực tiếp với ban tư vấn nghệ nhân làng nghề.';
-      const lower = textToSend.toLowerCase();
-
-      if (lower.includes('bát tràng') || lower.includes('men rạn')) {
-        reply = 'Men rạn Bát Tràng đạt chuẩn nung ở 1,250°C trong lò bầu 72 giờ. Lớp rạn tự nhiên từ tro trấu và thạch anh sông Hồng, có độ bóng sâu và tiếng gõ thanh trong như chuông!';
-      } else if (lower.includes('gần hà nội') || lower.includes('làng nghề')) {
-        reply = 'Gần Hà Nội có Làng gốm Bát Tràng (Gia Lâm, ~14km), Làng lụa Vạn Phúc (Hà Đông, ~10km) và Làng nón Chuông (Thanh Oai, ~30km) rất thích hợp trải nghiệm trong ngày!';
-      } else if (lower.includes('đặt lịch') || lower.includes('workshop')) {
-        reply = 'Suất trải nghiệm vuốt gốm và làm nón lá cuối tuần này đang mở đăng ký. Em có thể giữ suất và xác nhận qua số điện thoại của quý khách ngay bây giờ ạ!';
+  const handleUpdateQty = async (item: CartItemDto, delta: number) => {
+    const nextQty = item.quantity + delta;
+    setCartBusyId(item.cart_item_id);
+    setCartFeedback(null);
+    try {
+      const res =
+        nextQty <= 0
+          ? await ordersApi.removeCartItem(item.cart_item_id)
+          : await ordersApi.updateCartItem(item.cart_item_id, nextQty);
+      if (res.success && res.data) {
+        setCartItems(Array.isArray(res.data.items) ? res.data.items : []);
+        setCartTotalCount(Number(res.data.total_items || 0));
+        setCartTotalAmount(Number(res.data.total_amount || 0));
       }
+    } catch (err: any) {
+      setCartFeedback(err?.message || 'Không thể cập nhật số lượng trong giỏ.');
+    } finally {
+      setCartBusyId(null);
+    }
+  };
 
+  const handleSendMessage = async (customText?: string) => {
+    const textToSend = (customText || inputMsg).trim();
+    if (!textToSend || isSendingChat) return;
+
+    setChatMessages((prev) => [
+      ...prev,
+      { id: `user-${Date.now()}`, sender: 'user', text: textToSend },
+    ]);
+    if (!customText) setInputMsg('');
+    setIsSendingChat(true);
+
+    try {
+      const res = await chatbotApi.query(textToSend, chatSessionId);
+      if (res.success && res.data) {
+        if (res.data.session_id) setChatSessionId(res.data.session_id);
+        setChatMessages((prev) => [
+          ...prev,
+          {
+            id: `assistant-${Date.now()}`,
+            sender: 'assistant',
+            text: res.data.message || 'Em đã tiếp nhận câu hỏi của quý khách.',
+          },
+        ]);
+      } else {
+        setChatMessages((prev) => [
+          ...prev,
+          {
+            id: `assistant-${Date.now()}`,
+            sender: 'assistant',
+            text: res.message || 'Xin lỗi, trợ lý AI hiện đang bận. Quý khách thử lại sau nhé!',
+          },
+        ]);
+      }
+    } catch {
       setChatMessages((prev) => [
         ...prev,
         {
           id: `assistant-${Date.now()}`,
           sender: 'assistant',
-          text: reply,
+          text: 'Hiện không thể kết nối máy chủ trợ lý AI. Quý khách vui lòng thử lại sau giây lát!',
         },
       ]);
-    }, 600);
+    } finally {
+      setIsSendingChat(false);
+    }
   };
+
+  const isAuthenticated = Boolean(getAccessToken());
 
   return (
     <div className="floating-action-dock" aria-label="Công cụ tiện ích nổi">
@@ -173,7 +254,7 @@ export const FloatingActionBubbles: React.FC = () => {
         <span className="floating-bubble-tooltip">Về đầu trang</span>
       </div>
 
-      {/* 2. CART BUBBLE & POPOVER */}
+      {/* 2. REAL CART BUBBLE & POPOVER */}
       <div ref={cartRef} className="floating-bubble-item">
         <button
           type="button"
@@ -196,18 +277,17 @@ export const FloatingActionBubbles: React.FC = () => {
             <line x1="3" y1="6" x2="21" y2="6" />
             <path d="M16 10a4 4 0 0 1-8 0" />
           </svg>
-          {totalCartCount > 0 && <span className="cart-badge-count">{totalCartCount}</span>}
+          {cartTotalCount > 0 && <span className="cart-badge-count">{cartTotalCount}</span>}
         </button>
-        <span className="floating-bubble-tooltip">Giỏ hàng ({totalCartCount})</span>
+        <span className="floating-bubble-tooltip">Giỏ hàng ({cartTotalCount})</span>
 
-        {/* Floating Cart Popover */}
         {cartOpen && (
           <div className="floating-cart-popover" role="dialog" aria-label="Chi tiết giỏ hàng">
             <div className="cart-popover-header">
               <div className="cart-header-title">
                 <span>🛍️ Giỏ hàng Di sản</span>
                 <span style={{ fontSize: '12px', fontWeight: 500, color: '#717A76' }}>
-                  ({totalCartCount} mục)
+                  ({cartTotalCount} mục)
                 </span>
               </div>
               <button
@@ -220,40 +300,83 @@ export const FloatingActionBubbles: React.FC = () => {
               </button>
             </div>
 
+            {cartFeedback && (
+              <div
+                style={{
+                  padding: '8px 14px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  background: '#f6f3ed',
+                  color: '#002720',
+                  borderBottom: '1px solid #e6d8c5',
+                }}
+              >
+                {cartFeedback}
+              </div>
+            )}
+
             <div className="cart-popover-items">
-              {cartItems.length === 0 ? (
+              {!isAuthenticated ? (
+                <div style={{ textAlign: 'center', padding: '32px 14px', color: '#717A76' }}>
+                  <p style={{ fontSize: '26px', margin: '0 0 8px' }}>🔐</p>
+                  <p style={{ fontSize: '14px', margin: 0, fontWeight: 600, color: '#002720' }}>
+                    Đăng nhập để xem giỏ hàng
+                  </p>
+                  <p style={{ fontSize: '12px', margin: '6px 0 0' }}>
+                    Giỏ hàng của bạn được đồng bộ trực tiếp với tài khoản LocalCraft.
+                  </p>
+                </div>
+              ) : isLoadingCart ? (
+                <div style={{ textAlign: 'center', padding: '28px 12px', color: '#717A76', fontSize: 13 }}>
+                  Đang đồng bộ giỏ hàng...
+                </div>
+              ) : cartItems.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '36px 12px', color: '#717A76' }}>
                   <p style={{ fontSize: '28px', margin: '0 0 8px' }}>🏺</p>
-                  <p style={{ fontSize: '14px', margin: 0, fontWeight: 600 }}>Giỏ hàng chưa có tác phẩm nào</p>
-                  <p style={{ fontSize: '12px', margin: '4px 0 0' }}>Hãy khám phá các làng nghề và tác phẩm độc bản!</p>
+                  <p style={{ fontSize: '14px', margin: 0, fontWeight: 600 }}>
+                    Giỏ hàng chưa có tác phẩm nào
+                  </p>
+                  <p style={{ fontSize: '12px', margin: '4px 0 0' }}>
+                    Hãy khám phá các làng nghề và thêm tác phẩm yêu thích!
+                  </p>
                 </div>
               ) : (
                 cartItems.map((item) => (
-                  <div key={item.id} className="cart-item-card">
-                    <img src={item.image} alt={item.name} className="cart-item-thumb" />
+                  <div key={item.cart_item_id} className="cart-item-card">
+                    <img
+                      src={item.product_image || FALLBACK_PRODUCT_IMG}
+                      alt={item.product_name}
+                      className="cart-item-thumb"
+                    />
                     <div className="cart-item-details">
                       <div>
-                        <div className="cart-item-name">{item.name}</div>
-                        <div className="cart-item-sub">{item.sub}</div>
+                        <div className="cart-item-name">{item.product_name}</div>
+                        <div className="cart-item-sub">{item.variant_name}</div>
                       </div>
                       <div className="cart-item-bottom">
                         <span className="cart-item-price">
-                          {(item.price * item.qty).toLocaleString('vi-VN')}đ
+                          {Math.round(Number(item.line_total || 0)).toLocaleString('vi-VN')}đ
                         </span>
                         <div className="cart-qty-controls">
                           <button
                             type="button"
                             className="cart-qty-btn"
-                            onClick={() => updateQty(item.id, -1)}
+                            disabled={cartBusyId === item.cart_item_id}
+                            onClick={() => handleUpdateQty(item, -1)}
                             title="Giảm số lượng"
                           >
                             −
                           </button>
-                          <span className="cart-qty-num">{item.qty}</span>
+                          <span className="cart-qty-num">{item.quantity}</span>
                           <button
                             type="button"
                             className="cart-qty-btn"
-                            onClick={() => updateQty(item.id, 1)}
+                            disabled={
+                              cartBusyId === item.cart_item_id ||
+                              (item.sellable_quantity !== undefined &&
+                                item.quantity >= item.sellable_quantity)
+                            }
+                            onClick={() => handleUpdateQty(item, 1)}
                             title="Tăng số lượng"
                           >
                             +
@@ -266,22 +389,46 @@ export const FloatingActionBubbles: React.FC = () => {
               )}
             </div>
 
-            {cartItems.length > 0 && (
+            {isAuthenticated && cartItems.length > 0 && (
               <div className="cart-popover-footer">
                 <div className="cart-subtotal-row">
-                  <span>Tạm tính di sản:</span>
+                  <span>Tạm tính (chưa gồm phí ship):</span>
                   <span className="cart-subtotal-amount">
-                    {totalAmount.toLocaleString('vi-VN')}đ
+                    {Math.round(cartTotalAmount).toLocaleString('vi-VN')}đ
                   </span>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCartOpen(false);
+                    window.dispatchEvent(new CustomEvent('lc:navigate-cart'));
+                  }}
+                  style={{
+                    width: '100%',
+                    padding: '9px 12px',
+                    borderRadius: 10,
+                    border: '1px solid rgba(23, 61, 53, 0.35)',
+                    background: '#ffffff',
+                    color: '#002720',
+                    fontWeight: 700,
+                    fontSize: 13,
+                    cursor: 'pointer',
+                    marginBottom: 8,
+                  }}
+                >
+                  Xem giỏ hàng chi tiết ➔
+                </button>
+
                 <button
                   type="button"
                   className="cart-checkout-btn"
                   onClick={() => {
-                    alert('Chuyển đến cổng thanh toán an toàn LocalCraft...');
+                    setCartOpen(false);
+                    window.dispatchEvent(new CustomEvent('lc:navigate-cart'));
                   }}
                 >
-                  Tiến hành thanh toán ➔
+                  Tiến hành đặt hàng &amp; Chọn vận chuyển ➔
                 </button>
               </div>
             )}
@@ -289,7 +436,7 @@ export const FloatingActionBubbles: React.FC = () => {
         )}
       </div>
 
-      {/* 3. CHAT BUBBLE & POPOVER */}
+      {/* 3. REAL AI CHATBOT BUBBLE & POPOVER */}
       <div ref={chatRef} className="floating-bubble-item">
         <button
           type="button"
@@ -314,7 +461,6 @@ export const FloatingActionBubbles: React.FC = () => {
         </button>
         <span className="floating-bubble-tooltip">Tư vấn di sản 24/7</span>
 
-        {/* Floating Chat Popover */}
         {chatOpen && (
           <div className="floating-chat-popover" role="dialog" aria-label="Tư vấn di sản trực tuyến">
             <div className="chat-popover-header">
@@ -324,34 +470,48 @@ export const FloatingActionBubbles: React.FC = () => {
                   <div className="chat-header-title">Trợ Lý Di Sản LocalCraft</div>
                   <div className="chat-header-status">
                     <span className="status-dot-green" />
-                    Trực tuyến cùng Nghệ nhân
+                    Trợ lý AI RAG trực tuyến
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                className="chat-close-btn"
-                onClick={() => setChatOpen(false)}
-                title="Đóng hộp thoại"
-              >
-                ✕
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                {chatMessages.length > 1 && (
+                  <button
+                    type="button"
+                    className="chat-close-btn"
+                    onClick={handleResetChat}
+                    title="Tạo cuộc trò chuyện mới"
+                    style={{ fontSize: 12, width: 'auto', padding: '0 8px' }}
+                  >
+                    Mới
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="chat-close-btn"
+                  onClick={() => setChatOpen(false)}
+                  title="Đóng hộp thoại"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
 
             <div className="chat-popover-body">
               {chatMessages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`chat-message-bubble ${msg.sender}`}
-                >
+                <div key={msg.id} className={`chat-message-bubble ${msg.sender}`}>
                   {msg.text}
                 </div>
               ))}
+              {isSendingChat && (
+                <div className="chat-message-bubble assistant">Đang tra cứu dữ liệu làng nghề...</div>
+              )}
 
               <div className="chat-quick-suggestions">
                 <button
                   type="button"
                   className="chat-suggestion-chip"
+                  disabled={isSendingChat}
                   onClick={() => handleSendMessage('Gợi ý làng nghề gần Hà Nội?')}
                 >
                   📍 Làng nghề gần Hà Nội?
@@ -359,16 +519,18 @@ export const FloatingActionBubbles: React.FC = () => {
                 <button
                   type="button"
                   className="chat-suggestion-chip"
-                  onClick={() => handleSendMessage('Cách nhận biết men rạn Bát Tràng?')}
+                  disabled={isSendingChat}
+                  onClick={() => handleSendMessage('Gốm Bát Tràng có gì đặc biệt?')}
                 >
-                  🏺 Nhận biết men rạn chuẩn?
+                  🏺 Gốm Bát Tràng có gì đặc biệt?
                 </button>
                 <button
                   type="button"
                   className="chat-suggestion-chip"
-                  onClick={() => handleSendMessage('Đặt lịch workshop cuối tuần?')}
+                  disabled={isSendingChat}
+                  onClick={() => handleSendMessage('Gợi ý workshop trải nghiệm cuối tuần?')}
                 >
-                  📅 Đặt lịch workshop nghệ nhân?
+                  📅 Gợi ý workshop cuối tuần?
                 </button>
               </div>
             </div>
@@ -378,6 +540,7 @@ export const FloatingActionBubbles: React.FC = () => {
                 type="text"
                 placeholder="Nhập câu hỏi về di sản, làng nghề..."
                 value={inputMsg}
+                disabled={isSendingChat}
                 onChange={(e) => setInputMsg(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSendMessage();
@@ -387,6 +550,7 @@ export const FloatingActionBubbles: React.FC = () => {
               <button
                 type="button"
                 className="chat-send-btn"
+                disabled={isSendingChat}
                 onClick={() => handleSendMessage()}
                 title="Gửi tin nhắn"
                 aria-label="Gửi tin nhắn"

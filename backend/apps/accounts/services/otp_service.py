@@ -3,11 +3,14 @@ OTP Service for Email Verification and Password Reset.
 Handles 6-digit OTP generation, caching with 5-minute TTL, rate-limiting, cooldowns, and validation.
 """
 
-import random
+import logging
+import secrets
 import time
 from django.core.cache import cache
 from django.core.mail import send_mail
 from django.conf import settings
+
+logger = logging.getLogger(__name__)
 
 
 class OTPService:
@@ -28,8 +31,8 @@ class OTPService:
 
     @classmethod
     def generate_otp(cls) -> str:
-        """Generate a cryptographically secure 6-digit OTP."""
-        return f"{random.randint(100000, 999999):06d}"
+        """Generate a cryptographically secure 6-digit OTP using secrets."""
+        return f"{secrets.randbelow(900000) + 100000:06d}"
 
     @classmethod
     def can_send_otp(cls, email: str, purpose: str) -> tuple[bool, int]:
@@ -64,8 +67,6 @@ class OTPService:
         cache.set(key, data, timeout=cls.EXPIRY_SECONDS)
         cache.set(cooldown_key, time.time() + cls.COOLDOWN_SECONDS, timeout=cls.COOLDOWN_SECONDS)
 
-        # Send email
-        subject = ''
         if purpose == cls.PURPOSE_VERIFY_EMAIL:
             subject = '[LocalCraft] Xác thực tài khoản của bạn'
             message = (
@@ -92,19 +93,26 @@ class OTPService:
                 recipient_list=[email],
                 fail_silently=False,
             )
-            print(f"[OTP SERVICE] OTP sent successfully to: {email} (OTP: {otp})")
-        except Exception as e:
-            import logging
-            logging.getLogger(__name__).warning(f"[OTP SERVICE] SMTP send failed: {e}")
-            print(f"[OTP SERVICE] [WARNING] SMTP send failed ({e}). Fallback OTP: {otp}")
+            if getattr(settings, 'DEBUG', False):
+                logger.info("[OTP SERVICE] OTP sent to %s", email)
+        except Exception as exc:
+            logger.warning("[OTP SERVICE] SMTP send failed for %s: %s", email, exc)
 
         return True, "Mã OTP đã được gửi đến email của bạn."
 
     @classmethod
-    def verify_otp(cls, email: str, purpose: str, entered_otp: str) -> tuple[bool, str]:
+    def _remaining_ttl(cls, data: dict) -> int:
+        created_at = data.get('created_at')
+        if not created_at:
+            return cls.EXPIRY_SECONDS
+        elapsed = time.time() - float(created_at)
+        return max(1, int(cls.EXPIRY_SECONDS - elapsed))
+
+    @classmethod
+    def check_otp(cls, email: str, purpose: str, entered_otp: str, consume: bool = False) -> tuple[bool, str]:
         """
-        Validate OTP with attempt limits. If successful, invalidates OTP immediately.
-        Returns (is_valid, message).
+        Validate OTP with attempt limits and preserved remaining TTL.
+        When consume=True, deletes OTP immediately on match (single-use).
         """
         key = cls._get_key(email, purpose)
         data = cache.get(key)
@@ -112,16 +120,24 @@ class OTPService:
         if not data:
             return False, "Mã OTP đã hết hạn hoặc không tồn tại. Vui lòng yêu cầu mã mới."
 
-        if data['attempts'] >= cls.MAX_ATTEMPTS:
+        if data.get('attempts', 0) >= cls.MAX_ATTEMPTS:
             cache.delete(key)
             return False, "Bạn đã nhập sai mã quá số lần cho phép. Vui lòng yêu cầu mã OTP mới."
 
-        if str(data['otp']).strip() != str(entered_otp).strip():
-            data['attempts'] += 1
+        if not secrets.compare_digest(str(data.get('otp', '')).strip(), str(entered_otp).strip()):
+            data['attempts'] = data.get('attempts', 0) + 1
             remaining = cls.MAX_ATTEMPTS - data['attempts']
-            cache.set(key, data, timeout=cls.EXPIRY_SECONDS)
+            if remaining <= 0:
+                cache.delete(key)
+                return False, "Bạn đã nhập sai mã quá số lần cho phép. Vui lòng yêu cầu mã OTP mới."
+            cache.set(key, data, timeout=cls._remaining_ttl(data))
             return False, f"Mã OTP không chính xác. Bạn còn {remaining} lần thử."
 
-        # Valid OTP - delete to ensure single-use
-        cache.delete(key)
+        if consume:
+            cache.delete(key)
         return True, "Xác thực mã OTP thành công."
+
+    @classmethod
+    def verify_otp(cls, email: str, purpose: str, entered_otp: str) -> tuple[bool, str]:
+        """Validate and immediately consume OTP (single-use)."""
+        return cls.check_otp(email, purpose, entered_otp, consume=True)

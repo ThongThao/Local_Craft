@@ -11,6 +11,8 @@ from .models import User, Role, UserRole
 class UserSerializer(serializers.ModelSerializer):
     """Serializer for displaying User details and roles."""
     roles = serializers.SerializerMethodField()
+    managed_village_id = serializers.SerializerMethodField()
+    managed_village_status = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -25,17 +27,39 @@ class UserSerializer(serializers.ModelSerializer):
             'avatar_url',
             'status',
             'roles',
+            'managed_village_id',
+            'managed_village_status',
             'email_verified_at',
+            'password_changed_at',
+            'last_login',
             'created_at',
+            'updated_at',
         ]
-        read_only_fields = ['user_id', 'email', 'status', 'email_verified_at', 'created_at']
+        read_only_fields = [
+            'user_id',
+            'email',
+            'status',
+            'email_verified_at',
+            'password_changed_at',
+            'last_login',
+            'created_at',
+            'updated_at',
+        ]
 
     def get_roles(self, obj):
         return list(obj.user_roles.values_list('role__role_code', flat=True))
 
+    def get_managed_village_id(self, obj):
+        mv = getattr(obj, 'managed_village', None)
+        return mv.village_id if mv else None
+
+    def get_managed_village_status(self, obj):
+        mv = getattr(obj, 'managed_village', None)
+        return mv.status if mv else None
+
 
 class RegisterSerializer(serializers.Serializer):
-    """Validate registration payload."""
+    """Validate registration payload (TOURIST or CRAFT_VILLAGE account creation)."""
     email = serializers.EmailField(required=True)
     password = serializers.CharField(write_only=True, required=True, min_length=6)
     full_name = serializers.CharField(required=True, max_length=150)
@@ -56,16 +80,19 @@ class RegisterSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         normalized = value.strip().lower()
-        if User.objects.filter(email=normalized).exists():
+        existing = User.objects.filter(email=normalized).first()
+        if existing and (existing.email_verified_at is not None or existing.status != User.UserStatus.INACTIVE):
             raise serializers.ValidationError('Địa chỉ email này đã được sử dụng.')
         return normalized
 
     def validate_phone(self, value):
         if value:
             cleaned = value.strip()
-            if cleaned and User.objects.filter(phone=cleaned).exists():
-                raise serializers.ValidationError('Số điện thoại này đã được sử dụng.')
-            return cleaned
+            if cleaned:
+                existing = User.objects.filter(phone=cleaned).first()
+                if existing and (existing.email_verified_at is not None or existing.status != User.UserStatus.INACTIVE):
+                    raise serializers.ValidationError('Số điện thoại này đã được sử dụng.')
+            return cleaned or None
         return None
 
     def validate_gender(self, value):
@@ -74,8 +101,7 @@ class RegisterSerializer(serializers.Serializer):
         return str(value).upper()
 
     def validate_password(self, value):
-        if len(value) < 6:
-            raise serializers.ValidationError('Mật khẩu cần tối thiểu 6 ký tự.')
+        validate_password(value)
         return value
 
 
@@ -117,6 +143,9 @@ class LoginSerializer(serializers.Serializer):
                 'detail': 'Tài khoản chưa được xác thực email. Vui lòng nhập mã OTP để kích hoạt.'
             })
 
+        if user.status == User.UserStatus.INACTIVE:
+            raise serializers.ValidationError('Tài khoản của bạn hiện đang tạm ngưng hoạt động. Vui lòng liên hệ hỗ trợ.')
+
         attrs['user'] = user
         return attrs
 
@@ -137,15 +166,39 @@ class ResetPasswordSerializer(serializers.Serializer):
         return value
 
 
+class ChangePasswordSerializer(serializers.Serializer):
+    """Validate authenticated password change payload."""
+    current_password = serializers.CharField(write_only=True, required=True)
+    new_password = serializers.CharField(write_only=True, required=True, min_length=8)
+
+    def validate_new_password(self, value):
+        validate_password(value)
+        return value
+
+
 class UpdateProfileSerializer(serializers.ModelSerializer):
     """Update profile fields."""
     class Meta:
         model = User
         fields = ['full_name', 'phone', 'gender', 'birth_date', 'address', 'avatar_url']
 
+    def validate_avatar_url(self, value):
+        if value is None:
+            return None
+        cleaned = str(value).strip()
+        if not cleaned:
+            return None
+        if not (cleaned.startswith('https://') or cleaned.startswith('http://')):
+            raise serializers.ValidationError('Đường dẫn ảnh đại diện không hợp lệ (chỉ chấp nhận http/https).')
+        return cleaned
+
     def validate_phone(self, value):
-        if value:
-            user = self.instance
-            if User.objects.filter(phone=value).exclude(user_id=user.user_id).exists():
-                raise serializers.ValidationError('Số điện thoại này đã được sử dụng bởi tài khoản khác.')
-        return value
+        if value is None:
+            return None
+        cleaned = str(value).strip()
+        if not cleaned:
+            return None
+        user = self.instance
+        if User.objects.filter(phone=cleaned).exclude(user_id=user.user_id).exists():
+            raise serializers.ValidationError('Số điện thoại này đã được sử dụng bởi tài khoản khác.')
+        return cleaned

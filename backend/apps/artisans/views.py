@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework import generics, permissions, status
 # pyrefly: ignore [missing-import]
 from apps.common.responses import api_success, api_error
@@ -22,22 +23,34 @@ class ArtisanListView(generics.ListCreateAPIView):
     def get_queryset(self):
         qs = ArtisanProfile.objects.select_related('village').prefetch_related('products', 'workshops')
 
-        # If tourist or anonymous, only show APPROVED
+        # Scope unapproved artisans strictly to Admin or the owning Craft Village manager
         user = self.request.user
-        is_manager_or_admin = (
-            user and user.is_authenticated and
-            (user_has_role(user, 'ADMIN') or user_has_role(user, 'CRAFT_VILLAGE'))
-        )
-        if not is_manager_or_admin:
+        if user and user.is_authenticated and user_has_role(user, 'ADMIN'):
+            pass
+        elif user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE'):
+            managed_village = getattr(user, 'managed_village', None)
+            if managed_village:
+                qs = qs.filter(
+                    Q(verification_status=ArtisanProfile.VerificationStatus.APPROVED)
+                    | Q(village_id=managed_village.village_id)
+                )
+            else:
+                qs = qs.filter(verification_status=ArtisanProfile.VerificationStatus.APPROVED)
+        else:
             qs = qs.filter(verification_status=ArtisanProfile.VerificationStatus.APPROVED)
 
         village_id = self.request.query_params.get('village_id')
-        if village_id:
-            qs = qs.filter(village_id=village_id)
+        if village_id and str(village_id).isdigit():
+            qs = qs.filter(village_id=int(village_id))
 
         search = self.request.query_params.get('search')
         if search:
-            qs = qs.filter(display_name__icontains=search)
+            qs = qs.filter(
+                Q(display_name__icontains=search)
+                | Q(bio__icontains=search)
+                | Q(village__village_name__icontains=search)
+                | Q(village__province__icontains=search)
+            )
 
         return qs.order_by('-experience_years')
 
@@ -75,7 +88,19 @@ class ArtisanDetailView(generics.RetrieveUpdateDestroyAPIView):
     PUT/PATCH /api/v1/artisans/<id>/ - Update artisan (Village Manager of this village or Admin)
     DELETE /api/v1/artisans/<id>/ - Delete artisan (Village Manager of this village or Admin)
     """
-    queryset = ArtisanProfile.objects.select_related('village')
+    def get_queryset(self):
+        qs = ArtisanProfile.objects.select_related('village')
+        user = self.request.user
+        if user and user.is_authenticated and user_has_role(user, 'ADMIN'):
+            return qs
+        if user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE'):
+            managed_village = getattr(user, 'managed_village', None)
+            if managed_village:
+                return qs.filter(
+                    Q(verification_status=ArtisanProfile.VerificationStatus.APPROVED)
+                    | Q(village_id=managed_village.village_id)
+                )
+        return qs.filter(verification_status=ArtisanProfile.VerificationStatus.APPROVED)
     serializer_class = ArtisanProfileDetailSerializer
 
     def get_permissions(self):

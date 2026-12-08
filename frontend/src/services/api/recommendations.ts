@@ -6,9 +6,14 @@ export interface FavoriteItemDto {
   target_id: number;
   target_data?: {
     title: string;
+    slug?: string;
     image?: string;
     price?: string;
     province?: string;
+    district?: string;
+    village_name?: string;
+    category_name?: string;
+    duration_minutes?: number;
   };
   created_at: string;
 }
@@ -36,12 +41,12 @@ export interface RecommendationResponse {
 
 export interface UserPreferencesDto {
   preference_id?: number;
-  preferred_categories?: string[];
-  preferred_activities?: string[];
-  preferred_provinces?: string[];
-  min_budget?: string;
-  max_budget?: string;
-  preferred_language?: string;
+  preferred_categories?: string[] | null;
+  preferred_activities?: string[] | null;
+  preferred_provinces?: string[] | null;
+  min_budget?: string | null;
+  max_budget?: string | null;
+  preferred_language?: string | null;
 }
 
 export const recommendationsApi = {

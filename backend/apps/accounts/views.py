@@ -20,9 +20,20 @@ from .serializers import (
     UserSerializer,
     ForgotPasswordSerializer,
     ResetPasswordSerializer,
+    ChangePasswordSerializer,
     UpdateProfileSerializer,
 )
 from .services.otp_service import OTPService
+
+
+def _revoke_all_user_tokens(user: User):
+    """Blacklist all active JWT refresh tokens for a user (e.g., on password change/reset)."""
+    try:
+        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+        for token in OutstandingToken.objects.filter(user=user):
+            BlacklistedToken.objects.get_or_create(token=token)
+    except Exception:
+        pass
 
 
 def get_tokens_for_user(user):
@@ -53,40 +64,81 @@ class RegisterView(APIView):
         phone = data.get('phone')
         gender = data.get('gender', User.Gender.OTHER)
 
+        requested_role = data.get('role', 'TOURIST')
+
         with transaction.atomic():
-            # Create user in unverified status
-            user = User.objects.create(
+            # Reuse unverified INACTIVE account if user previously closed browser before OTP
+            existing_unverified = User.objects.filter(
                 email=email,
-                full_name=full_name,
-                phone=phone,
-                gender=gender,
-                birth_date=data.get('birth_date'),
+                email_verified_at__isnull=True,
                 status=User.UserStatus.INACTIVE,
-                email_verified_at=None,
-            )
-            user.set_password(password)
-            user.save()
+            ).first()
+            if phone:
+                # Release phone held by another abandoned unverified account
+                User.objects.filter(
+                    phone=phone,
+                    email_verified_at__isnull=True,
+                    status=User.UserStatus.INACTIVE,
+                ).exclude(email=email).update(phone=None)
 
-            # Assign role (default TOURIST or requested CRAFT_VILLAGE, never ADMIN)
-            role_code = data.get('role', 'TOURIST')
-            if role_code not in ['TOURIST', 'CRAFT_VILLAGE']:
-                role_code = 'TOURIST'
+            if existing_unverified:
+                user = existing_unverified
+                user.full_name = full_name
+                user.phone = phone
+                user.gender = gender
+                user.birth_date = data.get('birth_date')
+                user.set_password(password)
+                user.save()
+            else:
+                user = User.objects.create(
+                    email=email,
+                    full_name=full_name,
+                    phone=phone,
+                    gender=gender,
+                    birth_date=data.get('birth_date'),
+                    status=User.UserStatus.INACTIVE,
+                    email_verified_at=None,
+                )
+                user.set_password(password)
+                user.save()
 
-            role_obj, _ = Role.objects.get_or_create(
-                role_code=role_code,
-                defaults={
-                    'role_name': 'Du khách' if role_code == 'TOURIST' else 'Làng nghề',
-                    'description': 'Khách du lịch trải nghiệm' if role_code == 'TOURIST' else 'Tài khoản quản lý làng nghề',
-                }
-            )
-            UserRole.objects.create(user=user, role=role_obj)
+            # Assign chosen public role (TOURIST or CRAFT_VILLAGE).
+            # CRAFT_VILLAGE users then complete village onboarding, saving directly into
+            # craft_villages with status=PENDING for Admin review.
+            if requested_role == Role.RoleCode.CRAFT_VILLAGE:
+                role_obj, _ = Role.objects.get_or_create(
+                    role_code=Role.RoleCode.CRAFT_VILLAGE,
+                    defaults={
+                        'role_name': 'Làng nghề',
+                        'description': 'Tài khoản đại diện quản lý làng nghề',
+                    },
+                )
+            else:
+                role_obj, _ = Role.objects.get_or_create(
+                    role_code=Role.RoleCode.TOURIST,
+                    defaults={
+                        'role_name': 'Du khách',
+                        'description': 'Khách du lịch trải nghiệm',
+                    },
+                )
+            UserRole.objects.update_or_create(user=user, defaults={'role': role_obj})
 
         # Generate & send OTP
-        success, msg = OTPService.create_and_send_otp(email, OTPService.PURPOSE_VERIFY_EMAIL, full_name)
+        OTPService.create_and_send_otp(email, OTPService.PURPOSE_VERIFY_EMAIL, full_name)
+
+        resp_data = {
+            'email': email,
+            'requires_verification': True,
+            'requested_role': requested_role,
+        }
 
         return api_success(
-            data={'email': email, 'requires_verification': True},
-            message='Đăng ký tài khoản thành công! Mã OTP xác thực đã được gửi đến email của bạn.',
+            data=resp_data,
+            message=(
+                'Đăng ký tài khoản Làng nghề thành công! Vui lòng xác thực OTP qua email để tiếp tục hoàn thiện hồ sơ Làng nghề.'
+                if requested_role == Role.RoleCode.CRAFT_VILLAGE
+                else 'Đăng ký tài khoản thành công! Mã OTP xác thực đã được gửi đến email của bạn.'
+            ),
             status_code=201
         )
 
@@ -115,9 +167,25 @@ class VerifyEmailView(APIView):
         except User.DoesNotExist:
             return api_error(message='Không tìm thấy tài khoản với email này.', status_code=404)
 
-        user.email_verified_at = timezone.now()
+        if user.status == User.UserStatus.SUSPENDED:
+            return api_error(message='Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ hỗ trợ.', status_code=403)
+
+        now = timezone.now()
+        user.email_verified_at = now
         user.status = User.UserStatus.ACTIVE
-        user.save(update_fields=['email_verified_at', 'status'])
+        user.last_login = now
+        user.save(update_fields=['email_verified_at', 'status', 'last_login'])
+
+        # pyrefly: ignore[missing-import]
+        from apps.notifications.services import notify_user
+        notify_user(
+            user,
+            notification_type='WELCOME',
+            title='Chào mừng bạn đến với LocalCraft!',
+            message=f'Tài khoản {user.full_name} đã được kích hoạt thành công. Chúc bạn có những trải nghiệm làng nghề đáng nhớ!',
+            target_type='PROFILE',
+            target_id=user.user_id,
+        )
 
         tokens = get_tokens_for_user(user)
         user_data = UserSerializer(user).data
@@ -262,6 +330,71 @@ class ForgotPasswordView(APIView):
         return api_success(message='Nếu email tồn tại trong hệ thống, mã OTP đã được gửi đến hộp thư của bạn.')
 
 
+class VerifyResetOTPView(APIView):
+    """
+    POST /api/v1/auth/verify-reset-otp/
+    Validate reset-password OTP without consuming it yet so ResetPasswordView can consume it.
+    """
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = VerifyEmailSerializer(data=request.data)
+        if not serializer.is_valid():
+            return api_error(message='Dữ liệu xác thực không hợp lệ', errors=serializer.errors, status_code=400)
+
+        email = serializer.validated_data['email'].strip().lower()
+        otp = serializer.validated_data['otp'].strip()
+
+        is_valid, msg = OTPService.check_otp(email, OTPService.PURPOSE_RESET_PASSWORD, otp, consume=False)
+        if not is_valid:
+            return api_error(message=msg, status_code=400)
+
+        return api_success(message='Xác thực mã OTP thành công! Vui lòng nhập mật khẩu mới.')
+
+
+class ChangePasswordView(APIView):
+    """
+    POST /api/v1/auth/change-password/
+    Change password for an authenticated user after verifying current_password.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data)
+        if not serializer.is_valid():
+            return api_error(message='Dữ liệu đổi mật khẩu không hợp lệ', errors=serializer.errors, status_code=400)
+
+        user = request.user
+        if not user.check_password(serializer.validated_data['current_password']):
+            return api_error(message='Mật khẩu hiện tại không chính xác.', status_code=400)
+
+        if serializer.validated_data['current_password'] == serializer.validated_data['new_password']:
+            return api_error(message='Mật khẩu mới phải khác mật khẩu hiện tại.', status_code=400)
+
+        user.set_password(serializer.validated_data['new_password'])
+        user.password_changed_at = timezone.now()
+        user.save(update_fields=['password', 'password_changed_at'])
+        _revoke_all_user_tokens(user)
+        new_tokens = get_tokens_for_user(user)
+        # pyrefly: ignore[missing-import]
+        from apps.notifications.services import notify_user
+        notify_user(
+            user,
+            notification_type='PASSWORD_CHANGED',
+            title='Mật khẩu tài khoản vừa được thay đổi',
+            message='Mật khẩu của bạn vừa được cập nhật thành công và các phiên đăng nhập trên thiết bị khác đã được đăng xuất.',
+            target_type='PROFILE',
+            target_id=user.user_id,
+        )
+        return api_success(
+            data={
+                'password_changed_at': user.password_changed_at.isoformat(),
+                'tokens': new_tokens,
+            },
+            message='Đổi mật khẩu thành công!',
+        )
+
+
 class ResetPasswordView(APIView):
     """
     POST /api/v1/auth/reset-password/
@@ -287,7 +420,19 @@ class ResetPasswordView(APIView):
             return api_error(message='Không tìm thấy tài khoản.', status_code=404)
 
         user.set_password(new_password)
-        user.save(update_fields=['password'])
+        user.password_changed_at = timezone.now()
+        user.save(update_fields=['password', 'password_changed_at'])
+        _revoke_all_user_tokens(user)
+        # pyrefly: ignore[missing-import]
+        from apps.notifications.services import notify_user
+        notify_user(
+            user,
+            notification_type='PASSWORD_CHANGED',
+            title='Đặt lại mật khẩu thành công',
+            message='Mật khẩu tài khoản LocalCraft của bạn vừa được đặt lại và các phiên đăng nhập cũ đã bị thu hồi.',
+            target_type='PROFILE',
+            target_id=user.user_id,
+        )
 
         return api_success(message='Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.')
 
