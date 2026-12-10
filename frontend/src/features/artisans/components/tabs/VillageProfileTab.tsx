@@ -434,7 +434,7 @@ export const VillageProfileTab: React.FC<VillageProfileTabProps> = ({
     return (
       <div className="artisan-tab-pane village-profile-pane">
         <div className="v02-loading-container">
-          <span className="btn-spinner" style={{ width: 32, height: 32, borderWidth: 3 }} />
+          <span className="btn-spinner ap-u-295" />
           <p>Đang tải thông tin hồ sơ làng nghề...</p>
         </div>
       </div>
@@ -469,8 +469,8 @@ export const VillageProfileTab: React.FC<VillageProfileTabProps> = ({
         <div className="header-info-left">
           <div className="header-badge-row">
             <span className="village-heritage-pill">HỒ SƠ LÀNG NGHỀ</span>
-            <span className={formData.status === 'ACTIVE' ? 'saved-status-pill' : 'unsaved-badge-pill'} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <span className={`status-dot ${formData.status === 'ACTIVE' ? 'green' : 'amber'}`} style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: formData.status === 'ACTIVE' ? '#10B981' : '#F59E0B' }} />
+            <span className={`${formData.status === 'ACTIVE' ? 'saved-status-pill' : 'unsaved-badge-pill'} ap-u-123`}>
+              <span className={`status-dot ${formData.status === 'ACTIVE' ? 'green' : 'amber'} ap-u-294`} style={{ backgroundColor: formData.status === 'ACTIVE' ? '#10B981' : '#F59E0B' }} />
               <span>{formData.status === 'ACTIVE' ? 'ĐANG HOẠT ĐỘNG' : 'TẠM DỪNG'}</span>
             </span>
           </div>

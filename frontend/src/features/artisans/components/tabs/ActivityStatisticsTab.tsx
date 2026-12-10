@@ -576,7 +576,7 @@ export const ActivityStatisticsTab: React.FC<ActivityStatisticsTabProps> = ({
       {error && !isLoading && (
         <div className="v17-error-banner">
           <div className="v17-error-content">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+            <svg className="ap-flex-shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
               <line x1="12" y1="9" x2="12" y2="13" />
               <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -826,7 +826,7 @@ export const ActivityStatisticsTab: React.FC<ActivityStatisticsTabProps> = ({
                       Tổng ngày: <strong>{formatCurrency(hoveredPoint.total_revenue)}</strong>
                     </div>
                     {hoveredPoint.total_revenue === 0 && (
-                      <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', marginTop: '2px' }}>
+                      <div className="ap-u-187">
                         (Không phát sinh doanh thu)
                       </div>
                     )}
@@ -839,7 +839,7 @@ export const ActivityStatisticsTab: React.FC<ActivityStatisticsTabProps> = ({
                       Tổng giao dịch: <strong>{hoveredPoint.orders_count + hoveredPoint.bookings_count}</strong>
                     </div>
                     {(hoveredPoint.orders_count + hoveredPoint.bookings_count) === 0 && (
-                      <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', marginTop: '2px' }}>
+                      <div className="ap-u-187">
                         (Không phát sinh giao dịch)
                       </div>
                     )}
@@ -907,15 +907,13 @@ export const ActivityStatisticsTab: React.FC<ActivityStatisticsTabProps> = ({
                               {/* Only product revenue */}
                               {productVal > 0 && workshopVal === 0 && (
                                 <div
-                                  className="v17-bar-segment-product"
-                                  style={{ height: '100%', borderRadius: '4px 4px 0 0' }}
+                                  className="v17-bar-segment-product ap-u-186"
                                 />
                               )}
                               {/* Only workshop revenue */}
                               {workshopVal > 0 && productVal === 0 && (
                                 <div
-                                  className="v17-bar-segment-workshop"
-                                  style={{ height: '100%', borderRadius: '4px 4px 0 0' }}
+                                  className="v17-bar-segment-workshop ap-u-186"
                                 />
                               )}
                               {/* Stacked both product and workshop */}
@@ -926,11 +924,8 @@ export const ActivityStatisticsTab: React.FC<ActivityStatisticsTabProps> = ({
                                     style={{ height: `${Math.round(pRatio * 100)}%` }}
                                   />
                                   <div
-                                    className="v17-bar-segment-workshop"
-                                    style={{
-                                      height: `${100 - Math.round(pRatio * 100)}%`,
-                                      borderRadius: '4px 4px 0 0',
-                                    }}
+                                    className="v17-bar-segment-workshop ap-border-radius-4px-4px-0-0"
+                                    style={{ height: `${100 - Math.round(pRatio * 100)}%` }}
                                   />
                                 </>
                               )}

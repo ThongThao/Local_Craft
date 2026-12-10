@@ -290,8 +290,8 @@ export const VillageLocationMap: React.FC<VillageLocationMapProps> = ({
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
           <div>
-            <h4 style={{ margin: 0, fontSize: '13px', color: '#991B1B' }}>Lỗi hiển thị bản đồ</h4>
-            <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#6B7280' }}>{mapError}</p>
+            <h4 className="ap-u-283">Lỗi hiển thị bản đồ</h4>
+            <p className="ap-u-282">{mapError}</p>
           </div>
         </div>
       ) : (
@@ -309,7 +309,7 @@ export const VillageLocationMap: React.FC<VillageLocationMapProps> = ({
           {!isMapReady && (
             <div className="map-skeleton-overlay">
               <span className="pulse-ring" />
-              <span style={{ fontSize: '13px', color: '#4B5563', fontWeight: 500 }}>
+              <span className="ap-u-281">
                 Đang tải bản đồ vệ tinh / địa hình...
               </span>
             </div>
@@ -419,8 +419,8 @@ export const VillageLocationMap: React.FC<VillageLocationMapProps> = ({
         </div>
       )}
 
-      <p className="map-note-text" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}>
+      <p className="map-note-text ap-u-280">
+        <svg className="ap-u-023" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M9 18h6" />
           <path d="M10 22h4" />
           <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />

@@ -402,19 +402,8 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
     };
     const c = config[st] || config.DRAFT;
     return (
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '4px',
-          padding: '2px 8px',
-          borderRadius: '999px',
-          fontSize: '11px',
-          fontWeight: 700,
-          background: c.bg,
-          color: c.color,
-          border: `1px solid ${c.border}`,
-        }}
+      <span className="ap-u-041"
+        style={{ background: c.bg, color: c.color, border: `1px solid ${c.border}` }}
       >
         ● {c.label}
       </span>
@@ -431,8 +420,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
       aria-modal="true"
     >
       <div
-        className="v06-form-modal-box"
-        style={{ maxWidth: '980px' }}
+        className="v06-form-modal-box ap-max-width-980px"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="v06-modal-form-wrapper">
@@ -475,7 +463,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
             {/* General Error Banner */}
             {generalError && (
               <div className="v06-rejection-banner" role="alert">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon" style={{ flexShrink: 0 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon ap-flex-shrink-0">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                   <line x1="12" y1="9" x2="12" y2="13" />
                   <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -490,7 +478,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
             {/* Rejection Alert if status === 'REJECTED' */}
             {isEditMode && initialData?.status === 'REJECTED' && (
               <div className="v06-rejection-banner" role="alert">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon" style={{ flexShrink: 0 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon ap-flex-shrink-0">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="15" y1="9" x2="9" y2="15" />
                   <line x1="9" y1="9" x2="15" y2="15" />
@@ -507,13 +495,13 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
             {/* Pending Notice Banner if status === 'PENDING' */}
             {isEditMode && initialData?.status === 'PENDING' && (
               <div className="v06-pending-banner">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}>
+                <svg className="ap-u-023" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
                 <div>
                   <strong>Workshop đang trong quá trình xét duyệt của Ban quản trị.</strong>
-                  <span style={{ display: 'block', fontSize: '12px', marginTop: '2px' }}>
+                  <span className="ap-u-027">
                     Bạn vẫn có thể bổ sung hoặc cập nhật thông tin nếu cần thiết.
                   </span>
                 </div>
@@ -522,12 +510,12 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
 
             {/* Auxiliary Data Loading Notice */}
             {isLoadingAux && (
-              <div style={{ textAlign: 'center', padding: '6px 0', color: '#5C6F68', fontSize: '12.5px' }}>
+              <div className="ap-u-040">
                 Đang đồng bộ danh mục nghề thủ công và hồ sơ nghệ nhân làng nghề...
               </div>
             )}
             {auxError && (
-              <div style={{ color: '#DC2626', fontSize: '12px', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div className="ap-u-039">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                   <line x1="12" y1="9" x2="12" y2="13" />
@@ -549,7 +537,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                     </label>
                   </div>
 
-                  <div className="v06-image-card" style={{ height: '340px' }}>
+                  <div className="v06-image-card ap-height-340px">
                     {coverImageUrl ? (
                       <img
                         src={coverImageUrl}
@@ -562,15 +550,15 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                       />
                     ) : (
                       <div className="v06-empty-preview">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8C9691" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v06-empty-preview-icon" style={{ marginBottom: '4px' }}>
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8C9691" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v06-empty-preview-icon ap-margin-bottom-4px">
                           <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
                           <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
                           <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
                           <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
                           <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C21.437 6.2 17.2 2 12 2z" />
                         </svg>
-                        <span style={{ fontWeight: 600 }}>Chưa có ảnh đại diện</span>
-                        <small style={{ color: '#8C9691' }}>Khuyến nghị tỷ lệ 16:9 hoặc 4:3</small>
+                        <span className="ap-font-weight-600">Chưa có ảnh đại diện</span>
+                        <small className="ap-color-8c9691">Khuyến nghị tỷ lệ 16:9 hoặc 4:3</small>
                       </div>
                     )}
                   </div>
@@ -586,7 +574,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                           setUploadError(null);
                         }}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                        <svg className="ap-margin-right-6px" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                         </svg>
                         Tải ảnh từ máy
@@ -599,7 +587,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                           setUploadError(null);
                         }}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                        <svg className="ap-margin-right-6px" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                         </svg>
@@ -609,11 +597,10 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
 
                     {uploadMode === 'file' ? (
                       <div>
-                        <input
+                        <input className="ap-display-none"
                           ref={fileInputRef}
                           type="file"
                           accept="image/png,image/jpeg,image/webp,image/jpg"
-                          style={{ display: 'none' }}
                           onChange={handleFileChange}
                         />
                         <div
@@ -625,18 +612,9 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                         >
                           {isUploading ? (
                             <>
-                              <span
-                                style={{
-                                  display: 'inline-block',
-                                  width: '18px',
-                                  height: '18px',
-                                  border: '2px solid rgba(152, 70, 40, 0.3)',
-                                  borderTopColor: '#984628',
-                                  borderRadius: '50%',
-                                  animation: 'spin 0.8s linear infinite',
-                                }}
+                              <span className="ap-u-019"
                               />
-                              <span style={{ fontSize: '13px', color: '#984628' }}>
+                              <span className="ap-u-018">
                                 Đang tải lên Cloudinary...
                               </span>
                             </>
@@ -648,8 +626,8 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                                 <line x1="12" y1="3" x2="12" y2="15" />
                               </svg>
                               <div>
-                                <span style={{ fontWeight: 600, color: '#002720' }}>Bấm chọn tệp ảnh</span>
-                                <span style={{ display: 'block', fontSize: '11px', color: '#8C9691', marginTop: '2px' }}>
+                                <span className="ap-u-017">Bấm chọn tệp ảnh</span>
+                                <span className="ap-u-016">
                                   PNG, JPG, WEBP tối đa 5MB
                                 </span>
                               </div>
@@ -658,7 +636,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <div className="v06-form-group" style={{ margin: 0 }}>
+                      <div className="v06-form-group ap-margin-0">
                         <input
                           type="url"
                           className="v06-input"
@@ -674,7 +652,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
 
                     {uploadError && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -684,7 +662,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                     )}
                     {formErrors.cover_image_url && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -700,7 +678,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                         onClick={handleRemoveImage}
                         title="Xóa ảnh đại diện"
                       >
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
+                        <svg className="ap-margin-right-4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                           <line x1="18" y1="6" x2="6" y2="18" />
                           <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
@@ -721,7 +699,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                   </div>
                   <div className="v06-workshop-summary-meta">
                     <span className="v06-workshop-summary-meta-item">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px', verticalAlign: '-2px' }}>
+                      <svg className="ap-u-038" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="12" cy="12" r="10" />
                         <polyline points="12 6 12 12 16 14" />
                       </svg>
@@ -729,7 +707,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                     </span>
                     <span>•</span>
                     <span className="v06-workshop-summary-meta-item">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px', verticalAlign: '-2px' }}>
+                      <svg className="ap-u-038" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                         <circle cx="9" cy="7" r="4" />
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -738,8 +716,8 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                       Tối thiểu: <strong>{minParticipants || 1} khách</strong>
                     </span>
                   </div>
-                  <div className="v06-workshop-summary-note" style={{ display: 'flex', gap: '6px', alignItems: 'flex-start' }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#984628" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginTop: '2px', flexShrink: 0 }}>
+                  <div className="v06-workshop-summary-note ap-u-037">
+                    <svg className="ap-u-036" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#984628" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                       <circle cx="12" cy="10" r="3" />
                     </svg>
@@ -780,7 +758,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                   />
                   {formErrors.workshop_name && (
                     <div className="v06-field-error">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -821,7 +799,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                     </select>
                     {formErrors.category && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -855,7 +833,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                     </select>
                     {formErrors.artisan && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -889,7 +867,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                   />
                   {formErrors.description && (
                     <div className="v06-field-error">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -933,7 +911,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                     />
                     {formErrors.duration_minutes && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -968,7 +946,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                     </div>
                     {formErrors.price_per_person && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -1000,7 +978,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                     />
                     {formErrors.min_participants && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -1038,7 +1016,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
                   />
                   {formErrors.location_address && (
                     <div className="v06-field-error">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -1089,7 +1067,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
 
           {/* 3. Modal Sticky Footer */}
           <div className="v06-modal-footer">
-            <div style={{ marginRight: 'auto', fontSize: '12px', color: '#5C6F68' }}>
+            <div className="ap-u-035">
               * Workshop sẽ được gửi đến Ban quản trị thẩm định trước khi công khai.
             </div>
 
@@ -1135,16 +1113,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
               >
                 {isSubmitting ? (
                   <>
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        width: '16px',
-                        height: '16px',
-                        border: '2px solid rgba(250, 248, 245, 0.3)',
-                        borderTopColor: '#FAF8F5',
-                        borderRadius: '50%',
-                        animation: 'spin 0.8s linear infinite',
-                      }}
+                    <span className="ap-u-034"
                     />
                     <span>Đang gửi...</span>
                   </>
@@ -1165,15 +1134,14 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
       {/* 4. Dirty Confirmation Alert Modal */}
       {showDirtyConfirm && (
         <div
-          className="artisan-modal-overlay"
-          style={{ zIndex: 10001, background: 'rgba(0, 39, 32, 0.75)' }}
+          className="artisan-modal-overlay ap-u-033"
           onClick={() => setShowDirtyConfirm(false)}
         >
           <div
             className="v03-delete-modal-box"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="v03-delete-icon" style={{ background: '#FEF2F2', color: '#DC2626' }}>
+            <div className="v03-delete-icon ap-u-032">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                 <line x1="12" y1="9" x2="12" y2="13" />
@@ -1196,8 +1164,7 @@ export const AddWorkshopModal: React.FC<AddWorkshopModalProps> = ({
               </button>
               <button
                 type="button"
-                className="v06-btn-submit"
-                style={{ background: '#DC2626', borderColor: '#DC2626', flex: 1, justifyContent: 'center' }}
+                className="v06-btn-submit ap-u-031"
                 onClick={() => {
                   setShowDirtyConfirm(false);
                   setIsDirty(false);

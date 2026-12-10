@@ -53,15 +53,14 @@ export const ArtisanShowcaseGrid: React.FC<ArtisanShowcaseGridProps> = ({
 
       {/* 4 Cards Grid or Empty State */}
       {products.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '36px 20px', background: '#FAF8F5', borderRadius: '16px', border: '1px dashed #D5CEBF' }}>
-          <p style={{ margin: '0 0 12px 0', fontSize: '13.5px', color: '#5C6F68', fontWeight: 600 }}>
+        <div className="ap-u-013">
+          <p className="ap-u-012">
             Cơ sở làng nghề chưa có sản phẩm nào được công khai
           </p>
           <button
             type="button"
-            className="artisan-primary-btn"
+            className="artisan-primary-btn ap-margin-0-auto"
             onClick={onManageAll}
-            style={{ margin: '0 auto' }}
           >
             Đến trang quản lý sản phẩm
           </button>

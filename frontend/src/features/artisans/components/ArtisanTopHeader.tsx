@@ -181,10 +181,9 @@ export const ArtisanTopHeader: React.FC<ArtisanTopHeaderProps> = ({
             </div>
             <div className="artisan-v2-user-avatar">
               {userAvatar ? (
-                <img
+                <img className="ap-u-014"
                   src={userAvatar}
                   alt={userName}
-                  style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
                 />
               ) : (
                 <span>{avatarChar}</span>

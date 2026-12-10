@@ -85,7 +85,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
             className={`subtab-switch-btn ${activeSubTab === 'orders' ? 'active' : ''}`}
             onClick={() => handleSubTabChange('orders')}
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+            <svg className="ap-margin-right-6px" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8 3h8l1 4H7l1-4z" />
               <path d="M7 7c-2.5 3-3 8 0 12h10c3-4 2.5-9 0-12" />
               <path d="M10 21v1h4v-1" />
@@ -97,7 +97,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
             className={`subtab-switch-btn ${activeSubTab === 'bookings' ? 'active' : ''}`}
             onClick={() => handleSubTabChange('bookings')}
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+            <svg className="ap-margin-right-6px" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="2" y="6" width="20" height="12" rx="2" />
               <line x1="6" y1="12" x2="6.01" y2="12" />
               <line x1="10" y1="12" x2="14" y2="12" />
@@ -173,7 +173,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
                 <th>Tổng Tiền</th>
                 <th>Phương Thức</th>
                 <th>Trạng Thái</th>
-                <th style={{ textAlign: 'right' }}>Thao Tác Xử Lý</th>
+                <th className="ap-text-align-right">Thao Tác Xử Lý</th>
               </tr>
             </thead>
             <tbody>
@@ -183,7 +183,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
                     <div className="table-order-code">{o.orderId}</div>
                     <div className="table-order-date">{o.orderDate}</div>
                     {o.isCustomOrder && (
-                      <span className="table-custom-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                      <span className="table-custom-tag ap-u-120">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="none">
                           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                         </svg>
@@ -207,7 +207,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
                     <span className="payment-method-tag">{o.paymentMethod}</span>
                   </td>
                   <td>{getStatusBadge(o.status)}</td>
-                  <td style={{ textAlign: 'right' }}>
+                  <td className="ap-text-align-right">
                     <div className="table-actions-inline">
                       {o.status === 'PENDING' && (
                         <button
@@ -237,7 +237,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
                         </button>
                       )}
                       {o.status === 'COMPLETED' && (
-                        <span className="table-completed-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <span className="table-completed-label ap-u-119">
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="20 6 9 17 4 12" />
                           </svg>
@@ -274,7 +274,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
                 <th>Tổng Vé</th>
                 <th>Mã QR Check-in</th>
                 <th>Trạng Thái</th>
-                <th style={{ textAlign: 'right' }}>Thao Tác</th>
+                <th className="ap-text-align-right">Thao Tác</th>
               </tr>
             </thead>
             <tbody>
@@ -287,7 +287,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
                     <div className="table-customer-name">{b.guestName}</div>
                     <div className="table-customer-phone">{b.guestPhone}</div>
                     {b.specialNote && (
-                      <div className="table-booking-note" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <div className="table-booking-note ap-u-205">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                           <polyline points="14 2 14 8 20 8" />
@@ -300,7 +300,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
                   </td>
                   <td>
                     <div className="table-product-title">{b.workshopTitle}</div>
-                    <div className="table-booking-time" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <div className="table-booking-time ap-u-119">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="12" cy="12" r="10" />
                         <polyline points="12 6 12 12 16 14" />
@@ -324,13 +324,12 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
                       {b.status === 'CHECKED_IN' ? 'Đã Vào Lớp' : 'Đã Xác Nhận'}
                     </span>
                   </td>
-                  <td style={{ textAlign: 'right' }}>
+                  <td className="ap-text-align-right">
                     {b.status === 'CONFIRMED' ? (
                       <button
                         type="button"
-                        className="table-btn-action checkin"
+                        className="table-btn-action checkin ap-u-119"
                         onClick={() => onCheckInBooking(b.bookingId)}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                       >
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                           <polyline points="20 6 9 17 4 12" />
@@ -338,7 +337,7 @@ export const OrdersBookingsTab: React.FC<OrdersBookingsTabProps> = ({
                         <span>Quét QR Check-in</span>
                       </button>
                     ) : (
-                      <span className="table-completed-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <span className="table-completed-label ap-u-119">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                           <polyline points="20 6 9 17 4 12" />
                         </svg>

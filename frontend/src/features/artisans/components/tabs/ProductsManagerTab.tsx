@@ -445,7 +445,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
 
         {/* Rejected (Bị từ chối) */}
         <div className="v03-kpi-card">
-          <div className="v03-kpi-icon closed" style={{ backgroundColor: '#fee2e2', color: '#dc2626' }}>
+          <div className="v03-kpi-icon closed ap-u-194">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="15" y1="9" x2="9" y2="15" />
@@ -454,15 +454,15 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Bị từ chối</span>
-            <div className="v03-kpi-value" style={{ color: '#dc2626' }}>{summary ? summary.rejected : '—'}</div>
+            <div className="v03-kpi-value ap-color-dc2626">{summary ? summary.rejected : '—'}</div>
             <span className="v03-kpi-sub">Cần bổ sung/sửa đổi thông tin</span>
           </div>
         </div>
       </div>
 
       {/* 3. Search & Filter Bar */}
-      <div className="v03-filter-card" style={{ flexWrap: 'wrap', gap: '12px' }}>
-        <div className="v03-search-wrapper" style={{ minWidth: '240px', flex: '1 1 240px' }}>
+      <div className="v03-filter-card ap-u-225">
+        <div className="v03-search-wrapper ap-u-224">
           <svg className="v03-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -489,7 +489,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
           )}
         </div>
 
-        <div className="v03-filter-controls" style={{ flexWrap: 'wrap', gap: '10px' }}>
+        <div className="v03-filter-controls ap-u-223">
           {/* Approval Filter Dropdown */}
           <div className="v03-filter-group">
             <label className="v03-filter-label">Duyệt:</label>
@@ -615,86 +615,75 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
       {isLoading ? (
         /* Loading Skeleton */
         <div className="v03-table-card">
-          <div className="v03-skeleton-table" style={{ padding: '24px' }}>
+          <div className="v03-skeleton-table ap-padding-24px">
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className="v03-skeleton-row"
-                style={{
-                  height: '56px',
-                  background: 'linear-gradient(90deg, #f5f1e8 25%, #ece7de 50%, #f5f1e8 75%)',
-                  backgroundSize: '200% 100%',
-                  borderRadius: '10px',
-                  marginBottom: '12px',
-                  animation: 'shimmer 1.5s infinite',
-                }}
+                className="v03-skeleton-row ap-u-222"
               />
             ))}
           </div>
         </div>
       ) : errorMessage ? (
         /* Error State (Never fallback to mock) */
-        <div className="v03-table-card" style={{ padding: '50px 20px', textAlign: 'center' }}>
-          <div style={{ color: '#dc2626', marginBottom: '14px' }}>
+        <div className="v03-table-card ap-u-221">
+          <div className="ap-u-220">
             <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
           </div>
-          <h3 style={{ fontSize: '17px', color: '#1C3B32', marginBottom: '8px', fontWeight: 700 }}>
+          <h3 className="ap-u-215">
             Không thể tải danh sách sản phẩm
           </h3>
-          <p style={{ color: '#64748b', fontSize: '13.5px', maxWidth: '420px', margin: '0 auto 20px' }}>
+          <p className="ap-u-219">
             {errorMessage}
           </p>
           <button
             type="button"
-            className="v03-btn-reset-filters"
+            className="v03-btn-reset-filters ap-u-216"
             onClick={fetchProductsData}
-            style={{ padding: '8px 20px', fontSize: '13px' }}
           >
             Thử lại
           </button>
         </div>
       ) : products.length === 0 ? (
         /* Empty State */
-        <div className="v03-table-card" style={{ padding: '60px 20px', textAlign: 'center' }}>
-          <div style={{ color: '#A3A3A3', marginBottom: '16px' }}>
+        <div className="v03-table-card ap-u-218">
+          <div className="ap-u-217">
             <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
           </div>
           {searchTerm || statusFilter !== 'ALL' || businessFilter !== 'ALL' || categoryFilter !== 'ALL' || artisanFilter !== 'ALL' ? (
             <>
-              <h3 style={{ fontSize: '17px', color: '#1C3B32', marginBottom: '8px', fontWeight: 700 }}>
+              <h3 className="ap-u-215">
                 Không tìm thấy sản phẩm phù hợp
               </h3>
-              <p style={{ color: '#64748b', fontSize: '13.5px', marginBottom: '20px' }}>
+              <p className="ap-u-214">
                 Thử thay đổi từ khóa tìm kiếm hoặc bỏ bớt các tiêu chí lọc hiện tại.
               </p>
               <button
                 type="button"
-                className="v03-btn-reset-filters"
+                className="v03-btn-reset-filters ap-u-216"
                 onClick={handleResetFilters}
-                style={{ padding: '8px 20px', fontSize: '13px' }}
               >
                 Đặt lại bộ lọc
               </button>
             </>
           ) : (
             <>
-              <h3 style={{ fontSize: '17px', color: '#1C3B32', marginBottom: '8px', fontWeight: 700 }}>
+              <h3 className="ap-u-215">
                 Chưa có sản phẩm
               </h3>
-              <p style={{ color: '#64748b', fontSize: '13.5px', marginBottom: '20px' }}>
+              <p className="ap-u-214">
                 Làng nghề của bạn chưa đăng tải sản phẩm thủ công nào lên sàn giao dịch.
               </p>
               <button
                 type="button"
-                className="v03-btn-add-artisan"
+                className="v03-btn-add-artisan ap-margin-0-auto"
                 onClick={onOpenAddModal}
-                style={{ margin: '0 auto' }}
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <line x1="12" y1="5" x2="12" y2="19" />
@@ -712,12 +701,12 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
             <table className="v03-artisans-table">
               <thead>
                 <tr>
-                  <th style={{ minWidth: '260px' }}>SẢN PHẨM</th>
-                  <th style={{ minWidth: '140px' }}>DANH MỤC</th>
-                  <th style={{ minWidth: '140px' }}>GIÁ THAM KHẢO</th>
-                  <th style={{ minWidth: '150px' }}>TRẠNG THÁI DUYỆT</th>
-                  <th style={{ minWidth: '170px' }}>TÌNH TRẠNG KINH DOANH</th>
-                  <th style={{ minWidth: '130px', textAlign: 'center' }}>THAO TÁC</th>
+                  <th className="ap-min-width-260px">SẢN PHẨM</th>
+                  <th className="ap-min-width-140px">DANH MỤC</th>
+                  <th className="ap-min-width-140px">GIÁ THAM KHẢO</th>
+                  <th className="ap-min-width-150px">TRẠNG THÁI DUYỆT</th>
+                  <th className="ap-min-width-170px">TÌNH TRẠNG KINH DOANH</th>
+                  <th className="ap-u-213">THAO TÁC</th>
                 </tr>
               </thead>
               <tbody>
@@ -761,10 +750,9 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
 
                         <div className="v05-product-info">
                           <span
-                            className="v05-product-name"
+                            className="v05-product-name ap-cursor-pointer"
                             title={p.product_name}
                             onClick={() => setQuickViewProduct(p)}
-                            style={{ cursor: 'pointer' }}
                           >
                             {p.product_name}
                           </span>
@@ -796,19 +784,10 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                       <div>
                         {renderApprovalBadge(p.status)}
                         {p.status === 'REJECTED' && p.moderation_note && (
-                          <div style={{ marginTop: '4px' }}>
-                            <button
+                          <div className="ap-margin-top-4px">
+                            <button className="ap-u-212"
                               type="button"
                               onClick={() => setQuickViewProduct(p)}
-                              style={{
-                                background: 'transparent',
-                                border: 'none',
-                                color: '#dc2626',
-                                fontSize: '11px',
-                                textDecoration: 'underline',
-                                cursor: 'pointer',
-                                padding: 0,
-                              }}
                             >
                               Xem lý do từ chối
                             </button>
@@ -821,8 +800,8 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                     <td>{renderBusinessBadge(p.business_state)}</td>
 
                     {/* THAO TÁC */}
-                    <td style={{ textAlign: 'center' }}>
-                      <div className="v05-actions-cell" style={{ justifyContent: 'center' }}>
+                    <td className="ap-text-align-center">
+                      <div className="v05-actions-cell ap-justify-content-center">
                         {/* Xem (Quick View) */}
                         <button
                           type="button"
@@ -956,7 +935,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                       }}
                     />
                   ) : (
-                    <div className="v05-product-thumb-placeholder" style={{ width: '100%', height: '100%' }}>
+                    <div className="v05-product-thumb-placeholder ap-u-211">
                       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                         <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                       </svg>
@@ -977,10 +956,9 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                   </div>
 
                   <h4
-                    className="v05-card-title"
+                    className="v05-card-title ap-cursor-pointer"
                     title={p.product_name}
                     onClick={() => setQuickViewProduct(p)}
-                    style={{ cursor: 'pointer' }}
                   >
                     {p.product_name}
                   </h4>
@@ -1163,7 +1141,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                         className="v05-quickview-hero-img"
                       />
                     ) : (
-                      <div className="v05-product-thumb-placeholder" style={{ width: '100%', height: '100%' }}>
+                      <div className="v05-product-thumb-placeholder ap-u-211">
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                           <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
@@ -1173,7 +1151,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                   </div>
 
                   <div className="v05-quickview-hero-details">
-                    <span className="v05-category-badge" style={{ alignSelf: 'flex-start' }}>
+                    <span className="v05-category-badge ap-align-self-flex-start">
                       {quickViewProduct.category_name || 'Đồ thủ công'}
                     </span>
 
@@ -1195,7 +1173,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                         )}
                         <span>
                           Chế tác bởi:{' '}
-                          <strong style={{ color: '#1C3B32' }}>
+                          <strong className="ap-color-1c3b32">
                             {quickViewProduct.artisan_name || 'Nghệ nhân làng nghề'}
                           </strong>
                         </span>
@@ -1204,12 +1182,12 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
 
                     <div className="v05-quickview-price-tag">
                       {formatPrice(quickViewProduct.base_price)}
-                      <span style={{ fontSize: '12px', fontWeight: 500, color: '#8C9691', marginLeft: '6px' }}>
+                      <span className="ap-u-210">
                         (Giá tham khảo)
                       </span>
                     </div>
 
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '6px' }}>
+                    <div className="ap-u-209">
                       {renderApprovalBadge(quickViewProduct.status)}
                       {renderBusinessBadge(quickViewProduct.business_state)}
                     </div>
@@ -1219,29 +1197,22 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                 {/* Moderation Note Alert Box (if rejected or note exists) */}
                 {quickViewProduct.status === 'REJECTED' && quickViewProduct.moderation_note && (
                   <div className="v05-moderation-alert">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ flexShrink: 0, marginTop: '2px' }}>
+                    <svg className="ap-u-023" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <circle cx="12" cy="12" r="10" />
                       <line x1="12" y1="8" x2="12" y2="12" />
                       <line x1="12" y1="16" x2="12.01" y2="16" />
                     </svg>
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="ap-u-208">
                       <div className="v05-moderation-alert-title">Lý do từ chối kiểm duyệt từ Ban quản trị:</div>
-                      <div
-                        style={{
-                          display: isNoteExpanded ? 'block' : '-webkit-box',
-                          WebkitLineClamp: isNoteExpanded ? 'unset' : 3,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          lineHeight: '1.5',
-                        }}
+                      <div className="ap-u-207"
+                        style={{ display: isNoteExpanded ? 'block' : '-webkit-box', WebkitLineClamp: isNoteExpanded ? 'unset' : 3 }}
                       >
                         {quickViewProduct.moderation_note}
                       </div>
                       {quickViewProduct.moderation_note.length > 130 && (
                         <button
                           type="button"
-                          className="v05-quickview-desc-toggle"
-                          style={{ marginTop: '6px', display: 'inline-block' }}
+                          className="v05-quickview-desc-toggle ap-u-206"
                           onClick={() => setIsNoteExpanded((prev) => !prev)}
                         >
                           {isNoteExpanded ? 'Thu gọn ▲' : 'Xem thêm lý do ▼'}
@@ -1269,7 +1240,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                     {quickViewProduct.description ? (
                       quickViewProduct.description
                     ) : (
-                      <em style={{ color: '#94a3b8' }}>Chưa có mô tả chi tiết cho sản phẩm này.</em>
+                      <em className="ap-color-94a3b8">Chưa có mô tả chi tiết cho sản phẩm này.</em>
                     )}
                   </div>
                 </div>
@@ -1292,13 +1263,12 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                 </button>
                 <button
                   type="button"
-                  className="v03-btn-reset-filters"
+                  className="v03-btn-reset-filters ap-u-123"
                   onClick={() => {
                     const prod = quickViewProduct;
                     setQuickViewProduct(null);
                     handleVariantManage(prod);
                   }}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <polygon points="12 2 2 7 12 12 22 7 12 2" />
@@ -1337,9 +1307,8 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
             aria-modal="true"
           >
             <div
-              className="v03-delete-modal-box"
+              className="v03-delete-modal-box ap-max-width-440px"
               onClick={(e) => e.stopPropagation()}
-              style={{ maxWidth: '440px' }}
             >
               <div
                 className="v03-delete-icon"
@@ -1376,7 +1345,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                 )}
               </div>
 
-              <h3 className="v03-delete-title" style={{ fontSize: '18px' }}>
+              <h3 className="v03-delete-title ap-font-size-18px">
                 {actionConfirmModal.action === 'unhide'
                   ? 'Gửi duyệt lại sản phẩm?'
                   : actionConfirmModal.action === 'hide'
@@ -1384,7 +1353,7 @@ const IconList: React.FC<{ size?: number }> = ({ size = 16 }) => (
                     : 'Xác nhận xóa sản phẩm?'}
               </h3>
 
-              <p className="v03-delete-desc" style={{ fontSize: '13px' }}>
+              <p className="v03-delete-desc ap-font-size-13px">
                 {actionConfirmModal.action === 'unhide'
                   ? `Sản phẩm "${actionConfirmModal.product.product_name}" sẽ được chuyển sang trạng thái "Chờ duyệt" để Ban quản trị xem xét mở bán lại.`
                   : actionConfirmModal.action === 'hide'

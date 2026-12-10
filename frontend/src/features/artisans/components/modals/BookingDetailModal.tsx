@@ -206,15 +206,15 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   const getSessionStatusBadge = (status?: string) => {
     switch (status) {
       case 'OPEN':
-        return <span style={{ color: '#059669', background: '#ecfdf5', padding: '3px 8px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #a7f3d0' }}>Mở nhận khách</span>;
+        return <span className="ap-u-058">Mở nhận khách</span>;
       case 'FULL':
-        return <span style={{ color: '#dc2626', background: '#fef2f2', padding: '3px 8px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #fecaca' }}>Đã đầy chỗ</span>;
+        return <span className="ap-u-057">Đã đầy chỗ</span>;
       case 'CANCELLED':
-        return <span style={{ color: '#6b7280', background: '#f3f4f6', padding: '3px 8px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700 }}>Ca đã hủy</span>;
+        return <span className="ap-u-056">Ca đã hủy</span>;
       case 'COMPLETED':
-        return <span style={{ color: '#047857', background: '#ecfdf5', padding: '3px 8px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700 }}>Đã kết thúc</span>;
+        return <span className="ap-u-055">Đã kết thúc</span>;
       default:
-        return status ? <span style={{ fontSize: '11.5px', color: '#6b7280', fontWeight: 600 }}>{status}</span> : null;
+        return status ? <span className="ap-u-054">{status}</span> : null;
     }
   };
 
@@ -222,15 +222,15 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
     switch (status) {
       case 'COMPLETED':
       case 'PAID':
-        return <span style={{ color: '#047857', background: '#ecfdf5', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #a7f3d0' }}>Đã thanh toán</span>;
+        return <span className="ap-u-053">Đã thanh toán</span>;
       case 'PENDING':
-        return <span style={{ color: '#d97706', background: '#fffbeb', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #fde68a' }}>Chờ thanh toán</span>;
+        return <span className="ap-u-052">Chờ thanh toán</span>;
       case 'FAILED':
-        return <span style={{ color: '#dc2626', background: '#fef2f2', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #fecaca' }}>Thất bại</span>;
+        return <span className="ap-u-051">Thất bại</span>;
       case 'REFUNDED':
-        return <span style={{ color: '#7c3aed', background: '#f5f3ff', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, border: '1px solid #ddd6fe' }}>Đã hoàn tiền</span>;
+        return <span className="ap-u-050">Đã hoàn tiền</span>;
       default:
-        return status ? <span style={{ fontSize: '11.5px', color: '#4b5563', fontWeight: 600 }}>{status}</span> : null;
+        return status ? <span className="ap-u-049">{status}</span> : null;
     }
   };
 
@@ -309,19 +309,19 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           <div className="v06-modal-body v12-modal-body">
             {isLoading ? (
               <div className="v12-state-container">
-                <div className="v03-spinner" style={{ margin: '0 auto 14px' }} />
+                <div className="v03-spinner ap-margin-0-auto-14px" />
                 <p className="v12-state-text">Đang tải chi tiết đơn đặt workshop...</p>
               </div>
             ) : error ? (
               <div className="v06-rejection-banner">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <svg className="ap-flex-shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="8" x2="12" y2="12" />
                   <line x1="12" y1="16" x2="12.01" y2="16" />
                 </svg>
                 <div>
-                  <p style={{ margin: '0 0 4px', fontWeight: 700, fontSize: '14px', color: '#991B1B' }}>Không thể hiển thị thông tin</p>
-                  <p style={{ margin: 0, fontSize: '13px', color: '#B91C1C' }}>{error}</p>
+                  <p className="ap-u-048">Không thể hiển thị thông tin</p>
+                  <p className="ap-u-047">{error}</p>
                 </div>
               </div>
             ) : booking ? (
@@ -329,12 +329,12 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 {/* Banner trạng thái điểm danh */}
                 {booking.status === 'COMPLETED' && (
                   <div className="v12-attendance-banner completed">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                    <svg className="ap-flex-shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                     <div>
-                      <strong style={{ fontSize: '14px', color: '#065F46' }}>Khách đã hoàn thành buổi trải nghiệm</strong>
-                      <div style={{ fontSize: '12.5px', fontWeight: 500, color: '#047857', marginTop: '2px' }}>
+                      <strong className="ap-u-046">Khách đã hoàn thành buổi trải nghiệm</strong>
+                      <div className="ap-u-045">
                         Làng nghề đã xác nhận đón tiếp và phục vụ khách hàng thành công.
                       </div>
                     </div>
@@ -343,14 +343,14 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
 
                 {booking.status === 'NO_SHOW' && (
                   <div className="v12-attendance-banner noshow">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                    <svg className="ap-flex-shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="12" cy="12" r="10" />
                       <line x1="15" y1="9" x2="9" y2="15" />
                       <line x1="9" y1="9" x2="15" y2="15" />
                     </svg>
                     <div>
-                      <strong style={{ fontSize: '14px', color: '#991B1B' }}>Khách hàng vắng mặt </strong>
-                      <div style={{ fontSize: '12.5px', fontWeight: 500, color: '#B91C1C', marginTop: '2px' }}>
+                      <strong className="ap-u-044">Khách hàng vắng mặt </strong>
+                      <div className="ap-u-043">
                         Khách không đến tham dự ca workshop theo lịch đã xác nhận.
                       </div>
                     </div>
@@ -589,7 +589,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                   </div>
                   {booking.special_request && booking.special_request.trim() ? (
                     <div className="v12-special-request-box">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2">
                         <circle cx="12" cy="12" r="10" />
                         <line x1="12" y1="16" x2="12" y2="12" />
                         <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -606,7 +606,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 {/* Card 7: Ghi chú hủy đơn (nếu có) */}
                 {booking.cancelled_at && (
                   <div className="v12-cancellation-banner">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" style={{ flexShrink: 0 }}>
+                    <svg className="ap-flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2">
                       <circle cx="12" cy="12" r="10" />
                       <line x1="15" y1="9" x2="9" y2="15" />
                       <line x1="9" y1="9" x2="15" y2="15" />
@@ -640,7 +640,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 </button>
               )}
             </div>
-            <div className="v06-footer-right" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="v06-footer-right ap-u-042">
               {/* Hành động Điểm danh cho Quản lý làng nghề */}
               {booking && booking.status === 'CONFIRMED' && (
                 <>

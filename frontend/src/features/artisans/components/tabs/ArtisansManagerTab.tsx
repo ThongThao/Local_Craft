@@ -255,7 +255,7 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
 
         {/* Rejected */}
         <div className="v03-kpi-card">
-          <div className="v03-kpi-icon closed" style={{ backgroundColor: '#fee2e2', color: '#dc2626' }}>
+          <div className="v03-kpi-icon closed ap-u-194">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="15" y1="9" x2="9" y2="15" />
@@ -264,7 +264,7 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Từ chối</span>
-            <div className="v03-kpi-value" style={{ color: '#dc2626' }}>{stats.rejectedCount}</div>
+            <div className="v03-kpi-value ap-color-dc2626">{stats.rejectedCount}</div>
             <span className="v03-kpi-sub">Cần cập nhật lại thông tin</span>
           </div>
         </div>
@@ -350,21 +350,10 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
 
       {/* Error state banner */}
       {errorMessage && (
-        <div
-          style={{
-            backgroundColor: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#991b1b',
-            borderRadius: '12px',
-            padding: '16px 20px',
-            marginBottom: '20px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
+        <div className="ap-u-204"
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+          <div className="ap-u-042">
+            <svg className="ap-flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
               <line x1="12" y1="9" x2="12" y2="13" />
               <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -372,18 +361,9 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
             <span>{errorMessage}</span>
           </div>
           {onRetry && (
-            <button
+            <button className="ap-u-203"
               type="button"
               onClick={onRetry}
-              style={{
-                backgroundColor: '#dc2626',
-                color: '#fff',
-                border: 'none',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontWeight: 500,
-              }}
             >
               Thử lại
             </button>
@@ -393,8 +373,8 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
 
       {/* Loading Skeleton */}
       {isLoading ? (
-        <div className="v03-table-card" style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
-          <div className="v04-spinner" style={{ margin: '0 auto 12px', borderColor: 'rgba(152, 70, 40, 0.2)', borderTopColor: '#984628' }} />
+        <div className="v03-table-card ap-u-202">
+          <div className="v04-spinner ap-u-201" />
           <p>Đang tải danh sách hồ sơ nghệ nhân...</p>
         </div>
       ) : (
@@ -450,12 +430,12 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
               <table className="v03-artisans-table">
                 <thead>
                   <tr>
-                    <th style={{ width: '22%', minWidth: '190px' }}>NGHỆ NHÂN</th>
-                    <th style={{ width: '36%', minWidth: '260px' }}>TIỂU SỬ & CÂU CHUYỆN</th>
-                    <th style={{ width: '11%', minWidth: '100px' }}>THÂM NIÊN</th>
-                    <th style={{ width: '11%', minWidth: '110px' }}>HOẠT ĐỘNG</th>
-                    <th style={{ width: '10%', minWidth: '120px' }}>XÁC MINH</th>
-                    <th style={{ width: '10%', minWidth: '100px' }}>THAO TÁC</th>
+                    <th className="ap-u-200">NGHỆ NHÂN</th>
+                    <th className="ap-u-199">TIỂU SỬ & CÂU CHUYỆN</th>
+                    <th className="ap-u-198">THÂM NIÊN</th>
+                    <th className="ap-u-197">HOẠT ĐỘNG</th>
+                    <th className="ap-u-196">XÁC MINH</th>
+                    <th className="ap-u-195">THAO TÁC</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -799,7 +779,7 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
       {deleteModal.isOpen && deleteModal.artisan && createPortal(
         <div className="v03-modal-backdrop" onClick={() => setDeleteModal({ isOpen: false, artisan: null })}>
           <div className="v03-confirm-modal-box" onClick={(e) => e.stopPropagation()}>
-            <div className="v03-confirm-icon-wrap" style={{ backgroundColor: '#fee2e2', color: '#dc2626' }}>
+            <div className="v03-confirm-icon-wrap ap-u-194">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="3 6 5 6 21 6" />
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
@@ -831,8 +811,7 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
               </button>
               <button
                 type="button"
-                className="v03-confirm-btn submit"
-                style={{ backgroundColor: '#dc2626', color: '#fff' }}
+                className="v03-confirm-btn submit ap-u-193"
                 onClick={handleConfirmDelete}
               >
                 Xác nhận xóa
@@ -891,8 +870,8 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
                         }}
                       />
                     ) : (
-                      <div className="v04-empty-preview" style={{ height: '240px' }}>
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v04-empty-preview-icon" style={{ marginBottom: '4px' }}>
+                      <div className="v04-empty-preview ap-height-240px">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v04-empty-preview-icon ap-margin-bottom-4px">
                           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                           <circle cx="12" cy="7" r="4" />
                         </svg>
@@ -908,8 +887,8 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
                       <span className="v03-meta-exp-lbl">Thâm niên gắn bó làng nghề</span>
                     </div>
 
-                    <div style={{ marginTop: '16px', textAlign: 'center' }}>
-                      <span style={{ fontSize: '12px', color: '#6b7280', display: 'block', marginBottom: '6px' }}>
+                    <div className="ap-u-192">
+                      <span className="ap-u-191">
                         Tình trạng xác minh hồ sơ
                       </span>
                       {renderStatusBadge(viewArtisanModal.verificationStatus)}
@@ -929,17 +908,10 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
 
                   {/* Rejection Note Warning if any */}
                   {viewArtisanModal.verificationStatus === 'REJECTED' && viewArtisanModal.verificationNote && (
-                    <div
-                      style={{
-                        backgroundColor: '#fef2f2',
-                        border: '1px solid #fecaca',
-                        borderRadius: '10px',
-                        padding: '12px 16px',
-                        marginBottom: '16px',
-                      }}
+                    <div className="ap-u-190"
                     >
-                      <strong style={{ color: '#991b1b', fontSize: '13px' }}>Lý do từ chối thẩm định:</strong>
-                      <p style={{ color: '#b91c1c', fontSize: '12px', margin: '4px 0 0' }}>
+                      <strong className="ap-u-189">Lý do từ chối thẩm định:</strong>
+                      <p className="ap-u-021">
                         {viewArtisanModal.verificationNote}
                       </p>
                     </div>
@@ -974,7 +946,7 @@ export const ArtisansManagerTab: React.FC<ArtisansManagerTabProps> = ({
                   </div>
 
                   {/* Timestamp info */}
-                  <div style={{ marginTop: '16px', fontSize: '12px', color: '#9ca3af', display: 'flex', gap: '16px' }}>
+                  <div className="ap-u-188">
                     <span>Ngày lập: {new Date(viewArtisanModal.createdAt).toLocaleDateString('vi-VN')}</span>
                     {viewArtisanModal.updatedAt && (
                       <span>Cập nhật: {new Date(viewArtisanModal.updatedAt).toLocaleDateString('vi-VN')}</span>

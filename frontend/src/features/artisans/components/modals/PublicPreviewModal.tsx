@@ -41,7 +41,7 @@ export const PublicPreviewModal: React.FC<PublicPreviewModalProps> = ({
           <div className="preview-hero-banner" style={{ backgroundImage: `url(${village.coverImage})` }}>
             <div className="preview-hero-shade" />
             <div className="preview-hero-content">
-              <span className="preview-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <span className="preview-badge ap-u-123">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 21h18" />
                   <path d="M5 21V7l7-4 7 4v14" />
@@ -52,27 +52,27 @@ export const PublicPreviewModal: React.FC<PublicPreviewModalProps> = ({
               <h2 className="preview-village-title">{village.name}</h2>
               <p className="preview-tagline">{village.tagline}</p>
               <div className="preview-stats-bar">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <span className="ap-u-121">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                     <circle cx="12" cy="10" r="3" />
                   </svg>
                   {village.address || `${village.district}, ${village.province}`}
                 </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <span className="ap-u-121">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
                   </svg>
                   {village.activeArtisansCount} Nghệ nhân truyền đời
                 </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#F59E0B' }}>
+                <span className="ap-u-121">
+                  <svg className="ap-color-f59e0b" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                   </svg>
                   {village.trustScore}% Tín nhiệm du khách
                 </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <span className="ap-u-121">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
                     <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
@@ -89,9 +89,9 @@ export const PublicPreviewModal: React.FC<PublicPreviewModalProps> = ({
 
           {/* Village Info & Contact Quick Bar */}
           {(village.phone || village.email || village.openingHours) && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', padding: '12px 24px', background: '#FAF8F5', borderBottom: '1px solid #ECE7DE', fontSize: '12.5px', color: '#414846' }}>
+            <div className="ap-u-122">
               {village.phone && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <span className="ap-u-121">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                   </svg>
@@ -99,7 +99,7 @@ export const PublicPreviewModal: React.FC<PublicPreviewModalProps> = ({
                 </span>
               )}
               {village.email && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <span className="ap-u-121">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                     <polyline points="22,6 12,13 2,6" />
@@ -108,7 +108,7 @@ export const PublicPreviewModal: React.FC<PublicPreviewModalProps> = ({
                 </span>
               )}
               {village.openingHours && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <span className="ap-u-121">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10" />
                     <polyline points="12 6 12 12 16 14" />
@@ -136,7 +136,7 @@ export const PublicPreviewModal: React.FC<PublicPreviewModalProps> = ({
                 <div className="spotlight-specialty">{artisan.experienceYears} năm thâm niên làm nghề</div>
                 <p className="spotlight-bio">{artisan.bio}</p>
                 <div className="spotlight-tags">
-                  <span className="spotlight-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span className="spotlight-tag ap-u-119">
                     {artisan.verificationStatus === 'APPROVED' ? (
                       <>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -172,7 +172,7 @@ export const PublicPreviewModal: React.FC<PublicPreviewModalProps> = ({
                   <div className="preview-prod-img-wrap">
                     <img src={p.coverImage} alt={p.name} />
                     {p.ocopStars && (
-                      <span className="preview-ocop" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                      <span className="preview-ocop ap-u-120">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
                           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                         </svg>
@@ -202,7 +202,7 @@ export const PublicPreviewModal: React.FC<PublicPreviewModalProps> = ({
                 <div key={w.id} className="preview-ws-card">
                   <img src={w.coverImage} alt={w.title} className="preview-ws-img" />
                   <div className="preview-ws-body">
-                    <div className="preview-ws-time" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <div className="preview-ws-time ap-u-119">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="12" cy="12" r="10" />
                         <polyline points="12 6 12 12 16 14" />

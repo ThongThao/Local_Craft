@@ -781,7 +781,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
           )}
         </div>
 
-        <div className="v03-filter-controls" style={{ flexWrap: 'wrap', gap: '10px' }}>
+        <div className="v03-filter-controls ap-u-223">
           {/* Status Filter Dropdown */}
           <div className="v03-filter-group">
             <label className="v03-filter-label">Trạng thái:</label>
@@ -833,8 +833,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
             {searchTerm || statusFilter !== 'ALL' ? (
               <button
                 type="button"
-                className="v03-btn-reset-filters"
-                style={{ marginTop: '8px' }}
+                className="v03-btn-reset-filters ap-margin-top-8px"
                 onClick={() => {
                   setSearchTerm('');
                   setStatusFilter('ALL');
@@ -852,13 +851,13 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
           <table className="v10-table">
             <thead>
               <tr>
-                <th style={{ width: '60px' }}>STT</th>
+                <th className="ap-width-60px">STT</th>
                 <th>Ngày & Giờ tổ chức</th>
                 <th>Sức chứa & Lượt đặt</th>
                 <th>Số chỗ còn lại</th>
                 <th>Giá vé / người</th>
                 <th>Trạng thái</th>
-                <th style={{ textAlign: 'right', width: '220px' }}>Thao tác</th>
+                <th className="ap-u-355">Thao tác</th>
               </tr>
             </thead>
             <tbody>
@@ -923,11 +922,10 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                         </button>
                         <button
                           type="button"
-                          className="v10-btn-icon reschedule"
+                          className="v10-btn-icon reschedule ap-u-354"
                           onClick={() => handleOpenRescheduleModal(s)}
                           title="Đổi lịch ca học (giữ nguyên đơn đặt & thông báo du khách)"
                           disabled={s.status === 'CANCELLED' || s.status === 'COMPLETED' || new Date(s.start_at).getTime() <= Date.now()}
-                          style={{ color: '#2563eb' }}
                         >
                           <IconEdit size={13} />
                         </button>
@@ -1304,7 +1302,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                     </div>
                     <div className="v10-detail-item">
                       <span className="lbl">Đã đặt hợp lệ:</span>
-                      <strong style={{ color: '#059669' }}>{detailModalSession.booked_participants} người</strong>
+                      <strong className="ap-color-059669">{detailModalSession.booked_participants} người</strong>
                     </div>
                     <div className="v10-detail-item">
                       <span className="lbl">Số chỗ còn lại:</span>
@@ -1339,7 +1337,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
 
                     {!detailModalSession.bookings || detailModalSession.bookings.length === 0 ? (
                       <div className="v10-bookings-empty">
-                        <IconCheckCircle size={24} style={{ color: '#10b981' }} />
+                        <IconCheckCircle className="ap-color-10b981" size={24} />
                         <p>Chưa có khách nào đăng ký vào buổi workshop này.</p>
                       </div>
                     ) : (
@@ -1413,8 +1411,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
       {cancelModalSession && (
         <div className="v10-modal-overlay" onClick={() => !isCancelling && setCancelModalSession(null)}>
           <div
-            className="v10-modal-card"
-            style={{ maxWidth: 520 }}
+            className="v10-modal-card ap-max-width-520px"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -1438,55 +1435,31 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
 
             <div className="v10-modal-body">
               {cancelError && (
-                <div
-                  style={{
-                    padding: '10px 14px',
-                    borderRadius: 8,
-                    background: '#fef2f2',
-                    border: '1px solid #fecaca',
-                    color: '#991b1b',
-                    fontSize: 13,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                  }}
+                <div className="ap-u-353"
                 >
                   <IconAlertTriangle size={16} />
                   <span>{cancelError}</span>
                 </div>
               )}
 
-              <div
-                style={{
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 10,
-                  padding: '14px 16px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
-                  fontSize: 13,
-                }}
+              <div className="ap-u-352"
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#64748b' }}>Tên workshop:</span>
-                  <strong style={{ color: '#0f172a', textAlign: 'right', maxWidth: '60%' }}>
+                <div className="ap-u-349">
+                  <span className="ap-color-64748b">Tên workshop:</span>
+                  <strong className="ap-u-351">
                     {cancelModalSession.workshop_name}
                   </strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#64748b' }}>Thời gian tổ chức:</span>
-                  <span style={{ color: '#0f172a', fontWeight: 500 }}>
+                <div className="ap-u-349">
+                  <span className="ap-color-64748b">Thời gian tổ chức:</span>
+                  <span className="ap-u-350">
                     {formatTime(cancelModalSession.start_at)} - {formatTime(cancelModalSession.end_at)}, {formatDate(cancelModalSession.start_at)}
                   </span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#64748b' }}>Khách đã đặt chỗ:</span>
-                  <span
-                    style={{
-                      fontWeight: 700,
-                      color: cancelModalSession.booked_participants > 0 ? '#b45309' : '#059669',
-                    }}
+                <div className="ap-u-349">
+                  <span className="ap-color-64748b">Khách đã đặt chỗ:</span>
+                  <span className="ap-font-weight-700"
+                    style={{ color: cancelModalSession.booked_participants > 0 ? '#b45309' : '#059669' }}
                   >
                     {cancelModalSession.booked_participants} / {cancelModalSession.capacity} người
                   </span>
@@ -1494,22 +1467,13 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
               </div>
 
               {cancelModalSession.booked_participants > 0 ? (
-                <div
-                  style={{
-                    background: '#fffbeb',
-                    border: '1px solid #fde68a',
-                    borderRadius: 10,
-                    padding: '12px 14px',
-                    color: '#92400e',
-                    fontSize: 13,
-                    lineHeight: 1.5,
-                  }}
+                <div className="ap-u-348"
                 >
                   <strong>CẢNH BÁO TÁC ĐỘNG BOOKING:</strong>
-                  <p style={{ margin: '4px 0 0' }}>
+                  <p className="ap-margin-4px-0-0">
                     Buổi này đang có <strong>{cancelModalSession.booked_participants} người đặt chỗ</strong>. Khi xác nhận hủy:
                   </p>
-                  <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                  <ul className="ap-u-347">
                     <li>Toàn bộ đơn đặt chỗ liên quan sẽ tự động chuyển sang trạng thái <strong>ĐÃ HỦY</strong>.</li>
                     <li>Giải phóng số chỗ và đóng buổi workshop.</li>
                     <li>Gửi <strong>thông báo trực tiếp</strong> đến tất cả khách hàng bị ảnh hưởng.</li>
@@ -1517,15 +1481,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                   </ul>
                 </div>
               ) : (
-                <div
-                  style={{
-                    background: '#f0fdf4',
-                    border: '1px solid #bbf7d0',
-                    borderRadius: 10,
-                    padding: '12px 14px',
-                    color: '#166534',
-                    fontSize: 13,
-                  }}
+                <div className="ap-u-346"
                 >
                   Buổi workshop này hiện chưa có khách đặt chỗ. Xác nhận hủy sẽ chuyển trạng thái thành{' '}
                   <strong>ĐÃ HỦY</strong> và ngừng nhận đăng ký.
@@ -1542,22 +1498,9 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
               >
                 Hủy bỏ
               </button>
-              <button
+              <button className="ap-u-345"
                 type="button"
-                style={{
-                  background: '#dc2626',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: 8,
-                  padding: '9px 18px',
-                  fontWeight: 600,
-                  fontSize: 13,
-                  cursor: isCancelling ? 'not-allowed' : 'pointer',
-                  opacity: isCancelling ? 0.7 : 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
+                style={{ cursor: isCancelling ? 'not-allowed' : 'pointer', opacity: isCancelling ? 0.7 : 1 }}
                 onClick={handleConfirmCancelSession}
                 disabled={isCancelling}
               >
@@ -1578,8 +1521,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
           aria-labelledby="reschedule-modal-title"
         >
           <div
-            className="v06-form-modal-box"
-            style={{ maxWidth: 660, width: '92%' }}
+            className="v06-form-modal-box ap-u-344"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="v06-modal-form-wrapper">
@@ -1628,7 +1570,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
               </div>
 
               {/* 2. Modal Body */}
-              <div className="v06-modal-body v12-modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div className="v06-modal-body v12-modal-body ap-u-343">
                 {/* Alert Lỗi (nếu có) */}
                 {rescheduleError && (
                   <div className="v06-rejection-banner">
@@ -1641,7 +1583,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                     </span>
                     <div className="v06-rejection-content">
                       <strong className="v06-rejection-title">Không thể điều chỉnh lịch</strong>
-                      <p style={{ margin: '2px 0 0', fontSize: 13, color: '#B91C1C' }}>{rescheduleError}</p>
+                      <p className="ap-u-342">{rescheduleError}</p>
                     </div>
                   </div>
                 )}
@@ -1664,18 +1606,18 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                   </div>
 
                   <div className="v12-grid-2">
-                    <div className="v12-field-item" style={{ gridColumn: '1 / -1' }}>
+                    <div className="v12-field-item ap-grid-column-1-1">
                       <span className="v12-field-label">Tên workshop</span>
-                      <span className="v12-field-value text-strong" style={{ fontSize: '14.5px', color: '#1C3B32' }}>
+                      <span className="v12-field-value text-strong ap-u-341">
                         {rescheduleModalSession.workshop_name}
                       </span>
                     </div>
 
                     <div className="v12-field-item">
                       <span className="v12-field-label">Lịch tổ chức hiện tại</span>
-                      <span className="v12-field-value" style={{ fontWeight: 600, color: '#2C3A35' }}>
+                      <span className="v12-field-value ap-u-340">
                         {formatTime(rescheduleModalSession.start_at)} – {formatTime(rescheduleModalSession.end_at)}
-                        <span style={{ display: 'block', fontSize: '12px', color: '#717A76', fontWeight: 500 }}>
+                        <span className="ap-u-339">
                           Ngày {formatDate(rescheduleModalSession.start_at)}
                         </span>
                       </span>
@@ -1684,10 +1626,10 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                     <div className="v12-field-item">
                       <span className="v12-field-label">Khách đã giữ chỗ</span>
                       <span className="v12-field-value">
-                        <strong style={{ color: rescheduleModalSession.booked_participants > 0 ? '#984628' : '#047857', fontSize: '14px' }}>
+                        <strong className="ap-font-size-14px" style={{ color: rescheduleModalSession.booked_participants > 0 ? '#984628' : '#047857' }}>
                           {rescheduleModalSession.booked_participants}
                         </strong>
-                        <span style={{ color: '#717A76' }}> / {rescheduleModalSession.capacity} người tối đa</span>
+                        <span className="ap-color-717a76"> / {rescheduleModalSession.capacity} người tối đa</span>
                       </span>
                     </div>
                   </div>
@@ -1695,40 +1637,19 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
 
                 {/* Card 2: Thông báo chính sách & Quyền lợi du khách */}
                 {rescheduleModalSession.booked_participants > 0 ? (
-                  <div
-                    style={{
-                      background: 'linear-gradient(135deg, rgba(254, 243, 199, 0.45) 0%, rgba(255, 251, 235, 0.9) 100%)',
-                      border: '1px solid #FDE68A',
-                      borderRadius: '14px',
-                      padding: '16px 18px',
-                      display: 'flex',
-                      gap: '14px',
-                      alignItems: 'flex-start',
-                    }}
+                  <div className="ap-u-338"
                   >
-                    <div
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 10,
-                        background: 'rgba(217, 119, 6, 0.15)',
-                        color: '#B45309',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                        marginTop: 2,
-                      }}
+                    <div className="ap-u-337"
                     >
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                       </svg>
                     </div>
-                    <div style={{ flex: 1, fontSize: '13px', lineHeight: 1.6, color: '#78350F' }}>
-                      <strong style={{ display: 'block', fontSize: '13.5px', marginBottom: 4, color: '#92400E' }}>
+                    <div className="ap-u-336">
+                      <strong className="ap-u-335">
                         Chính Sách Bảo Vệ Quyền Lợi Du Khách Khi Đổi Lịch:
                       </strong>
-                      <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <ul className="ap-u-334">
                         <li>
                           <strong>Bảo toàn đơn đặt:</strong> Toàn bộ <strong>{rescheduleModalSession.booked_participants} chỗ</strong> đã đăng ký được giữ nguyên hiệu lực, khách hàng không cần đặt lại.
                         </li>
@@ -1742,36 +1663,16 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div
-                    style={{
-                      background: 'linear-gradient(135deg, rgba(236, 253, 245, 0.6) 0%, rgba(240, 253, 244, 0.9) 100%)',
-                      border: '1px solid #BBF7D0',
-                      borderRadius: '14px',
-                      padding: '14px 18px',
-                      display: 'flex',
-                      gap: '12px',
-                      alignItems: 'center',
-                    }}
+                  <div className="ap-u-333"
                   >
-                    <div
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 8,
-                        background: 'rgba(5, 150, 105, 0.12)',
-                        color: '#047857',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
+                    <div className="ap-u-332"
                     >
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                         <polyline points="22 4 12 14.01 9 11.01" />
                       </svg>
                     </div>
-                    <div style={{ fontSize: '13px', color: '#166534', lineHeight: 1.5 }}>
+                    <div className="ap-u-184">
                       Buổi workshop này hiện <strong>chưa có du khách giữ chỗ</strong>. Lịch mới sẽ được cập nhật trực tiếp trên nền tảng LocalCraft để mở đón lượt đăng ký mới.
                     </div>
                   </div>
@@ -1790,7 +1691,7 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                     {/* <span className="v12-duration-pill">Múi giờ Việt Nam (GMT+7)</span> */}
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div className="ap-u-331">
                     <div className="v06-two-input-row">
                       <div className="v06-form-group">
                         <label className="v06-field-label" htmlFor="reschedule-start">
@@ -1829,15 +1730,14 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                           Lý do điều chỉnh lịch {rescheduleModalSession.booked_participants > 0 ? (
                             <span className="v06-required-star">(Bắt buộc - gửi kèm thông báo du khách) *</span>
                           ) : (
-                            <span style={{ fontSize: '11.5px', color: '#717A76', fontWeight: 400 }}>(Tùy chọn)</span>
+                            <span className="ap-u-330">(Tùy chọn)</span>
                           )}
                         </label>
                         <span className="v06-char-counter">{rescheduleReason.length}/500</span>
                       </div>
                       <textarea
                         id="reschedule-reason"
-                        className="v06-input"
-                        style={{ minHeight: 76, resize: 'vertical', lineHeight: 1.5 }}
+                        className="v06-input ap-u-329"
                         maxLength={500}
                         placeholder="Ví dụ: Nghệ nhân có lịch công tác đột xuất / Làng nghề đón đoàn đại biểu trải nghiệm tập trung..."
                         value={rescheduleReason}
@@ -1874,16 +1774,9 @@ export const WorkshopSchedulesTab: React.FC<WorkshopSchedulesTabProps> = ({
                   </button>
                   <button
                     type="button"
-                    className="v06-btn-submit"
+                    className="v06-btn-submit ap-u-328"
                     onClick={handleConfirmReschedule}
                     disabled={isRescheduling}
-                    style={{
-                      background: '#1C3B32',
-                      borderColor: '#1C3B32',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                    }}
                   >
                     {isRescheduling ? (
                       <>

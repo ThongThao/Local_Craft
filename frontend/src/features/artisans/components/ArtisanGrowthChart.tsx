@@ -420,7 +420,7 @@ export const ArtisanGrowthChart: React.FC<ArtisanGrowthChartProps> = ({
               );
             })
           ) : (
-            <div className="xaxis-col" style={{ width: '100%', textAlign: 'center' }}>
+            <div className="xaxis-col ap-u-001">
               <span className="col-week">{isLoading ? 'Đang đồng bộ số liệu...' : 'Chưa có dữ liệu'}</span>
             </div>
           )}

@@ -49,15 +49,7 @@ export const LocalCraftPagination: React.FC<LocalCraftPaginationProps> = ({
         return (
           <span
             key={`dots-${idx}`}
-            className="v03-page-dots"
-            style={{
-              padding: '0 6px',
-              color: '#9CA3AF',
-              fontWeight: 600,
-              display: 'inline-flex',
-              alignItems: 'center',
-              userSelect: 'none',
-            }}
+            className="v03-page-dots ap-u-015"
           >
             …
           </span>

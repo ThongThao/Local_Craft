@@ -534,7 +534,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
   // Format attributes chips helper
   const renderAttributeChips = (attrs?: Record<string, any>) => {
     if (!attrs || typeof attrs !== 'object' || Object.keys(attrs).length === 0) {
-      return <span style={{ color: '#9CA3AF', fontSize: '12px' }}>—</span>;
+      return <span className="ap-u-279">—</span>;
     }
 
     const entries = Object.entries(attrs);
@@ -633,7 +633,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
 
           {/* Product Switcher Dropdown (Tất cả sản phẩm + Seamless product switching) */}
           {availableProducts.length > 0 && (
-            <div className="v07-header-back-row" style={{ marginTop: '10px' }}>
+            <div className="v07-header-back-row ap-margin-top-10px">
               <div className="v07-product-switcher">
                 <label className="v07-switcher-label">Chọn sản phẩm:</label>
                 <select
@@ -795,7 +795,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
 
         {/* Card 3: Hết hàng */}
         <div className="v03-kpi-card">
-          <div className="v03-kpi-icon closed" style={{ backgroundColor: '#FEF2F2', color: '#DC2626' }}>
+          <div className="v03-kpi-icon closed ap-u-278">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
@@ -812,7 +812,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
 
         {/* Card 4: Có thể bán */}
         <div className="v03-kpi-card">
-          <div className="v03-kpi-icon" style={{ backgroundColor: '#FFF7ED', color: '#C2410C' }}>
+          <div className="v03-kpi-icon ap-u-277">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
               <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
@@ -820,7 +820,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Có thể bán</span>
-            <div className="v03-kpi-value" style={{ color: '#984628' }}>
+            <div className="v03-kpi-value ap-color-984628">
               {isLoading ? '—' : kpiStats.sellable}
             </div>
             <span className="v03-kpi-sub">Tồn khả dụng sẵn sàng mở bán</span>
@@ -908,36 +908,35 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
       {/* ========================================================================= */}
       {isLoading ? (
         <div className="v03-table-card">
-          <div style={{ padding: '40px', textAlign: 'center' }}>
-            <div className="v03-loading-spinner" style={{ margin: '0 auto 16px' }} />
-            <div style={{ color: '#64748b', fontSize: '14px' }}>Đang tải danh sách biến thể & tồn kho...</div>
+          <div className="ap-u-276">
+            <div className="v03-loading-spinner ap-margin-0-auto-16px" />
+            <div className="ap-u-275">Đang tải danh sách biến thể & tồn kho...</div>
           </div>
         </div>
       ) : errorMessage ? (
-        <div className="v03-table-card" style={{ padding: '60px 20px', textAlign: 'center' }}>
-          <div style={{ color: '#ef4444', marginBottom: '16px' }}>
+        <div className="v03-table-card ap-u-218">
+          <div className="ap-u-274">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
           </div>
-          <h3 style={{ fontSize: '17px', color: '#1C3B32', marginBottom: '8px', fontWeight: 700 }}>
+          <h3 className="ap-u-215">
             Không thể tải dữ liệu biến thể
           </h3>
-          <p style={{ color: '#64748b', fontSize: '13.5px', marginBottom: '20px' }}>{errorMessage}</p>
+          <p className="ap-u-214">{errorMessage}</p>
           <button
             type="button"
-            className="v03-btn-add-artisan"
+            className="v03-btn-add-artisan ap-margin-0-auto"
             onClick={fetchVariants}
-            style={{ margin: '0 auto' }}
           >
             <span>Thử lại</span>
           </button>
         </div>
       ) : filteredVariants.length === 0 ? (
-        <div className="v03-table-card" style={{ padding: '60px 20px', textAlign: 'center' }}>
-          <div style={{ color: '#A3A3A3', marginBottom: '16px' }}>
+        <div className="v03-table-card ap-u-218">
+          <div className="ap-u-217">
             <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <polygon points="12 2 2 7 12 12 22 7 12 2" />
               <polyline points="2 17 12 22 22 17" />
@@ -946,40 +945,38 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
           </div>
           {searchTerm || statusFilter !== 'ALL' ? (
             <>
-              <h3 style={{ fontSize: '17px', color: '#1C3B32', marginBottom: '8px', fontWeight: 700 }}>
+              <h3 className="ap-u-215">
                 Không tìm thấy biến thể phù hợp
               </h3>
-              <p style={{ color: '#64748b', fontSize: '13.5px', marginBottom: '20px' }}>
+              <p className="ap-u-214">
                 Thử thay đổi từ khóa SKU hoặc chọn trạng thái lọc khác.
               </p>
               <button
                 type="button"
-                className="v03-btn-reset-filters"
+                className="v03-btn-reset-filters ap-u-216"
                 onClick={() => {
                   setSearchTerm('');
                   setStatusFilter('ALL');
                 }}
-                style={{ padding: '8px 20px', fontSize: '13px' }}
               >
                 Đặt lại bộ lọc
               </button>
             </>
           ) : (
             <>
-              <h3 style={{ fontSize: '17px', color: '#1C3B32', marginBottom: '8px', fontWeight: 700 }}>
+              <h3 className="ap-u-215">
                 Chưa có biến thể
               </h3>
-              <p style={{ color: '#64748b', fontSize: '13.5px', marginBottom: '20px' }}>
+              <p className="ap-u-214">
                 {isAllProducts
                   ? 'Các sản phẩm của làng nghề hiện chưa được thiết lập biến thể quy cách và tồn kho.'
                   : 'Sản phẩm này chưa được thiết lập biến thể quy cách và tồn kho tương ứng.'}
               </p>
               <button
                 type="button"
-                className="v03-btn-add-artisan"
+                className="v03-btn-add-artisan ap-margin-0-auto"
                 onClick={handleOpenCreateModal}
                 disabled={availableProducts.length === 0}
-                style={{ margin: '0 auto' }}
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <line x1="12" y1="5" x2="12" y2="19" />
@@ -996,15 +993,15 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
             <table className="v03-artisans-table v07-table">
               <thead>
                 <tr>
-                  <th style={{ minWidth: '100px' }}>SKU</th>
-                  {isAllProducts && <th style={{ minWidth: '200px' }}>SẢN PHẨM</th>}
-                  <th style={{ minWidth: '170px' }}>BIẾN THỂ</th>
-                  <th style={{ minWidth: '170px' }}>THUỘC TÍNH</th>
-                  <th style={{ minWidth: '110px' }}>GIÁ BÁN</th>
-                  <th style={{ minWidth: '110px' }}>TỒN KHO</th>
-                  <th style={{ minWidth: '100px' }}>CÓ THỂ BÁN</th>
-                  <th style={{ minWidth: '150px' }}>TRẠNG THÁI</th>
-                  <th style={{ minWidth: '150px', textAlign: 'center' }}>THAO TÁC</th>
+                  <th className="ap-min-width-100px">SKU</th>
+                  {isAllProducts && <th className="ap-min-width-200px">SẢN PHẨM</th>}
+                  <th className="ap-min-width-170px">BIẾN THỂ</th>
+                  <th className="ap-min-width-170px">THUỘC TÍNH</th>
+                  <th className="ap-min-width-110px">GIÁ BÁN</th>
+                  <th className="ap-min-width-110px">TỒN KHO</th>
+                  <th className="ap-min-width-100px">CÓ THỂ BÁN</th>
+                  <th className="ap-min-width-150px">TRẠNG THÁI</th>
+                  <th className="ap-u-273">THAO TÁC</th>
                 </tr>
               </thead>
               <tbody>
@@ -1026,7 +1023,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                       {/* 1.5. CỘT SẢN PHẨM (chỉ hiện khi xem Tất cả sản phẩm) */}
                       {isAllProducts && (
                         <td>
-                          <button
+                          <button className="ap-u-272"
                             type="button"
                             onClick={() => {
                               if (v.product_id && productMap.has(v.product_id)) {
@@ -1036,17 +1033,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                               }
                             }}
                             title={`Lọc theo sản phẩm: ${variantProductName}`}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              padding: 0,
-                              textAlign: 'left',
-                              color: '#1C3B32',
-                              fontWeight: 600,
-                              fontSize: '13px',
-                              cursor: v.product_id && productMap.has(v.product_id) ? 'pointer' : 'default',
-                              lineHeight: 1.4,
-                            }}
+                            style={{ cursor: v.product_id && productMap.has(v.product_id) ? 'pointer' : 'default' }}
                           >
                             {variantProductName}
                           </button>
@@ -1111,8 +1098,8 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                       </td>
 
                       {/* 8. CỘT THAO TÁC */}
-                      <td style={{ textAlign: 'center' }}>
-                        <div className="v05-actions-cell" style={{ justifyContent: 'center' }}>
+                      <td className="ap-text-align-center">
+                        <div className="v05-actions-cell ap-justify-content-center">
                           {/* Xem Quick View */}
                           <button
                             type="button"
@@ -1178,11 +1165,10 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                           {/* Xóa biến thể */}
                           <button
                             type="button"
-                            className="v05-action-btn delete"
+                            className="v05-action-btn delete ap-color-ef4444"
                             onClick={() => handleDeleteVariant(v)}
                             title="Xóa biến thể (hoặc ngừng kinh doanh nếu đã có đơn hàng)"
                             aria-label="Xóa biến thể"
-                            style={{ color: '#EF4444' }}
                           >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <polyline points="3 6 5 6 21 6" />
@@ -1263,7 +1249,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                 {/* 2. Scrollable Body */}
                 <div className="v06-modal-body">
                   {/* SKU & Price Headline Card */}
-                  <div className="v07-quickview-headline" style={{ marginBottom: '16px' }}>
+                  <div className="v07-quickview-headline ap-margin-bottom-16px">
                     <span className="v07-sku-badge font-mono">{quickViewVariant.sku}</span>
                     <h4 className="v07-quickview-name">{quickViewVariant.variant_name}</h4>
                     <div className="v07-quickview-price text-brand">{formatPrice(quickViewVariant.price)}</div>
@@ -1320,7 +1306,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <span style={{ color: '#9CA3AF', fontSize: '13px' }}>Không có thuộc tính mở rộng</span>
+                      <span className="ap-u-271">Không có thuộc tính mở rộng</span>
                     )}
                   </div>
 
@@ -1443,7 +1429,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                 {/* 2. Scrollable Body */}
                 <div className="v06-modal-body">
                   {/* Context Info Card */}
-                  <div className="v07-inv-context-block" style={{ marginBottom: '16px' }}>
+                  <div className="v07-inv-context-block ap-margin-bottom-16px">
                     <div className="v07-inv-row">
                       <span className="label">Sản phẩm:</span>
                       <strong className="val">{getVariantProductName(inventoryModal.variant)}</strong>
@@ -1460,8 +1446,8 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
 
                   {/* Error Banner */}
                   {inventoryModal.error && (
-                    <div className="v06-rejection-banner" role="alert" style={{ marginBottom: '16px' }}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon" style={{ flexShrink: 0 }}>
+                    <div className="v06-rejection-banner ap-margin-bottom-16px" role="alert">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon ap-flex-shrink-0">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -1544,16 +1530,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                     >
                       {inventoryModal.isSaving ? (
                         <>
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              width: '16px',
-                              height: '16px',
-                              border: '2px solid rgba(250, 248, 245, 0.3)',
-                              borderTopColor: '#FAF8F5',
-                              borderRadius: '50%',
-                              animation: 'spin 0.8s linear infinite',
-                            }}
+                          <span className="ap-u-034"
                           />
                           <span>Đang lưu...</span>
                         </>
@@ -1635,8 +1612,8 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                 <div className="v06-modal-body">
                   {/* Error Banner */}
                   {variantFormModal.error && (
-                    <div className="v06-rejection-banner" role="alert" style={{ marginBottom: '16px' }}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon" style={{ flexShrink: 0 }}>
+                    <div className="v06-rejection-banner ap-margin-bottom-16px" role="alert">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon ap-flex-shrink-0">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -1940,7 +1917,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                       </span>
                     </div>
 
-                    <div className="v07-toggle-switch-card" style={{ margin: 0 }}>
+                    <div className="v07-toggle-switch-card ap-margin-0">
                       <div className="toggle-info">
                         <div className="toggle-title">Kích hoạt kinh doanh </div>
                         <div className="toggle-desc">
@@ -1963,7 +1940,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
 
                 {/* 3. Footer */}
                 <div className="v06-modal-footer">
-                  <div style={{ marginRight: 'auto', fontSize: '12px', color: '#5C6F68' }}>
+                  <div className="ap-u-035">
                     {variantFormModal.mode === 'create' ? (
                       <span>* Vui lòng kiểm tra mã SKU & giá bán trước khi khởi tạo.</span>
                     ) : (
@@ -1986,16 +1963,7 @@ export const VariantsInventoryTab: React.FC<VariantsInventoryTabProps> = ({
                     >
                       {variantFormModal.isSaving ? (
                         <>
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              width: '16px',
-                              height: '16px',
-                              border: '2px solid rgba(250, 248, 245, 0.3)',
-                              borderTopColor: '#FAF8F5',
-                              borderRadius: '50%',
-                              animation: 'spin 0.8s linear infinite',
-                            }}
+                          <span className="ap-u-034"
                           />
                           <span>Đang lưu...</span>
                         </>

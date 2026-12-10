@@ -52,7 +52,7 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
           type="button"
           className="operations-view-all-btn"
           onClick={onViewAll}
-          title="Chuyển tới màn hình V11 – Quản lý lượt đặt workshop"
+          title="Chuyển tới màn hình – Quản lý lượt đặt workshop"
         >
           <span>Xem tất cả</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -66,27 +66,27 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
         <table className="operations-table">
           <thead>
             <tr>
-              <th style={{ width: '22%' }}>KHÁCH HÀNG</th>
-              <th style={{ width: '30%' }}>WORKSHOP &amp; NGHỆ NHÂN</th>
-              <th style={{ width: '15%' }}>LỊCH THAM GIA</th>
-              <th style={{ width: '10%' }}>SỐ LƯỢNG</th>
-              <th style={{ width: '11%' }}>TỔNG TIỀN</th>
-              <th style={{ width: '12%' }}>TRẠNG THÁI</th>
+              <th className="ap-width-22pct">KHÁCH HÀNG</th>
+              <th className="ap-width-30pct">WORKSHOP &amp; NGHỆ NHÂN</th>
+              <th className="ap-width-15pct">LỊCH THAM GIA</th>
+              <th className="ap-width-10pct">SỐ LƯỢNG</th>
+              <th className="ap-width-11pct">TỔNG TIỀN</th>
+              <th className="ap-width-12pct">TRẠNG THÁI</th>
             </tr>
           </thead>
           <tbody>
             {recentBookings.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '36px 20px', color: '#64748b' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                <td className="ap-u-009" colSpan={6}>
+                  <div className="ap-u-008">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5">
                       <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                       <line x1="16" y1="2" x2="16" y2="6" />
                       <line x1="8" y1="2" x2="8" y2="6" />
                       <line x1="3" y1="10" x2="21" y2="10" />
                     </svg>
-                    <span style={{ fontSize: '13.5px', fontWeight: 600 }}>Chưa có lượt đặt workshop nào phát sinh</span>
-                    <span style={{ fontSize: '12px', color: '#94a3b8' }}>Các lượt du khách đăng ký tham gia workshop sẽ hiển thị tại đây</span>
+                    <span className="ap-u-007">Chưa có lượt đặt workshop nào phát sinh</span>
+                    <span className="ap-u-006">Các lượt du khách đăng ký tham gia workshop sẽ hiển thị tại đây</span>
                   </div>
                 </td>
               </tr>
@@ -96,7 +96,7 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
                 key={row.bookingId || row.id}
                 onClick={() => onViewBookingDetail?.(row.bookingId)}
                 className="clickable-table-row"
-                title="Bấm để xem chi tiết lượt đặt (V12)"
+                title="Bấm để xem chi tiết lượt đặt "
               >
                 {/* 1. Khách hàng & Mã đặt chỗ */}
                 <td>

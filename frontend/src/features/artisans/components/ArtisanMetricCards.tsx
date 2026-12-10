@@ -33,14 +33,13 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
       <div className="metrics-header-meta">
         <span className="metrics-section-title">THỐNG KÊ</span>
         <div
-          className="metrics-rating-pill"
+          className="metrics-rating-pill ap-cursor-pointer"
           title="Bấm để xem màn hình V15 – Đánh giá và phản hồi"
           onClick={() => onSelectMetricTab?.('reviews')}
           role="button"
           tabIndex={0}
-          style={{ cursor: 'pointer' }}
         >
-          <span className="rating-star-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <span className="rating-star-icon ap-u-005">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" strokeWidth="1">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
@@ -55,12 +54,11 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
       <div className="artisan-v2-metrics-row">
         {/* 1. DOANH THU */}
         <div
-          className="artisan-v2-metric-card"
+          className="artisan-v2-metric-card ap-cursor-pointer"
           onClick={() => onSelectMetricTab?.('revenue')}
           title="Chuyển tới màn hình V17 – Thống kê hoạt động & Doanh thu"
           role="button"
           tabIndex={0}
-          style={{ cursor: 'pointer' }}
         >
           <div className="metric-header-row">
             <span className="metric-label">DOANH THU</span>
@@ -89,12 +87,11 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
 
         {/* 2. ĐƠN HÀNG */}
         <div
-          className="artisan-v2-metric-card"
+          className="artisan-v2-metric-card ap-cursor-pointer"
           onClick={() => onSelectMetricTab?.('orders')}
           title="Chuyển tới màn hình V13 – Quản lý đơn hàng làng nghề"
           role="button"
           tabIndex={0}
-          style={{ cursor: 'pointer' }}
         >
           <div className="metric-header-row">
             <span className="metric-label">ĐƠN HÀNG</span>
@@ -118,18 +115,17 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
 
           <div className="metric-footer-divider" />
           <div className="metric-footer-text">
-            Bấm để vào <strong>V13 – Quản lý đơn hàng</strong>
+            Bấm để vào <strong>– Quản lý đơn hàng</strong>
           </div>
         </div>
 
         {/* 3. WORKSHOP */}
         <div
-          className="artisan-v2-metric-card"
+          className="artisan-v2-metric-card ap-cursor-pointer"
           onClick={() => onSelectMetricTab?.('workshops')}
           title="Chuyển tới màn hình V08 – Quản lý workshop"
           role="button"
           tabIndex={0}
-          style={{ cursor: 'pointer' }}
         >
           <div className="metric-header-row">
             <span className="metric-label">WORKSHOP</span>
@@ -154,18 +150,17 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
 
           <div className="metric-footer-divider" />
           <div className="metric-footer-text">
-            Bấm để vào <strong>V08 – Quản lý Workshop</strong>
+            Bấm để vào <strong> – Quản lý Workshop</strong>
           </div>
         </div>
 
         {/* 4. LƯỢT ĐẶT */}
         <div
-          className="artisan-v2-metric-card"
+          className="artisan-v2-metric-card ap-cursor-pointer"
           onClick={() => onSelectMetricTab?.('orders')}
           title="Chuyển tới màn hình V11 – Quản lý lượt đặt workshop"
           role="button"
           tabIndex={0}
-          style={{ cursor: 'pointer' }}
         >
           <div className="metric-header-row">
             <span className="metric-label">LƯỢT ĐẶT</span>
@@ -190,18 +185,17 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
 
           <div className="metric-footer-divider" />
           <div className="metric-footer-text">
-            Bấm để vào <strong>V11 – Quản lý lượt đặt</strong>
+            Bấm để vào <strong>– Quản lý lượt đặt</strong>
           </div>
         </div>
 
         {/* 5. SẢN PHẨM */}
         <div
-          className="artisan-v2-metric-card"
+          className="artisan-v2-metric-card ap-cursor-pointer"
           onClick={() => onSelectMetricTab?.('products')}
           title="Chuyển tới màn hình V05 – Quản lý sản phẩm"
           role="button"
           tabIndex={0}
-          style={{ cursor: 'pointer' }}
         >
           <div className="metric-header-row">
             <span className="metric-label">SẢN PHẨM</span>
@@ -224,7 +218,7 @@ export const ArtisanMetricCards: React.FC<ArtisanMetricCardsProps> = ({
 
           <div className="metric-footer-divider" />
           <div className="metric-footer-text">
-            Bấm để vào <strong>V05 – Quản lý sản phẩm</strong>
+            Bấm để vào <strong>– Quản lý sản phẩm</strong>
           </div>
         </div>
       </div>

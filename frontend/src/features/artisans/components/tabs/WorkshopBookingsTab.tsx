@@ -372,8 +372,8 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
         );
       case 'COMPLETED':
         return (
-          <span className="v08-status-badge" style={{ background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' }} title="Khách đã tham gia buổi trải nghiệm">
-            <span className="v08-status-dot" style={{ background: '#10b981' }} />
+          <span className="v08-status-badge ap-u-327" title="Khách đã tham gia buổi trải nghiệm">
+            <span className="v08-status-dot ap-background-10b981" />
             Hoàn thành
           </span>
         );
@@ -451,15 +451,14 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
           </p>
         </div>
 
-        <div className="v03-header-right" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="v03-header-right ap-u-326">
           {/* F05.11 Time Range Filter */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '13px', color: '#5C6F68', fontWeight: 500 }}>Kỳ thống kê:</span>
+          <div className="ap-u-323">
+            <span className="ap-u-325">Kỳ thống kê:</span>
             <select
               value={timeRange}
               onChange={(e) => setTimeRange(e.target.value)}
-              className="v03-filter-select"
-              style={{ padding: '6px 12px', fontSize: '13px', borderRadius: '8px', border: '1px solid #ECE7DE', background: '#FFF' }}
+              className="v03-filter-select ap-u-324"
               title="Chọn khoảng thời gian thống kê KPI"
             >
               <option value="ALL">Toàn thời gian</option>
@@ -473,20 +472,18 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
           </div>
 
           {timeRange === 'CUSTOM' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <input
+            <div className="ap-u-323">
+              <input className="ap-u-322"
                 type="date"
                 value={customFromDate}
                 onChange={(e) => setCustomFromDate(e.target.value)}
-                style={{ padding: '5px 8px', fontSize: '12px', borderRadius: '6px', border: '1px solid #ECE7DE' }}
                 title="Từ ngày"
               />
-              <span style={{ fontSize: '12px', color: '#717A76' }}>-</span>
-              <input
+              <span className="ap-u-146">-</span>
+              <input className="ap-u-322"
                 type="date"
                 value={customToDate}
                 onChange={(e) => setCustomToDate(e.target.value)}
-                style={{ padding: '5px 8px', fontSize: '12px', borderRadius: '6px', border: '1px solid #ECE7DE' }}
                 title="Đến ngày"
               />
             </div>
@@ -494,11 +491,10 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
 
           <button
             type="button"
-            className="v03-btn-reset-filters"
+            className="v03-btn-reset-filters ap-u-270"
             onClick={handleRefresh}
             disabled={isLoading || isLoadingSummary}
             title="Tải lại danh sách lượt đặt và thống kê"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 14px' }}
           >
             <IconRefresh size={14} className={isLoading || isLoadingSummary ? 'v03-spin' : ''} />
             <span>{isLoading || isLoadingSummary ? 'Đang tải...' : 'Làm mới'}</span>
@@ -534,7 +530,7 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
 
         {/* Card 3: Tỷ lệ tham gia thực tế (F05.09) */}
         <div className="v03-kpi-card" title="Tỷ lệ tham gia thực tế = Khách đã đến / (Khách đến + Khách vắng) x 100%">
-          <div className="v03-kpi-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
+          <div className="v03-kpi-icon ap-u-321">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
               <polyline points="22 4 12 14.01 9 11.01" />
@@ -542,7 +538,7 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label" title="Tỷ lệ tham gia">Tỷ lệ tham gia</span>
-            <div className="v03-kpi-value" style={{ color: '#059669' }}>
+            <div className="v03-kpi-value ap-color-059669">
               {isLoadingSummary ? '...' : `${kpis.attendanceRate}%`}
             </div>
             <span className="v03-kpi-sub" title={`${kpis.attendedParticipants} có mặt / ${kpis.attendedParticipants + kpis.noShowParticipants} khách`}>
@@ -553,7 +549,7 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
 
         {/* Card 4: Doanh thu thực thu ròng */}
         <div className="v03-kpi-card" title="Doanh thu thực thu ròng = Tiền thanh toán thành công - Tiền hoàn trả">
-          <div className="v03-kpi-icon" style={{ background: '#eff6ff', color: '#2563eb' }}>
+          <div className="v03-kpi-icon ap-u-320">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="12" y1="1" x2="12" y2="23" />
               <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
@@ -561,7 +557,7 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label" title="Doanh thu thực thu">Doanh thu thực thu</span>
-            <div className="v03-kpi-value" style={{ color: '#1e40af', fontSize: '18px' }}>
+            <div className="v03-kpi-value ap-u-319">
               {isLoadingSummary ? '...' : formatCurrency(kpis.netRevenue)}
             </div>
             <span className="v03-kpi-sub" title="Thực thu sau hoàn tiền">Thực thu sau hoàn tiền</span>
@@ -592,44 +588,31 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
       </div>
 
       {/* 2.1. Thanh chi tiết Tài chính & Điểm danh (F05.11 Detailed Financial & Attendance Ribbon) */}
-      <div 
-        style={{
-          background: '#FAFAF7',
-          border: '1px solid #ECE7DE',
-          borderRadius: '12px',
-          padding: '10px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          fontSize: '12.5px',
-          color: '#5C6F68',
-        }}
+      <div className="ap-u-318" 
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Giá trị đơn đặt:</span>
-          <span style={{ fontWeight: 700, color: '#0A1E18' }}>{formatCurrency(kpis.totalBookingValue)}</span>
+        <div className="ap-u-312">
+          <span className="ap-u-311">Giá trị đơn đặt:</span>
+          <span className="ap-u-317">{formatCurrency(kpis.totalBookingValue)}</span>
         </div>
-        <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Tiền đã thu:</span>
-          <span style={{ fontWeight: 700, color: '#059669' }}>{formatCurrency(kpis.successfulPayments)}</span>
+        <div className="ap-u-313" />
+        <div className="ap-u-312">
+          <span className="ap-u-311">Tiền đã thu:</span>
+          <span className="ap-u-316">{formatCurrency(kpis.successfulPayments)}</span>
         </div>
-        <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Tiền hoàn trả:</span>
-          <span style={{ fontWeight: 700, color: '#DC2626' }}>{formatCurrency(kpis.successfulRefunds)}</span>
+        <div className="ap-u-313" />
+        <div className="ap-u-312">
+          <span className="ap-u-311">Tiền hoàn trả:</span>
+          <span className="ap-u-315">{formatCurrency(kpis.successfulRefunds)}</span>
         </div>
-        <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Đã hoàn thành điểm danh:</span>
-          <span style={{ fontWeight: 700, color: '#047857' }}>{summaryData?.attendance.completed_bookings ?? 0} đơn ({kpis.attendedParticipants} người)</span>
+        <div className="ap-u-313" />
+        <div className="ap-u-312">
+          <span className="ap-u-311">Đã hoàn thành điểm danh:</span>
+          <span className="ap-u-314">{summaryData?.attendance.completed_bookings ?? 0} đơn ({kpis.attendedParticipants} người)</span>
         </div>
-        <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Vắng mặt (No-show):</span>
-          <span style={{ fontWeight: 700, color: '#B45309' }}>{summaryData?.attendance.no_show_bookings ?? 0} đơn ({kpis.noShowParticipants} người)</span>
+        <div className="ap-u-313" />
+        <div className="ap-u-312">
+          <span className="ap-u-311">Vắng mặt (No-show):</span>
+          <span className="ap-u-310">{summaryData?.attendance.no_show_bookings ?? 0} đơn ({kpis.noShowParticipants} người)</span>
         </div>
       </div>
 
@@ -666,10 +649,9 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
           <div className="v03-filter-group">
             <label className="v03-filter-label">Workshop:</label>
             <select
-              className="v03-select-box"
+              className="v03-select-box ap-min-width-180px"
               value={selectedWorkshopId}
               onChange={(e) => handleWorkshopChange(e.target.value)}
-              style={{ minWidth: '180px' }}
             >
               <option value="ALL">Tất cả workshop</option>
               {workshops.map((ws) => (
@@ -684,10 +666,9 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
           <div className="v03-filter-group">
             <label className="v03-filter-label">Trạng thái:</label>
             <select
-              className="v03-select-box"
+              className="v03-select-box ap-min-width-150px"
               value={statusFilter}
               onChange={(e) => handleStatusChange(e.target.value)}
-              style={{ minWidth: '150px' }}
             >
               <option value="ALL">Tất cả </option>
               <option value="CONFIRMED">Đã xác nhận</option>
@@ -715,33 +696,32 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
 
       {/* 4. Table Content / State Handling (Chuẩn v03-table-card) */}
       {isLoading ? (
-        <div style={{ textAlign: 'center', padding: '60px 20px', background: '#FFFFFF', borderRadius: '16px', border: '1px solid #ECE7DE' }}>
-          <div className="v03-spinner" style={{ margin: '0 auto 14px' }} />
-          <p style={{ margin: 0, fontSize: '13.5px', color: '#717A76', fontWeight: 500 }}>
+        <div className="ap-u-253">
+          <div className="v03-spinner ap-margin-0-auto-14px" />
+          <p className="ap-u-257">
             Đang tải danh sách lượt đặt workshop...
           </p>
         </div>
       ) : error ? (
-        <div style={{ textAlign: 'center', padding: '40px 20px', background: '#FEF2F2', borderRadius: '16px', border: '1px solid #FEE2E2' }}>
-          <p style={{ margin: '0 0 12px', color: '#991B1B', fontWeight: 600 }}>{error}</p>
+        <div className="ap-u-256">
+          <p className="ap-u-255">{error}</p>
           <button
             type="button"
-            className="v03-btn-reset-filters"
+            className="v03-btn-reset-filters ap-u-254"
             onClick={fetchBookings}
-            style={{ padding: '8px 18px', background: '#FFFFFF', cursor: 'pointer' }}
           >
             Thử lại
           </button>
         </div>
       ) : bookings.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 20px', background: '#FFFFFF', borderRadius: '16px', border: '1px solid #ECE7DE' }}>
-          <div style={{ color: '#D5CEBF', marginBottom: '14px' }}>
+        <div className="ap-u-253">
+          <div className="ap-u-252">
             <IconTicket size={44} />
           </div>
-          <h4 style={{ margin: '0 0 6px', fontSize: '16px', color: '#1C1C18', fontWeight: 700 }}>
+          <h4 className="ap-u-251">
             Không tìm thấy lượt đặt workshop nào
           </h4>
-          <p style={{ margin: 0, fontSize: '13px', color: '#717A76' }}>
+          <p className="ap-u-309">
             {searchTerm || statusFilter !== 'ALL' || selectedWorkshopId !== 'ALL'
               ? 'Thử thay đổi từ khóa tìm kiếm hoặc điều kiện lọc.'
               : 'Hiện chưa có khách hàng nào đăng ký tham gia workshop của làng nghề.'}
@@ -752,15 +732,15 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
           <table className="v03-artisans-table v08-table">
             <thead>
               <tr>
-                <th style={{ width: '55px', textAlign: 'center' }}>STT</th>
-                <th style={{ width: '140px' }}>Mã Đặt Chỗ</th>
-                <th style={{ minWidth: '160px' }}>Khách Hàng</th>
-                <th style={{ minWidth: '220px' }}>Workshop & Nghệ Nhân</th>
-                <th style={{ minWidth: '170px' }}>Lịch Tham Gia</th>
-                <th style={{ textAlign: 'center', width: '90px' }}>Số Người</th>
-                <th style={{ width: '120px' }}>Tổng Tiền</th>
-                <th style={{ textAlign: 'center', width: '150px' }}>Trạng Thái</th>
-                <th style={{ textAlign: 'center', width: '80px' }}>Thao Tác</th>
+                <th className="ap-u-308">STT</th>
+                <th className="ap-width-140px">Mã Đặt Chỗ</th>
+                <th className="ap-min-width-160px">Khách Hàng</th>
+                <th className="ap-min-width-220px">Workshop & Nghệ Nhân</th>
+                <th className="ap-min-width-170px">Lịch Tham Gia</th>
+                <th className="ap-u-307">Số Người</th>
+                <th className="ap-width-120px">Tổng Tiền</th>
+                <th className="ap-u-306">Trạng Thái</th>
+                <th className="ap-u-305">Thao Tác</th>
               </tr>
             </thead>
             <tbody>
@@ -769,37 +749,37 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
                 return (
                   <tr key={b.booking_id} className="v03-table-row">
                     {/* STT */}
-                    <td style={{ textAlign: 'center', color: '#717A76', fontSize: '12.5px', fontWeight: 600 }}>
+                    <td className="ap-u-243">
                       #{rowStt}
                     </td>
 
                     {/* Mã đặt chỗ & Ngày đặt */}
                     <td>
-                      <div style={{ fontWeight: 700, color: '#1C3B32', fontFamily: 'monospace', fontSize: '13px', letterSpacing: '0.4px' }}>
+                      <div className="ap-u-304">
                         {b.booking_code}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#9CA3AF', marginTop: '2px' }}>
+                      <div className="ap-u-303">
                         {formatDateTime(b.created_at)}
                       </div>
                     </td>
 
                     {/* Khách hàng */}
                     <td>
-                      <div style={{ fontWeight: 600, color: '#111827', fontSize: '13px' }}>
+                      <div className="ap-u-240">
                         {b.customer_name || 'Khách đặt chỗ'}
                       </div>
-                      <div style={{ fontSize: '11.5px', color: '#6B7280', marginTop: '2px' }}>
+                      <div className="ap-u-302">
                         {b.user_id ? `Mã KH: #${b.user_id}` : 'Đặt trực tuyến'}
                       </div>
                     </td>
 
                     {/* Workshop & Nghệ nhân */}
                     <td>
-                      <div style={{ fontWeight: 600, color: '#1C3B32', fontSize: '13px' }}>
+                      <div className="ap-u-301">
                         {b.workshop_name}
                       </div>
                       {b.artisan_name && (
-                        <div style={{ fontSize: '11.5px', color: '#8D7B68', marginTop: '2px' }}>
+                        <div className="ap-u-300">
                           Nghệ nhân: <strong>{b.artisan_name}</strong>
                         </div>
                       )}
@@ -807,36 +787,36 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
 
                     {/* Lịch tham gia */}
                     <td>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600, color: '#B45309', background: '#FFFBEB', padding: '3px 8px', borderRadius: '6px', fontSize: '11.5px', border: '1px solid #FDE68A' }}>
+                      <div className="ap-u-299">
                         <IconCalendar size={12} />
                         <span>{formatDateTime(b.start_at)}</span>
                       </div>
                     </td>
 
                     {/* Số người */}
-                    <td style={{ textAlign: 'center' }}>
-                      <span style={{ fontWeight: 700, color: '#111827', fontSize: '14px' }}>
+                    <td className="ap-text-align-center">
+                      <span className="ap-u-298">
                         {b.participant_count}
                       </span>
-                      <span style={{ fontSize: '11px', color: '#717A76', marginLeft: '3px' }}>
+                      <span className="ap-u-297">
                         khách
                       </span>
                     </td>
 
                     {/* Tổng tiền */}
                     <td>
-                      <span style={{ fontWeight: 700, color: '#065F46', fontSize: '13.5px' }}>
+                      <span className="ap-u-296">
                         {Number(b.total_amount).toLocaleString('vi-VN')} ₫
                       </span>
                     </td>
 
                     {/* Trạng thái */}
-                    <td style={{ textAlign: 'center' }}>
+                    <td className="ap-text-align-center">
                       {renderStatusBadge(b.status)}
                     </td>
 
                     {/* Thao tác (Đồng bộ với v08-table-action-btn) */}
-                    <td style={{ textAlign: 'center' }}>
+                    <td className="ap-text-align-center">
                       <div className="v08-table-actions-row">
                         {b.status === 'CONFIRMED' && (
                           <>

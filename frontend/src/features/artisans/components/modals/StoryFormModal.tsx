@@ -258,8 +258,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
       aria-modal="true"
     >
       <div
-        className="v06-form-modal-box"
-        style={{ maxWidth: '960px' }}
+        className="v06-form-modal-box ap-max-width-960px"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="v06-modal-form-wrapper">
@@ -301,7 +300,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
           <div className="v06-modal-body">
             {/* General Error Banner */}
             {generalError && (
-              <div className="v06-rejection-banner" role="alert" style={{ marginBottom: '16px' }}>
+              <div className="v06-rejection-banner ap-margin-bottom-16px" role="alert">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="8" x2="12" y2="12" />
@@ -316,23 +315,13 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
 
             {/* Workflow Banner: APPROVED */}
             {isEditing && currentStatus === 'APPROVED' && (
-              <div
-                style={{
-                  backgroundColor: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
-                  borderRadius: '12px',
-                  padding: '12px 16px',
-                  marginBottom: '16px',
-                  display: 'flex',
-                  gap: '12px',
-                  alignItems: 'flex-start',
-                }}
+              <div className="ap-u-185"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}>
+                <svg className="ap-u-023" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
-                <div style={{ fontSize: '13px', color: '#166534', lineHeight: 1.5 }}>
-                  <strong style={{ display: 'block', color: '#14532d', marginBottom: '2px' }}>
+                <div className="ap-u-184">
+                  <strong className="ap-u-183">
                     Câu chuyện đã được xuất bản công khai
                   </strong>
                   Khi bạn chỉnh sửa nội dung và lưu lại, bài viết sẽ tự động chuyển sang trạng thái <strong>Chờ duyệt</strong> để Ban quản trị Admin kiểm duyệt nội dung mới trước khi xuất bản lại.
@@ -342,7 +331,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
 
             {/* Workflow Banner: REJECTED */}
             {isEditing && currentStatus === 'REJECTED' && (
-              <div className="v06-rejection-banner" role="alert" style={{ marginBottom: '16px' }}>
+              <div className="v06-rejection-banner ap-margin-bottom-16px" role="alert">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon">
                   <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
                   <line x1="12" y1="8" x2="12" y2="12" />
@@ -359,8 +348,8 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
 
             {/* Workflow Banner: PENDING */}
             {isEditing && currentStatus === 'PENDING' && (
-              <div className="v06-pending-banner" style={{ marginBottom: '16px' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <div className="v06-pending-banner ap-margin-bottom-16px">
+                <svg className="ap-flex-shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
@@ -372,24 +361,14 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
 
             {/* Workflow Banner: HIDDEN */}
             {isEditing && currentStatus === 'HIDDEN' && (
-              <div
-                style={{
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #cbd5e1',
-                  borderRadius: '12px',
-                  padding: '12px 16px',
-                  marginBottom: '16px',
-                  display: 'flex',
-                  gap: '12px',
-                  alignItems: 'flex-start',
-                }}
+              <div className="ap-u-182"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}>
+                <svg className="ap-u-023" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
                   <line x1="1" y1="1" x2="23" y2="23" />
                 </svg>
-                <div style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5 }}>
-                  <strong style={{ display: 'block', color: '#1e293b', marginBottom: '2px' }}>
+                <div className="ap-u-181">
+                  <strong className="ap-u-180">
                     Câu chuyện đang ở trạng thái Tạm ẩn
                   </strong>
                   Bài viết hiện không hiển thị với du khách và không làm nguồn kiến thức chatbot. Bạn có thể biên tập và chọn <strong>"Lưu & Gửi duyệt lại"</strong> để Admin kích hoạt xuất bản.
@@ -407,12 +386,11 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                     <label className="v06-field-label">
                       Ảnh bìa minh họa
                     </label>
-                    <span style={{ fontSize: '11px', color: '#8C9691' }}>Tỷ lệ 16:9</span>
+                    <span className="ap-u-179">Tỷ lệ 16:9</span>
                   </div>
 
                   <div
-                    className="v06-image-card"
-                    style={{ height: '190px' }}
+                    className="v06-image-card ap-height-190px"
                   >
                     {coverImageUrl ? (
                       <img
@@ -426,13 +404,13 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                       />
                     ) : (
                       <div className="v06-empty-preview">
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8C9691" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v06-empty-preview-icon" style={{ marginBottom: '4px' }}>
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8C9691" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v06-empty-preview-icon ap-margin-bottom-4px">
                           <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                           <circle cx="8.5" cy="8.5" r="1.5" />
                           <polyline points="21 15 16 10 5 21" />
                         </svg>
                         <span>Chưa có ảnh bìa</span>
-                        <small style={{ color: '#8C9691' }}>Khuyến nghị ảnh phong cảnh 16:9</small>
+                        <small className="ap-color-8c9691">Khuyến nghị ảnh phong cảnh 16:9</small>
                       </div>
                     )}
                   </div>
@@ -453,7 +431,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                             });
                           }}
                         >
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '5px' }}>
+                          <svg className="ap-margin-right-5px" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                           </svg>
                           Tải từ máy
@@ -470,7 +448,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                             });
                           }}
                         >
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '5px' }}>
+                          <svg className="ap-margin-right-5px" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                           </svg>
@@ -480,11 +458,10 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
 
                       {uploadMode === 'file' ? (
                         <div>
-                          <input
+                          <input className="ap-display-none"
                             ref={fileInputRef}
                             type="file"
                             accept="image/png,image/jpeg,image/webp,image/jpg"
-                            style={{ display: 'none' }}
                             onChange={handleImageFileChange}
                           />
                           <div
@@ -495,19 +472,10 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                             aria-label="Chọn ảnh từ máy tính"
                           >
                             {isUploading ? (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#984628' }}>
-                                <span
-                                  style={{
-                                    display: 'inline-block',
-                                    width: '16px',
-                                    height: '16px',
-                                    border: '2px solid rgba(152, 70, 40, 0.3)',
-                                    borderTopColor: '#984628',
-                                    borderRadius: '50%',
-                                    animation: 'spin 0.8s linear infinite',
-                                  }}
+                              <div className="ap-u-178">
+                                <span className="ap-u-177"
                                 />
-                                <span style={{ fontSize: '12px' }}>Đang tải lên Cloudinary...</span>
+                                <span className="ap-font-size-12px">Đang tải lên Cloudinary...</span>
                               </div>
                             ) : (
                               <>
@@ -517,8 +485,8 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                                   <line x1="12" y1="3" x2="12" y2="15" />
                                 </svg>
                                 <div>
-                                  <span style={{ fontWeight: 600, color: '#002720' }}>Bấm chọn tệp ảnh bìa</span>
-                                  <span style={{ display: 'block', fontSize: '11px', color: '#8C9691', marginTop: '2px' }}>
+                                  <span className="ap-u-017">Bấm chọn tệp ảnh bìa</span>
+                                  <span className="ap-u-016">
                                     PNG, JPG, WEBP tối đa 5MB
                                   </span>
                                 </div>
@@ -527,7 +495,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="v06-form-group" style={{ margin: 0 }}>
+                        <div className="v06-form-group ap-margin-0">
                           <input
                             type="url"
                             className="v06-input"
@@ -542,7 +510,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                       )}
 
                       {errors.cover_image && (
-                        <div className="v06-field-error" style={{ color: '#dc2626', fontSize: '12px', marginTop: '4px' }}>
+                        <div className="v06-field-error ap-u-176">
                           <span>{errors.cover_image}</span>
                         </div>
                       )}
@@ -554,7 +522,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                           onClick={handleClearCoverImage}
                           title="Gỡ ảnh bìa"
                         >
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
+                          <svg className="ap-margin-right-4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18" />
                             <line x1="6" y1="6" x2="18" y2="18" />
                           </svg>
@@ -567,46 +535,25 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
 
                 {/* 2. Thẻ thống kê ký sự di sản */}
                 <div
-                  className="v06-price-highlight-card"
-                  style={{
-                    background: '#FAF8F5',
-                    border: '1px solid #ECE7DE',
-                    borderRadius: '12px',
-                    padding: '12px 14px',
-                  }}
+                  className="v06-price-highlight-card ap-u-175"
                 >
                   <span className="v06-price-highlight-label">Chỉ số văn bản ký sự</span>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '4px 0 6px' }}>
-                    <span style={{ fontSize: '20px', fontWeight: 800, color: '#1C3B32' }}>
+                  <div className="ap-u-174">
+                    <span className="ap-u-173">
                       ~{readingTimeMinutes} phút đọc
                     </span>
-                    <span style={{ fontSize: '12px', color: '#64748b' }}>({wordCount} từ)</span>
+                    <span className="ap-u-172">({wordCount} từ)</span>
                   </div>
-                  <div style={{ fontSize: '11.5px', color: '#5C6F68', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div className="ap-u-171">
                     <div>Lời kể: <strong>{selectedArtisanName}</strong></div>
                     <div>Tổng ký tự: <strong>{content.length}</strong> ký tự</div>
                   </div>
                 </div>
 
                 {/* 3. Gợi ý biên soạn di sản văn hóa */}
-                <div
-                  style={{
-                    background: '#F8FBF9',
-                    border: '1px dashed #A7F3D0',
-                    borderRadius: '12px',
-                    padding: '12px 14px',
-                  }}
+                <div className="ap-u-170"
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      color: '#065F46',
-                      fontWeight: 700,
-                      fontSize: '12px',
-                      marginBottom: '6px',
-                    }}
+                  <div className="ap-u-169"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                       <path d="M12 20h9" />
@@ -614,14 +561,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                     </svg>
                     Gợi ý biên soạn câu chuyện
                   </div>
-                  <ul
-                    style={{
-                      margin: 0,
-                      paddingLeft: '16px',
-                      fontSize: '11.5px',
-                      color: '#334155',
-                      lineHeight: 1.6,
-                    }}
+                  <ul className="ap-u-168"
                   >
                     <li>Mở đầu bằng lịch sử hình thành hoặc ký ức truyền nghề độc bản.</li>
                     <li>Mô tả chi tiết kỹ nghệ tạo tác, công thức men hoặc chất liệu cổ.</li>
@@ -659,7 +599,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                     disabled={isEditing && currentStatus === 'PENDING'}
                   />
                   {errors.title && (
-                    <div className="v06-field-error" style={{ color: '#dc2626', fontSize: '12px', marginTop: '2px' }}>
+                    <div className="v06-field-error ap-u-167">
                       {errors.title}
                     </div>
                   )}
@@ -691,7 +631,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                       </option>
                     ))}
                   </select>
-                  <span className="v06-field-hint" style={{ fontSize: '11.5px', color: '#8C9691', marginTop: '2px' }}>
+                  <span className="v06-field-hint ap-u-166">
                     Chọn nghệ nhân thuộc làng nghề của bạn có kinh nghiệm hoặc kỹ nghệ gắn liền với ký sự này.
                   </span>
                 </div>
@@ -718,11 +658,11 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                     disabled={isEditing && currentStatus === 'PENDING'}
                   />
                   {errors.summary && (
-                    <div className="v06-field-error" style={{ color: '#dc2626', fontSize: '12px', marginTop: '2px' }}>
+                    <div className="v06-field-error ap-u-167">
                       {errors.summary}
                     </div>
                   )}
-                  <span className="v06-field-hint" style={{ fontSize: '11.5px', color: '#8C9691', marginTop: '2px' }}>
+                  <span className="v06-field-hint ap-u-166">
                     Đoạn văn tóm lược hiển thị trên thẻ danh mục và là cơ sở trích dẫn cho du khách tra cứu nhanh.
                   </span>
                 </div>
@@ -753,11 +693,11 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                     disabled={isEditing && currentStatus === 'PENDING'}
                   />
                   {errors.content && (
-                    <div className="v06-field-error" style={{ color: '#dc2626', fontSize: '12px', marginTop: '2px' }}>
+                    <div className="v06-field-error ap-u-167">
                       {errors.content}
                     </div>
                   )}
-                  <span className="v06-field-hint" style={{ fontSize: '11.5px', color: '#8C9691', marginTop: '2px' }}>
+                  <span className="v06-field-hint ap-u-166">
                     Toàn văn câu chuyện di sản (tối thiểu 10 ký tự). Nội dung này sẽ được sử dụng làm tư liệu văn hóa chính thức cho du khách và chatbot sau khi Admin phê duyệt.
                   </span>
                 </div>
@@ -786,8 +726,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
               {isEditing && currentStatus === 'PENDING' ? (
                 <button
                   type="button"
-                  className="v06-btn-submit"
-                  style={{ backgroundColor: '#d97706', borderColor: '#d97706' }}
+                  className="v06-btn-submit ap-u-165"
                   onClick={() => handleSubmit('DRAFT')}
                   disabled={isSubmitting}
                 >
@@ -821,16 +760,7 @@ export const StoryFormModal: React.FC<StoryFormModalProps> = ({
                   >
                     {isSubmitting && submitMode === 'PENDING' ? (
                       <>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            width: '14px',
-                            height: '14px',
-                            border: '2px solid rgba(255, 255, 255, 0.4)',
-                            borderTopColor: '#ffffff',
-                            borderRadius: '50%',
-                            animation: 'spin 0.8s linear infinite',
-                          }}
+                        <span className="ap-u-164"
                         />
                         <span>Đang gửi duyệt...</span>
                       </>

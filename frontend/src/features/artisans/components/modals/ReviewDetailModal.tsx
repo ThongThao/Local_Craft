@@ -260,9 +260,8 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
       aria-labelledby="review-detail-title"
     >
       <div
-        className="v06-form-modal-box v15-review-modal-box"
+        className="v06-form-modal-box v15-review-modal-box ap-u-163"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: '780px', width: '92%' }}
       >
         <div className="v06-modal-form-wrapper">
           {/* 1. Modal Header */}
@@ -284,37 +283,13 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
                   </span>
                 )}
                 {hasExistingReply ? (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      padding: '3px 9px',
-                      borderRadius: '16px',
-                      fontSize: '11.5px',
-                      fontWeight: 700,
-                      background: '#ECFDF5',
-                      color: '#065F46',
-                      border: '1px solid #A7F3D0',
-                    }}
+                  <span className="ap-u-162"
                   >
                     <IconCheck size={12} />
                     <span>Đã phản hồi</span>
                   </span>
                 ) : (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      padding: '3px 9px',
-                      borderRadius: '14px',
-                      fontSize: '11.5px',
-                      fontWeight: 700,
-                      background: '#FFF0EB',
-                      color: '#92400E',
-                      border: '1px solid #92400E',
-                    }}
+                  <span className="ap-u-161"
                   >
                     <IconClock size={12} />
                     <span>Chờ phản hồi</span>
@@ -344,7 +319,7 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
           </div>
 
           {/* 2. Scrollable Body */}
-          <div className="v06-modal-body v12-modal-body" style={{ maxHeight: '72vh', overflowY: 'auto' }}>
+          <div className="v06-modal-body v12-modal-body ap-u-160">
             {/* Card 1: Khách hàng & Điểm đánh giá */}
             <div className="v12-section-card">
               <div className="v12-section-head">
@@ -357,71 +332,35 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
                 </span>
               </div>
 
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '16px',
-                  flexWrap: 'wrap',
-                }}
+              <div className="ap-u-159"
               >
                 {/* User Info */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div className="ap-u-158">
                   {currentReview.user_avatar ? (
-                    <img
+                    <img className="ap-u-157"
                       src={currentReview.user_avatar}
                       alt={currentReview.user_name}
-                      style={{
-                        width: '52px',
-                        height: '52px',
-                        borderRadius: '50%',
-                        objectFit: 'cover',
-                        border: '2px solid #ECE7DE',
-                      }}
                     />
                   ) : (
-                    <div
-                      style={{
-                        width: '52px',
-                        height: '52px',
-                        borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #1C3B32, #2D5A4C)',
-                        color: '#FAF8F5',
-                        fontSize: '19px',
-                        fontWeight: 700,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        boxShadow: '0 4px 10px rgba(28, 59, 50, 0.2)',
-                      }}
+                    <div className="ap-u-156"
                     >
                       {currentReview.user_name ? currentReview.user_name.charAt(0).toUpperCase() : 'U'}
                     </div>
                   )}
                   <div>
-                    <div style={{ fontSize: '16px', fontWeight: 700, color: '#1C3B32' }}>
+                    <div className="ap-u-155">
                       {currentReview.user_name || 'Du khách ẩn danh'}
                     </div>
-                    <div style={{ fontSize: '13px', color: '#717A76', marginTop: '3px' }}>
+                    <div className="ap-u-154">
                       {currentReview.user_email ? currentReview.user_email : 'Chưa cập nhật email'}
                     </div>
                   </div>
                 </div>
 
                 {/* Stars Rating Box */}
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'flex-end',
-                    background: '#FAF8F5',
-                    padding: '8px 14px',
-                    borderRadius: '10px',
-                    border: '1px solid #ECE7DE',
-                  }}
+                <div className="ap-u-153"
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                  <div className="ap-u-152">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <IconStar
                         key={star}
@@ -429,11 +368,11 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
                         filled={star <= currentReview.rating}
                       />
                     ))}
-                    <span style={{ fontSize: '14px', fontWeight: 800, color: '#D97706', marginLeft: '6px' }}>
+                    <span className="ap-u-151">
                       {currentReview.rating}.0 / 5.0
                     </span>
                   </div>
-                  <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#92400E', marginTop: '2px' }}>
+                  <span className="ap-u-150">
                     {getRatingLabel(currentReview.rating)}
                   </span>
                 </div>
@@ -447,110 +386,62 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
                   {isProduct ? <IconProduct size={16} /> : <IconWorkshop size={16} />}
                   Đối tượng được đánh giá
                 </h4>
-                <span
-                  style={{
-                    padding: '3px 9px',
-                    borderRadius: '6px',
-                    fontSize: '11.5px',
-                    fontWeight: 700,
-                    background: isProduct ? '#E8F5F1' : '#FFF0EB',
-                    color: isProduct ? '#2D5A4C' : '#92400E',
-                    border: isProduct ? '1px solid #BBF7D0' : '1px solid #92400E',
-                  }}
+                <span className="ap-u-149"
+                  style={{ background: isProduct ? '#E8F5F1' : '#FFF0EB', color: isProduct ? '#2D5A4C' : '#92400E', border: isProduct ? '1px solid #BBF7D0' : '1px solid #92400E' }}
                 >
                   {isProduct ? 'Sản phẩm thủ công' : 'Workshop trải nghiệm'}
                 </span>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div className="ap-u-148">
                 {isProduct ? (
                   <>
                     {currentReview.product_image ? (
-                      <img
+                      <img className="ap-u-145"
                         src={currentReview.product_image}
                         alt={currentReview.product_name || 'Sản phẩm'}
-                        style={{
-                          width: '68px',
-                          height: '68px',
-                          borderRadius: '10px',
-                          objectFit: 'cover',
-                          border: '1px solid #ECE7DE',
-                          flexShrink: 0,
-                        }}
                       />
                     ) : (
-                      <div
-                        style={{
-                          width: '68px',
-                          height: '68px',
-                          borderRadius: '10px',
-                          background: '#F0FDF4',
-                          border: '1px solid #BBF7D0',
-                          color: '#166534',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
+                      <div className="ap-u-147"
                       >
                         <IconPotteryFallback size={30} />
                       </div>
                     )}
                     <div>
-                      <h5 style={{ margin: '0 0 4px', fontSize: '15px', fontWeight: 700, color: '#1C3B32' }}>
+                      <h5 className="ap-u-143">
                         {currentReview.product_name || `Sản phẩm #${currentReview.product}`}
                       </h5>
-                      <span style={{ fontSize: '12px', color: '#717A76' }}>
-                        Mã sản phẩm: <strong style={{ color: '#1C3B32' }}>#{currentReview.product || '---'}</strong>
+                      <span className="ap-u-146">
+                        Mã sản phẩm: <strong className="ap-color-1c3b32">#{currentReview.product || '---'}</strong>
                       </span>
                     </div>
                   </>
                 ) : (
                   <>
                     {currentReview.workshop_image ? (
-                      <img
+                      <img className="ap-u-145"
                         src={currentReview.workshop_image}
                         alt={currentReview.workshop_name || 'Workshop'}
-                        style={{
-                          width: '68px',
-                          height: '68px',
-                          borderRadius: '10px',
-                          objectFit: 'cover',
-                          border: '1px solid #ECE7DE',
-                          flexShrink: 0,
-                        }}
                       />
                     ) : (
-                      <div
-                        style={{
-                          width: '68px',
-                          height: '68px',
-                          borderRadius: '10px',
-                          background: '#FFFBEB',
-                          border: '1px solid #FDE68A',
-                          color: '#92400E',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
+                      <div className="ap-u-144"
                       >
                         <IconWorkshopFallback size={30} />
                       </div>
                     )}
                     <div>
-                      <h5 style={{ margin: '0 0 4px', fontSize: '15px', fontWeight: 700, color: '#1C3B32' }}>
+                      <h5 className="ap-u-143">
                         {currentReview.workshop_name || 'Workshop trải nghiệm'}
                       </h5>
-                      <div style={{ fontSize: '12px', color: '#717A76', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                      <div className="ap-u-142">
                         {currentReview.booking_code && (
                           <span>
-                            Mã đặt chỗ: <strong style={{ color: '#1C3B32' }}>#{currentReview.booking_code}</strong>
+                            Mã đặt chỗ: <strong className="ap-color-1c3b32">#{currentReview.booking_code}</strong>
                           </span>
                         )}
                         {currentReview.session_start_at && (
                           <span>
-                            Ca tham gia: <strong style={{ color: '#1C3B32' }}>{formatDate(currentReview.session_start_at)}</strong>
+                            Ca tham gia: <strong className="ap-color-1c3b32">{formatDate(currentReview.session_start_at)}</strong>
                           </span>
                         )}
                       </div>
@@ -567,42 +458,24 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
                   <IconMessageSquare size={16} />
                   Nội dung nhận xét của khách hàng
                 </h4>
-                <span style={{ fontSize: '11.5px', color: '#717A76', fontWeight: 600 }}>
+                <span className="ap-u-141">
                   Đã kiểm duyệt
                 </span>
               </div>
 
               {currentReview.title && (
-                <h4
-                  style={{
-                    margin: '0 0 10px',
-                    fontSize: '16px',
-                    fontWeight: 800,
-                    color: '#1C3B32',
-                    lineHeight: 1.4,
-                  }}
+                <h4 className="ap-u-140"
                 >
                   {currentReview.title}
                 </h4>
               )}
 
-              <div
-                style={{
-                  background: '#FAF8F5',
-                  padding: '16px 20px',
-                  borderRadius: '10px',
-                  border: '1px solid #ECE7DE',
-                  fontSize: '14.5px',
-                  color: '#2C3A35',
-                  lineHeight: 1.7,
-                  whiteSpace: 'pre-line',
-                  position: 'relative',
-                }}
+              <div className="ap-u-139"
               >
                 {currentReview.content ? (
                   currentReview.content
                 ) : (
-                  <span style={{ fontStyle: 'italic', color: '#94A3B8' }}>
+                  <span className="ap-u-138">
                     Du khách không để lại nhận xét văn bản chi tiết, chỉ gửi điểm xếp hạng sao.
                   </span>
                 )}
@@ -611,37 +484,17 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
 
             {/* Card 4: PHẢN HỒI CHÍNH THỨC CỦA ĐẠI DIỆN LÀNG NGHỀ (V15) */}
             <div
-              className="v12-section-card"
-              style={{
-                border: '1.5px solid #1C3B32',
-                borderRadius: '12px',
-                background: '#F9FAF9',
-                boxShadow: '0 4px 12px rgba(28, 59, 50, 0.05)',
-              }}
+              className="v12-section-card ap-u-137"
             >
-              <div className="v12-section-head" style={{ borderBottom: '1px solid #E2E8F0', paddingBottom: '12px' }}>
-                <h4 className="v12-section-title" style={{ color: '#1C3B32' }}>
+              <div className="v12-section-head ap-u-136">
+                <h4 className="v12-section-title ap-color-1c3b32">
                   <IconReply size={17} />
                   Phản hồi của Đại diện Làng nghề
                 </h4>
                 {hasExistingReply && !isEditing && (
-                  <button
+                  <button className="ap-u-135"
                     type="button"
                     onClick={() => setIsEditing(true)}
-                    style={{
-                      background: 'none',
-                      border: '1px solid #1C3B32',
-                      color: '#1C3B32',
-                      borderRadius: '6px',
-                      padding: '4px 10px',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      transition: 'all 0.15s ease',
-                    }}
                   >
                     <IconEdit size={13} />
                     <span>Chỉnh sửa</span>
@@ -652,53 +505,34 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
               {/* View mode: Displays formatted reply */}
               {hasExistingReply && !isEditing ? (
                 <div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      marginBottom: '10px',
-                      fontSize: '12.5px',
-                      color: '#4B5563',
-                    }}
+                  <div className="ap-u-134"
                   >
-                    <span style={{ fontWeight: 700, color: '#1C3B32' }}>
+                    <span className="ap-u-133">
                       {currentReview.replied_by_name || 'Đại diện Làng nghề'}
                     </span>
                     <span>•</span>
                     <span>{formatDate(currentReview.replied_at)}</span>
                     {currentReview.reply_updated_at && (
-                      <span style={{ fontStyle: 'italic', color: '#6B7280' }}>
+                      <span className="ap-u-132">
                         (Đã sửa: {formatDate(currentReview.reply_updated_at)})
                       </span>
                     )}
                   </div>
-                  <div
-                    style={{
-                      background: '#FFFFFF',
-                      padding: '14px 18px',
-                      borderRadius: '8px',
-                      border: '1px solid #D1D5DB',
-                      fontSize: '14px',
-                      lineHeight: 1.6,
-                      color: '#1F2937',
-                      whiteSpace: 'pre-line',
-                    }}
+                  <div className="ap-u-131"
                   >
                     {currentReview.reply_content}
                   </div>
                 </div>
               ) : (
                 /* Edit / Compose form */
-                <form onSubmit={handleSubmitReply} style={{ marginTop: '4px' }}>
-                  <div style={{ marginBottom: '8px' }}>
-                    <label
+                <form className="ap-margin-top-4px" onSubmit={handleSubmitReply}>
+                  <div className="ap-margin-bottom-8px">
+                    <label className="ap-u-130"
                       htmlFor="reply-textarea"
-                      style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}
                     >
                       {hasExistingReply ? 'Nội dung cập nhật phản hồi:' : 'Soạn phản hồi:'}
                     </label>
-                    <textarea
+                    <textarea className="ap-u-129"
                       id="reply-textarea"
                       value={replyText}
                       onChange={(e) => {
@@ -709,70 +543,29 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
                       rows={4}
                       maxLength={1000}
                       disabled={isSubmitting}
-                      style={{
-                        width: '100%',
-                        padding: '10px 12px',
-                        borderRadius: '8px',
-                        border: '1px solid #CBD5E1',
-                        fontSize: '14px',
-                        lineHeight: 1.5,
-                        resize: 'vertical',
-                        outline: 'none',
-                        fontFamily: 'inherit',
-                      }}
                     />
                   </div>
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      flexWrap: 'wrap',
-                      gap: '8px',
-                    }}
+                  <div className="ap-u-128"
                   >
-                    <div style={{ fontSize: '12px', color: replyText.length > 900 ? '#DC2626' : '#6B7280' }}>
+                    <div className="ap-font-size-12px" style={{ color: replyText.length > 900 ? '#DC2626' : '#6B7280' }}>
                       {replyText.length}/1000 ký tự
                     </div>
 
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <div className="ap-u-127">
                       {hasExistingReply && (
-                        <button
+                        <button className="ap-u-126"
                           type="button"
                           onClick={handleCancelEdit}
                           disabled={isSubmitting}
-                          style={{
-                            padding: '6px 14px',
-                            borderRadius: '6px',
-                            border: '1px solid #D1D5DB',
-                            background: '#FFFFFF',
-                            color: '#374151',
-                            fontSize: '13px',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                          }}
                         >
                           Hủy
                         </button>
                       )}
-                      <button
+                      <button className="ap-u-125"
                         type="submit"
                         disabled={isSubmitting || !replyText.trim()}
-                        style={{
-                          padding: '7px 16px',
-                          borderRadius: '6px',
-                          border: 'none',
-                          background: isSubmitting || !replyText.trim() ? '#9CA3AF' : '#1C3B32',
-                          color: '#FFFFFF',
-                          fontSize: '13px',
-                          fontWeight: 700,
-                          cursor: isSubmitting || !replyText.trim() ? 'not-allowed' : 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          transition: 'background 0.2s ease',
-                        }}
+                        style={{ background: isSubmitting || !replyText.trim() ? '#9CA3AF' : '#1C3B32', cursor: isSubmitting || !replyText.trim() ? 'not-allowed' : 'pointer' }}
                       >
                         {isSubmitting ? (
                           <>
@@ -790,16 +583,7 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
                   </div>
 
                   {errorMessage && (
-                    <div
-                      style={{
-                        marginTop: '10px',
-                        padding: '8px 12px',
-                        borderRadius: '6px',
-                        background: '#FEE2E2',
-                        border: '1px solid #FCA5A5',
-                        color: '#991B1B',
-                        fontSize: '12.5px',
-                      }}
+                    <div className="ap-u-124"
                     >
                       {errorMessage}
                     </div>

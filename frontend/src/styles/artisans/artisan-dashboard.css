@@ -3819,7 +3819,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1440px;
+  max-width: 100%;
   width: 100%;
   box-sizing: border-box;
   margin: 0 auto;
@@ -7053,12 +7053,6 @@ display: inline-flex;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
   width: 100%;
-}
-
-@media (min-width: 1380px) {
-  .v03-kpi-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 1024px) {
@@ -13346,7 +13340,9 @@ display: inline-flex;
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1 1 320px;
   min-width: 260px;
+  max-width: 780px;
 }
 
 .v10-search-icon {
@@ -13357,7 +13353,7 @@ display: inline-flex;
 }
 
 .v10-search-input {
-  width: 750px;
+  width: 100%;
   padding: 8px 32px 8px 36px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
@@ -13365,6 +13361,7 @@ display: inline-flex;
   background: #ffffff;
   outline: none;
   transition: all 0.15s ease;
+  box-sizing: border-box;
 }
 
 .v10-search-input:focus {
@@ -18160,6 +18157,3408 @@ display: inline-flex;
   gap: 10px;
 }
 
+
+/* ==========================================================================
+   CONSOLIDATED ARTISAN PORTAL UTILITY & COMPONENT STYLES
+   (Migrated from inline style={{ ... }} across features/artisans/*.tsx)
+   ========================================================================== */
+/* ArtisanGrowthChart.tsx */
+.ap-u-001.ap-u-001 {
+  width: 100%;
+  text-align: center;
+}
+
+/* ArtisanHeroGreeting.tsx */
+.ap-u-002.ap-u-002 {
+  margin: 0;
+  font-size: 13.5px;
+  color: rgba(255, 235, 225, 0.92);
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* ArtisanHeroGreeting.tsx */
+.ap-u-003.ap-u-003 {
+  margin: 0;
+  line-height: 1.25;
+  font-size: clamp(28px, 3.2vw, 44px);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85), 0 4px 30px rgba(0, 39, 32, 0.95);
+}
+
+/* ArtisanHeroGreeting.tsx */
+.ap-u-004.ap-u-004 {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  z-index: 3;
+  padding: 0 24px;
+  gap: 8px;
+}
+
+/* ArtisanMetricCards.tsx, ProductsManagerTab.tsx, ReviewsManagerTab.tsx */
+.ap-cursor-pointer.ap-cursor-pointer {
+  cursor: pointer;
+}
+
+/* ArtisanMetricCards.tsx */
+.ap-u-005.ap-u-005 {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-u-006.ap-u-006 {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-u-007.ap-u-007 {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-u-008.ap-u-008 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-u-009.ap-u-009 {
+  text-align: center;
+  padding: 36px 20px;
+  color: #64748b;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-width-12pct.ap-width-12pct {
+  width: 12%;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-width-11pct.ap-width-11pct {
+  width: 11%;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-width-10pct.ap-width-10pct {
+  width: 10%;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-width-15pct.ap-width-15pct {
+  width: 15%;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-width-30pct.ap-width-30pct {
+  width: 30%;
+}
+
+/* ArtisanOperationsTable.tsx */
+.ap-width-22pct.ap-width-22pct {
+  width: 22%;
+}
+
+/* ArtisanRecentActivities.tsx */
+.ap-u-010.ap-u-010 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ArtisanRecentActivities.tsx */
+.ap-u-011.ap-u-011 {
+  text-align: center;
+  padding: 32px 16px;
+  color: #64748b;
+}
+
+/* ArtisanShowcaseGrid.tsx, ProductsManagerTab.tsx, VariantsInventoryTab.tsx */
+.ap-margin-0-auto.ap-margin-0-auto {
+  margin: 0 auto;
+}
+
+/* ArtisanShowcaseGrid.tsx */
+.ap-u-012.ap-u-012 {
+  margin: 0 0 12px 0;
+  font-size: 13.5px;
+  color: #5C6F68;
+  font-weight: 600;
+}
+
+/* ArtisanShowcaseGrid.tsx */
+.ap-u-013.ap-u-013 {
+  text-align: center;
+  padding: 36px 20px;
+  background: #FAF8F5;
+  border-radius: 16px;
+  border: 1px dashed #D5CEBF;
+}
+
+/* ArtisanTopHeader.tsx */
+.ap-u-014.ap-u-014 {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* LocalCraftPagination.tsx */
+.ap-u-015.ap-u-015 {
+  padding: 0 6px;
+  color: #9CA3AF;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+}
+
+/* ActivityStatisticsTab.tsx, AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx, ArtisansManagerTab.tsx, BookingDetailModal.tsx, StoryFormModal.tsx, VariantsInventoryTab.tsx */
+.ap-flex-shrink-0.ap-flex-shrink-0 {
+  flex-shrink: 0;
+}
+
+/* AddArtisanModal.tsx, WorkshopsManagerTab.tsx */
+.ap-margin-top-20px.ap-margin-top-20px {
+  margin-top: 20px;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx, OrderDetailModal.tsx, StoryFormModal.tsx, WorkshopsManagerTab.tsx */
+.ap-margin-right-4px.ap-margin-right-4px {
+  margin-right: 4px;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx, StoryFormModal.tsx, VariantsInventoryTab.tsx */
+.ap-margin-0.ap-margin-0 {
+  margin: 0;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx, StoryFormModal.tsx */
+.ap-u-016.ap-u-016 {
+  display: block;
+  font-size: 11px;
+  color: #8C9691;
+  margin-top: 2px;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx, StoryFormModal.tsx */
+.ap-u-017.ap-u-017 {
+  font-weight: 600;
+  color: #002720;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx */
+.ap-u-018.ap-u-018 {
+  font-size: 13px;
+  color: #984628;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx */
+.ap-u-019.ap-u-019 {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(152, 70, 40, 0.3);
+  border-top-color: #984628;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx, StoryFormModal.tsx */
+.ap-display-none.ap-display-none {
+  display: none;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx, OrdersBookingsTab.tsx, OverviewTab.tsx */
+.ap-margin-right-6px.ap-margin-right-6px {
+  margin-right: 6px;
+}
+
+/* AddArtisanModal.tsx, ProductsManagerTab.tsx */
+.ap-color-94a3b8.ap-color-94a3b8 {
+  color: #94a3b8;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx, ArtisansManagerTab.tsx, StoryFormModal.tsx */
+.ap-margin-bottom-4px.ap-margin-bottom-4px {
+  margin-bottom: 4px;
+}
+
+/* AddArtisanModal.tsx */
+.ap-u-020.ap-u-020 {
+  color: #7f1d1d;
+  font-size: 11px;
+  margin-top: 4px;
+  display: block;
+}
+
+/* AddArtisanModal.tsx, ArtisansManagerTab.tsx */
+.ap-u-021.ap-u-021 {
+  color: #b91c1c;
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+
+/* AddArtisanModal.tsx */
+.ap-u-022.ap-u-022 {
+  color: #991b1b;
+  font-size: 13px;
+  display: block;
+}
+
+/* AddArtisanModal.tsx, AddProductModal.tsx, AddWorkshopModal.tsx, ProductsManagerTab.tsx, StoryFormModal.tsx, VillageLocationMap.tsx */
+.ap-u-023.ap-u-023 {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* AddArtisanModal.tsx */
+.ap-u-024.ap-u-024 {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* AddArtisanModal.tsx, StoryFormModal.tsx, VariantsInventoryTab.tsx */
+.ap-margin-bottom-16px.ap-margin-bottom-16px {
+  margin-bottom: 16px;
+}
+
+/* AddProductModal.tsx */
+.ap-color-b45309.ap-color-b45309 {
+  color: #B45309;
+}
+
+/* AddProductModal.tsx, AddWorkshopModal.tsx, StoryFormModal.tsx */
+.ap-color-8c9691.ap-color-8c9691 {
+  color: #8C9691;
+}
+
+/* AddProductModal.tsx */
+.ap-u-025.ap-u-025 {
+  color: #DC2626;
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* AddProductModal.tsx */
+.ap-u-026.ap-u-026 {
+  text-align: center;
+  padding: 8px 0;
+  color: #5C6F68;
+  font-size: 13px;
+}
+
+/* AddProductModal.tsx, AddWorkshopModal.tsx */
+.ap-u-027.ap-u-027 {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* AddProductModal.tsx */
+.ap-u-028.ap-u-028 {
+  background: transparent;
+  border: none;
+  color: #991b1b;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  margin-bottom: 4px;
+}
+
+/* AddProductModal.tsx */
+.ap-u-029.ap-u-029 {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* AddProductModal.tsx */
+.ap-u-030.ap-u-030 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-u-031.ap-u-031 {
+  background: #DC2626;
+  border-color: #DC2626;
+  flex: 1;
+  justify-content: center;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-u-032.ap-u-032 {
+  background: #FEF2F2;
+  color: #DC2626;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-u-033.ap-u-033 {
+  z-index: 10001;
+  background: rgba(0, 39, 32, 0.75);
+}
+
+/* AddWorkshopModal.tsx, VariantsInventoryTab.tsx */
+.ap-u-034.ap-u-034 {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(250, 248, 245, 0.3);
+  border-top-color: #FAF8F5;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* AddWorkshopModal.tsx, VariantsInventoryTab.tsx */
+.ap-u-035.ap-u-035 {
+  margin-right: auto;
+  font-size: 12px;
+  color: #5C6F68;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-u-036.ap-u-036 {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-u-037.ap-u-037 {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-u-038.ap-u-038 {
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+/* AddWorkshopModal.tsx, ReviewsManagerTab.tsx */
+.ap-font-weight-600.ap-font-weight-600 {
+  font-weight: 600;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-height-340px.ap-height-340px {
+  height: 340px;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-u-039.ap-u-039 {
+  color: #DC2626;
+  font-size: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-u-040.ap-u-040 {
+  text-align: center;
+  padding: 6px 0;
+  color: #5C6F68;
+  font-size: 12.5px;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-max-width-980px.ap-max-width-980px {
+  max-width: 980px;
+}
+
+/* AddWorkshopModal.tsx */
+.ap-u-041.ap-u-041 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ArtisansManagerTab.tsx, BookingDetailModal.tsx, OrderDetailModal.tsx, ReviewsManagerTab.tsx */
+.ap-u-042.ap-u-042 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-043.ap-u-043 {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #B91C1C;
+  margin-top: 2px;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-044.ap-u-044 {
+  font-size: 14px;
+  color: #991B1B;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-045.ap-u-045 {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #047857;
+  margin-top: 2px;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-046.ap-u-046 {
+  font-size: 14px;
+  color: #065F46;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-047.ap-u-047 {
+  margin: 0;
+  font-size: 13px;
+  color: #B91C1C;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-048.ap-u-048 {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #991B1B;
+}
+
+/* BookingDetailModal.tsx, ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-margin-0-auto-14px.ap-margin-0-auto-14px {
+  margin: 0 auto 14px;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-049.ap-u-049 {
+  font-size: 11.5px;
+  color: #4b5563;
+  font-weight: 600;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-050.ap-u-050 {
+  color: #7c3aed;
+  background: #f5f3ff;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid #ddd6fe;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-051.ap-u-051 {
+  color: #dc2626;
+  background: #fef2f2;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid #fecaca;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-052.ap-u-052 {
+  color: #d97706;
+  background: #fffbeb;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid #fde68a;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-053.ap-u-053 {
+  color: #047857;
+  background: #ecfdf5;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid #a7f3d0;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-054.ap-u-054 {
+  font-size: 11.5px;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-055.ap-u-055 {
+  color: #047857;
+  background: #ecfdf5;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-056.ap-u-056 {
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-057.ap-u-057 {
+  color: #dc2626;
+  background: #fef2f2;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid #fecaca;
+}
+
+/* BookingDetailModal.tsx */
+.ap-u-058.ap-u-058 {
+  color: #059669;
+  background: #ecfdf5;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid #a7f3d0;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-059.ap-u-059 {
+  display: flex;
+  gap: 10px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-060.ap-u-060 {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-061.ap-u-061 {
+  padding: 8px 14px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-062.ap-u-062 {
+  max-width: 320px;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-063.ap-u-063 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-064.ap-u-064 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #713f12;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-065.ap-u-065 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #854d0e;
+  font-weight: 600;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-066.ap-u-066 {
+  background: #fefce8;
+  border: 1px solid #fef08a;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-font-size-11px.ap-font-size-11px {
+  font-size: 11px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-067.ap-u-067 {
+  font-weight: 600;
+  color: #0f766e;
+}
+
+/* OrderDetailModal.tsx, WorkshopSchedulesTab.tsx, WorkshopsManagerTab.tsx */
+.ap-color-64748b.ap-color-64748b {
+  color: #64748b;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-068.ap-u-068 {
+  margin: 0 8px;
+  color: #cbd5e1;
+}
+
+/* OrderDetailModal.tsx, WorkshopsManagerTab.tsx */
+.ap-color-475569.ap-color-475569 {
+  color: #475569;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-069.ap-u-069 {
+  font-family: monospace;
+  color: #1e293b;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-070.ap-u-070 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-071.ap-u-071 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-072.ap-u-072 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-073.ap-u-073 {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  background: #ffffff;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-074.ap-u-074 {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-075.ap-u-075 {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 4px 0;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-076.ap-u-076 {
+  display: flex;
+  justify-content: space-between;
+  color: #15803d;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-077.ap-u-077 {
+  display: flex;
+  justify-content: space-between;
+  color: #475569;
+}
+
+/* OrderDetailModal.tsx */
+.ap-color-1e293b.ap-color-1e293b {
+  color: #1e293b;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-078.ap-u-078 {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-079.ap-u-079 {
+  padding: 16px;
+  background: #fafaf9;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-080.ap-u-080 {
+  padding: 24px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-081.ap-u-081 {
+  padding: 12px 16px;
+  text-align: right;
+  font-weight: 600;
+  color: #0f766e;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-082.ap-u-082 {
+  padding: 12px 16px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-083.ap-u-083 {
+  padding: 12px 16px;
+  text-align: right;
+  color: #334155;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-084.ap-u-084 {
+  padding: 12px 16px;
+  font-family: monospace;
+  color: #64748b;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-085.ap-u-085 {
+  padding: 12px 16px;
+  color: #475569;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-086.ap-u-086 {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-087.ap-u-087 {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+/* OrderDetailModal.tsx */
+.ap-padding-12px-16px.ap-padding-12px-16px {
+  padding: 12px 16px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-border-bottom-1px-solid-f1f5f9.ap-border-bottom-1px-solid-f1f5f9 {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-088.ap-u-088 {
+  padding: 10px 16px;
+  text-align: right;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-089.ap-u-089 {
+  padding: 10px 16px;
+  width: 90px;
+  text-align: center;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-090.ap-u-090 {
+  padding: 10px 16px;
+  width: 100px;
+  text-align: right;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-091.ap-u-091 {
+  padding: 10px 16px;
+  width: 130px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-092.ap-u-092 {
+  padding: 10px 16px;
+  width: 220px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-093.ap-u-093 {
+  padding: 10px 16px;
+  width: 300px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-094.ap-u-094 {
+  background: #f1f5f9;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-095.ap-u-095 {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-096.ap-u-096 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-097.ap-u-097 {
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-098.ap-u-098 {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-099.ap-u-099 {
+  font-size: 13px;
+  color: #15803d;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-100.ap-u-100 {
+  font-size: 12px;
+  color: #166534;
+  display: block;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-101.ap-u-101 {
+  font-size: 14px;
+  color: #14532d;
+  font-family: monospace;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-102.ap-u-102 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-103.ap-u-103 {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-104.ap-u-104 {
+  margin-top: 4px;
+  font-style: italic;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-105.ap-u-105 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-106.ap-u-106 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-107.ap-u-107 {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-color-0d9488.ap-color-0d9488 {
+  color: #0d9488;
+}
+
+/* OrderDetailModal.tsx */
+.ap-font-family-monospace.ap-font-family-monospace {
+  font-family: monospace;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-108.ap-u-108 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-109.ap-u-109 {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-110.ap-u-110 {
+  margin: 20px 0;
+  padding: 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #b91c1c;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-111.ap-u-111 {
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* OrderDetailModal.tsx, VariantsInventoryTab.tsx */
+.ap-margin-0-auto-16px.ap-margin-0-auto-16px {
+  margin: 0 auto 16px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-112.ap-u-112 {
+  padding: 60px 0;
+  text-align: center;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-113.ap-u-113 {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-u-114.ap-u-114 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+/* OrderDetailModal.tsx */
+.ap-max-width-850px.ap-max-width-850px {
+  max-width: 850px;
+}
+
+/* OrderDetailModal.tsx, VillageOrdersTab.tsx */
+.ap-u-115.ap-u-115 {
+  background: #f3e8ff;
+  color: #7e22ce;
+  border-color: #e9d5ff;
+}
+
+/* OrderDetailModal.tsx, VillageOrdersTab.tsx, WorkshopBookingsTab.tsx */
+.ap-background-10b981.ap-background-10b981 {
+  background: #10b981;
+}
+
+/* OrderDetailModal.tsx, VillageOrdersTab.tsx */
+.ap-u-116.ap-u-116 {
+  background: #ecfdf5;
+  color: #059669;
+  border-color: #a7f3d0;
+}
+
+/* OrderDetailModal.tsx, VillageOrdersTab.tsx */
+.ap-background-d97706.ap-background-d97706 {
+  background: #d97706;
+}
+
+/* OrderDetailModal.tsx, VillageOrdersTab.tsx */
+.ap-u-117.ap-u-117 {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+/* OrderDetailModal.tsx, VillageOrdersTab.tsx */
+.ap-background-0284c7.ap-background-0284c7 {
+  background: #0284c7;
+}
+
+/* OrderDetailModal.tsx, VillageOrdersTab.tsx */
+.ap-u-118.ap-u-118 {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+/* OrdersBookingsTab.tsx, OverviewTab.tsx, PublicPreviewModal.tsx, WorkshopsManagerTab.tsx */
+.ap-u-119.ap-u-119 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* OrdersBookingsTab.tsx, PublicPreviewModal.tsx */
+.ap-u-120.ap-u-120 {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* PublicPreviewModal.tsx, WorkshopsManagerTab.tsx */
+.ap-u-121.ap-u-121 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* PublicPreviewModal.tsx */
+.ap-u-122.ap-u-122 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 12px 24px;
+  background: #FAF8F5;
+  border-bottom: 1px solid #ECE7DE;
+  font-size: 12.5px;
+  color: #414846;
+}
+
+/* PublicPreviewModal.tsx, ReviewsManagerTab.tsx */
+.ap-color-f59e0b.ap-color-f59e0b {
+  color: #F59E0B;
+}
+
+/* ProductsManagerTab.tsx, PublicPreviewModal.tsx, VillageProfileTab.tsx */
+.ap-u-123.ap-u-123 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-124.ap-u-124 {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  color: #991B1B;
+  font-size: 12.5px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-125.ap-u-125 {
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: none;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s ease;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-126.ap-u-126 {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #D1D5DB;
+  background: #FFFFFF;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ReviewDetailModal.tsx, ReviewsManagerTab.tsx */
+.ap-u-127.ap-u-127 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ReviewDetailModal.tsx, StoryFormModal.tsx */
+.ap-font-size-12px.ap-font-size-12px {
+  font-size: 12px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-128.ap-u-128 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-129.ap-u-129 {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  font-family: inherit;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-130.ap-u-130 {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-margin-bottom-8px.ap-margin-bottom-8px {
+  margin-bottom: 8px;
+}
+
+/* ProductsManagerTab.tsx, ReviewDetailModal.tsx */
+.ap-margin-top-4px.ap-margin-top-4px {
+  margin-top: 4px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-131.ap-u-131 {
+  background: #FFFFFF;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border: 1px solid #D1D5DB;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1F2937;
+  white-space: pre-line;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-132.ap-u-132 {
+  font-style: italic;
+  color: #6B7280;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-133.ap-u-133 {
+  font-weight: 700;
+  color: #1C3B32;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-134.ap-u-134 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  color: #4B5563;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-135.ap-u-135 {
+  background: none;
+  border: 1px solid #1C3B32;
+  color: #1C3B32;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+/* ProductsManagerTab.tsx, ReviewDetailModal.tsx */
+.ap-color-1c3b32.ap-color-1c3b32 {
+  color: #1C3B32;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-136.ap-u-136 {
+  border-bottom: 1px solid #E2E8F0;
+  padding-bottom: 12px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-137.ap-u-137 {
+  border: 1.5px solid #1C3B32;
+  border-radius: 12px;
+  background: #F9FAF9;
+  box-shadow: 0 4px 12px rgba(28, 59, 50, 0.05);
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-138.ap-u-138 {
+  font-style: italic;
+  color: #94A3B8;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-139.ap-u-139 {
+  background: #FAF8F5;
+  padding: 16px 20px;
+  border-radius: 10px;
+  border: 1px solid #ECE7DE;
+  font-size: 14.5px;
+  color: #2C3A35;
+  line-height: 1.7;
+  white-space: pre-line;
+  position: relative;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-140.ap-u-140 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #1C3B32;
+  line-height: 1.4;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-141.ap-u-141 {
+  font-size: 11.5px;
+  color: #717A76;
+  font-weight: 600;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-142.ap-u-142 {
+  font-size: 12px;
+  color: #717A76;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-143.ap-u-143 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1C3B32;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-144.ap-u-144 {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-145.ap-u-145 {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #ECE7DE;
+  flex-shrink: 0;
+}
+
+/* ReviewDetailModal.tsx, WorkshopBookingsTab.tsx */
+.ap-u-146.ap-u-146 {
+  font-size: 12px;
+  color: #717A76;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-147.ap-u-147 {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  color: #166534;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-148.ap-u-148 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-149.ap-u-149 {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-150.ap-u-150 {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #92400E;
+  margin-top: 2px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-151.ap-u-151 {
+  font-size: 14px;
+  font-weight: 800;
+  color: #D97706;
+  margin-left: 6px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-152.ap-u-152 {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-153.ap-u-153 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  background: #FAF8F5;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #ECE7DE;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-154.ap-u-154 {
+  font-size: 13px;
+  color: #717A76;
+  margin-top: 3px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-155.ap-u-155 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1C3B32;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-156.ap-u-156 {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1C3B32, #2D5A4C);
+  color: #FAF8F5;
+  font-size: 19px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(28, 59, 50, 0.2);
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-157.ap-u-157 {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ECE7DE;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-158.ap-u-158 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-159.ap-u-159 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-160.ap-u-160 {
+  max-height: 72vh;
+  overflow-y: auto;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-161.ap-u-161 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #FFF0EB;
+  color: #92400E;
+  border: 1px solid #92400E;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-162.ap-u-162 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #ECFDF5;
+  color: #065F46;
+  border: 1px solid #A7F3D0;
+}
+
+/* ReviewDetailModal.tsx */
+.ap-u-163.ap-u-163 {
+  max-width: 780px;
+  width: 92%;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-164.ap-u-164 {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-165.ap-u-165 {
+  background-color: #d97706;
+  border-color: #d97706;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-166.ap-u-166 {
+  font-size: 11.5px;
+  color: #8C9691;
+  margin-top: 2px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-167.ap-u-167 {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-168.ap-u-168 {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  color: #334155;
+  line-height: 1.6;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-169.ap-u-169 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #065F46;
+  font-weight: 700;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-170.ap-u-170 {
+  background: #F8FBF9;
+  border: 1px dashed #A7F3D0;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-171.ap-u-171 {
+  font-size: 11.5px;
+  color: #5C6F68;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-172.ap-u-172 {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-173.ap-u-173 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #1C3B32;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-174.ap-u-174 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-175.ap-u-175 {
+  background: #FAF8F5;
+  border: 1px solid #ECE7DE;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-176.ap-u-176 {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-177.ap-u-177 {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(152, 70, 40, 0.3);
+  border-top-color: #984628;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-178.ap-u-178 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #984628;
+}
+
+/* StoryFormModal.tsx, WorkshopsManagerTab.tsx */
+.ap-margin-right-5px.ap-margin-right-5px {
+  margin-right: 5px;
+}
+
+/* StoryFormModal.tsx */
+.ap-height-190px.ap-height-190px {
+  height: 190px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-179.ap-u-179 {
+  font-size: 11px;
+  color: #8C9691;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-180.ap-u-180 {
+  display: block;
+  color: #1e293b;
+  margin-bottom: 2px;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-181.ap-u-181 {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-182.ap-u-182 {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-183.ap-u-183 {
+  display: block;
+  color: #14532d;
+  margin-bottom: 2px;
+}
+
+/* StoryFormModal.tsx, WorkshopSchedulesTab.tsx */
+.ap-u-184.ap-u-184 {
+  font-size: 13px;
+  color: #166534;
+  line-height: 1.5;
+}
+
+/* StoryFormModal.tsx */
+.ap-u-185.ap-u-185 {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* StoryFormModal.tsx */
+.ap-max-width-960px.ap-max-width-960px {
+  max-width: 960px;
+}
+
+/* ActivityStatisticsTab.tsx */
+.ap-border-radius-4px-4px-0-0.ap-border-radius-4px-4px-0-0 {
+  border-radius: 4px 4px 0 0;
+}
+
+/* ActivityStatisticsTab.tsx */
+.ap-u-186.ap-u-186 {
+  height: 100%;
+  border-radius: 4px 4px 0 0;
+}
+
+/* ActivityStatisticsTab.tsx */
+.ap-u-187.ap-u-187 {
+  font-size: 11px;
+  color: #94a3b8;
+  font-style: italic;
+  margin-top: 2px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-188.ap-u-188 {
+  margin-top: 16px;
+  font-size: 12px;
+  color: #9ca3af;
+  display: flex;
+  gap: 16px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-189.ap-u-189 {
+  color: #991b1b;
+  font-size: 13px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-190.ap-u-190 {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-191.ap-u-191 {
+  font-size: 12px;
+  color: #6b7280;
+  display: block;
+  margin-bottom: 6px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-192.ap-u-192 {
+  margin-top: 16px;
+  text-align: center;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-height-240px.ap-height-240px {
+  height: 240px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-193.ap-u-193 {
+  background-color: #dc2626;
+  color: #fff;
+}
+
+/* ArtisansManagerTab.tsx, ProductsManagerTab.tsx */
+.ap-u-194.ap-u-194 {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-195.ap-u-195 {
+  width: 10%;
+  min-width: 100px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-196.ap-u-196 {
+  width: 10%;
+  min-width: 120px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-197.ap-u-197 {
+  width: 11%;
+  min-width: 110px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-198.ap-u-198 {
+  width: 11%;
+  min-width: 100px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-199.ap-u-199 {
+  width: 36%;
+  min-width: 260px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-200.ap-u-200 {
+  width: 22%;
+  min-width: 190px;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-201.ap-u-201 {
+  margin: 0 auto 12px;
+  border-color: rgba(152, 70, 40, 0.2);
+  border-top-color: #984628;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-202.ap-u-202 {
+  padding: 40px;
+  text-align: center;
+  color: #64748b;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-203.ap-u-203 {
+  background-color: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* ArtisansManagerTab.tsx */
+.ap-u-204.ap-u-204 {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ArtisansManagerTab.tsx, ProductsManagerTab.tsx, VillageOrdersTab.tsx */
+.ap-color-dc2626.ap-color-dc2626 {
+  color: #dc2626;
+}
+
+/* OrdersBookingsTab.tsx, VillageOrdersTab.tsx */
+.ap-text-align-right.ap-text-align-right {
+  text-align: right;
+}
+
+/* OrdersBookingsTab.tsx */
+.ap-u-205.ap-u-205 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-font-size-13px.ap-font-size-13px {
+  font-size: 13px;
+}
+
+/* ProductsManagerTab.tsx, WorkshopsManagerTab.tsx */
+.ap-font-size-18px.ap-font-size-18px {
+  font-size: 18px;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-max-width-440px.ap-max-width-440px {
+  max-width: 440px;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-206.ap-u-206 {
+  margin-top: 6px;
+  display: inline-block;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-207.ap-u-207 {
+  --webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-208.ap-u-208 {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-209.ap-u-209 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-210.ap-u-210 {
+  font-size: 12px;
+  font-weight: 500;
+  color: #8C9691;
+  margin-left: 6px;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-align-self-flex-start.ap-align-self-flex-start {
+  align-self: flex-start;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-211.ap-u-211 {
+  width: 100%;
+  height: 100%;
+}
+
+/* ProductsManagerTab.tsx, VariantsInventoryTab.tsx */
+.ap-justify-content-center.ap-justify-content-center {
+  justify-content: center;
+}
+
+/* ProductsManagerTab.tsx, ReviewsManagerTab.tsx, VariantsInventoryTab.tsx, WorkshopBookingsTab.tsx, WorkshopsManagerTab.tsx */
+.ap-text-align-center.ap-text-align-center {
+  text-align: center;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-212.ap-u-212 {
+  background: transparent;
+  border: none;
+  color: #dc2626;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-213.ap-u-213 {
+  min-width: 130px;
+  text-align: center;
+}
+
+/* ProductsManagerTab.tsx, ReviewsManagerTab.tsx, VariantsInventoryTab.tsx, WorkshopBookingsTab.tsx */
+.ap-min-width-170px.ap-min-width-170px {
+  min-width: 170px;
+}
+
+/* ProductsManagerTab.tsx, VariantsInventoryTab.tsx, WorkshopBookingsTab.tsx, WorkshopsManagerTab.tsx */
+.ap-min-width-150px.ap-min-width-150px {
+  min-width: 150px;
+}
+
+/* ProductsManagerTab.tsx, WorkshopsManagerTab.tsx */
+.ap-min-width-140px.ap-min-width-140px {
+  min-width: 140px;
+}
+
+/* ProductsManagerTab.tsx, WorkshopsManagerTab.tsx */
+.ap-min-width-260px.ap-min-width-260px {
+  min-width: 260px;
+}
+
+/* ProductsManagerTab.tsx, VariantsInventoryTab.tsx */
+.ap-u-214.ap-u-214 {
+  color: #64748b;
+  font-size: 13.5px;
+  margin-bottom: 20px;
+}
+
+/* ProductsManagerTab.tsx, VariantsInventoryTab.tsx */
+.ap-u-215.ap-u-215 {
+  font-size: 17px;
+  color: #1C3B32;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+/* ProductsManagerTab.tsx, VariantsInventoryTab.tsx */
+.ap-u-216.ap-u-216 {
+  padding: 8px 20px;
+  font-size: 13px;
+}
+
+/* ProductsManagerTab.tsx, VariantsInventoryTab.tsx */
+.ap-u-217.ap-u-217 {
+  color: #A3A3A3;
+  margin-bottom: 16px;
+}
+
+/* ProductsManagerTab.tsx, VariantsInventoryTab.tsx */
+.ap-u-218.ap-u-218 {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-219.ap-u-219 {
+  color: #64748b;
+  font-size: 13.5px;
+  max-width: 420px;
+  margin: 0 auto 20px;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-220.ap-u-220 {
+  color: #dc2626;
+  margin-bottom: 14px;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-221.ap-u-221 {
+  padding: 50px 20px;
+  text-align: center;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-222.ap-u-222 {
+  height: 56px;
+  background: linear-gradient(90deg, #f5f1e8 25%, #ece7de 50%, #f5f1e8 75%);
+  background-size: 200% 100%;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-padding-24px.ap-padding-24px {
+  padding: 24px;
+}
+
+/* ProductsManagerTab.tsx, WorkshopSchedulesTab.tsx, WorkshopsManagerTab.tsx */
+.ap-u-223.ap-u-223 {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ProductsManagerTab.tsx */
+.ap-u-224.ap-u-224 {
+  min-width: 240px;
+  flex: 1 1 240px;
+}
+
+/* ProductsManagerTab.tsx, WorkshopsManagerTab.tsx */
+.ap-u-225.ap-u-225 {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-226.ap-u-226 {
+  margin-top: 14px;
+  background: #FFFFFF;
+  border-radius: 14px;
+  border: 1px solid #ECE7DE;
+  padding: 12px 18px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-227.ap-u-227 {
+  font-size: 12px;
+  color: #374151;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-228.ap-u-228 {
+  font-style: italic;
+  color: #9CA3AF;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-229.ap-u-229 {
+  font-size: 12px;
+  color: #4B5563;
+  line-height: 1.45;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-230.ap-u-230 {
+  font-weight: 700;
+  color: #111827;
+  font-size: 12.5px;
+  margin-bottom: 2px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-231.ap-u-231 {
+  font-size: 12px;
+  font-weight: 800;
+  color: #F59E0B;
+  margin-top: 2px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-232.ap-u-232 {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-233.ap-u-233 {
+  font-size: 11px;
+  color: #6B7280;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-234.ap-u-234 {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #FFFBEB;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-235.ap-u-235 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-236.ap-u-236 {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1C3B32;
+  line-height: 1.4;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-237.ap-u-237 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-238.ap-u-238 {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #F0FDF4;
+  color: #166534;
+  border: 1px solid #BBF7D0;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-239.ap-u-239 {
+  font-size: 11.5px;
+  color: #6B7280;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-240.ap-u-240 {
+  font-weight: 600;
+  color: #111827;
+  font-size: 13px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-241.ap-u-241 {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1C3B32;
+  color: #FAF8F5;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-242.ap-u-242 {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-243.ap-u-243 {
+  text-align: center;
+  color: #717A76;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-244.ap-u-244 {
+  width: 90px;
+  text-align: center;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-245.ap-u-245 {
+  width: 110px;
+  text-align: center;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-width-140px.ap-width-140px {
+  width: 140px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-246.ap-u-246 {
+  width: 130px;
+  text-align: center;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-min-width-220px.ap-min-width-220px {
+  min-width: 220px;
+}
+
+/* ReviewsManagerTab.tsx, VariantsInventoryTab.tsx */
+.ap-min-width-200px.ap-min-width-200px {
+  min-width: 200px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-247.ap-u-247 {
+  width: 50px;
+  text-align: center;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-248.ap-u-248 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-249.ap-u-249 {
+  font-size: 13px;
+  padding: 8px 16px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-250.ap-u-250 {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #717A76;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-251.ap-u-251 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: #1C1C18;
+  font-weight: 700;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-252.ap-u-252 {
+  color: #D5CEBF;
+  margin-bottom: 14px;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-253.ap-u-253 {
+  text-align: center;
+  padding: 60px 20px;
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid #ECE7DE;
+}
+
+/* ReviewsManagerTab.tsx, VillageOrdersTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-254.ap-u-254 {
+  padding: 8px 18px;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+
+/* ReviewsManagerTab.tsx, VillageOrdersTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-255.ap-u-255 {
+  margin: 0 0 12px;
+  color: #991B1B;
+  font-weight: 600;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-256.ap-u-256 {
+  text-align: center;
+  padding: 40px 20px;
+  background: #FEF2F2;
+  border-radius: 16px;
+  border: 1px solid #FEE2E2;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-257.ap-u-257 {
+  margin: 0;
+  font-size: 13.5px;
+  color: #717A76;
+  font-weight: 500;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-258.ap-u-258 {
+  margin-left: auto;
+  font-size: 12px;
+  color: #717A76;
+  font-weight: 500;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-259.ap-u-259 {
+  background: none;
+  border: none;
+  color: #984628;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-260.ap-u-260 {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #CBD5E1;
+  font-size: 12.5px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-261.ap-u-261 {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopsManagerTab.tsx */
+.ap-min-width-130px.ap-min-width-130px {
+  min-width: 130px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-262.ap-u-262 {
+  min-width: 160px;
+  font-weight: 600;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopsManagerTab.tsx */
+.ap-min-width-120px.ap-min-width-120px {
+  min-width: 120px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-263.ap-u-263 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-264.ap-u-264 {
+  min-width: 220px;
+  flex: 1 1 220px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-265.ap-u-265 {
+  font-size: 12px;
+  color: #6B7280;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-266.ap-u-266 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-267.ap-u-267 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-268.ap-u-268 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #717A76;
+  font-weight: 700;
+}
+
+/* ReviewsManagerTab.tsx, WorkshopBookingsTab.tsx, WorkshopSchedulesTab.tsx, WorkshopsManagerTab.tsx */
+.ap-color-059669.ap-color-059669 {
+  color: #059669;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-u-269.ap-u-269 {
+  background: #ECFDF5;
+  color: #059669;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-color-ea580c.ap-color-ea580c {
+  color: #EA580C;
+}
+
+/* ReviewsManagerTab.tsx */
+.ap-color-2563eb.ap-color-2563eb {
+  color: #2563EB;
+}
+
+/* ReviewsManagerTab.tsx, VillageOrdersTab.tsx, WorkshopBookingsTab.tsx */
+.ap-u-270.ap-u-270 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-u-271.ap-u-271 {
+  color: #9CA3AF;
+  font-size: 13px;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-color-ef4444.ap-color-ef4444 {
+  color: #EF4444;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-u-272.ap-u-272 {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  color: #1C3B32;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-u-273.ap-u-273 {
+  min-width: 150px;
+  text-align: center;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-min-width-100px.ap-min-width-100px {
+  min-width: 100px;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-min-width-110px.ap-min-width-110px {
+  min-width: 110px;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-u-274.ap-u-274 {
+  color: #ef4444;
+  margin-bottom: 16px;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-u-275.ap-u-275 {
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-u-276.ap-u-276 {
+  padding: 40px;
+  text-align: center;
+}
+
+/* VariantsInventoryTab.tsx, WorkshopsManagerTab.tsx */
+.ap-color-984628.ap-color-984628 {
+  color: #984628;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-u-277.ap-u-277 {
+  background-color: #FFF7ED;
+  color: #C2410C;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-u-278.ap-u-278 {
+  background-color: #FEF2F2;
+  color: #DC2626;
+}
+
+/* VariantsInventoryTab.tsx */
+.ap-margin-top-10px.ap-margin-top-10px {
+  margin-top: 10px;
+}
+
+/* VariantsInventoryTab.tsx, VillageOrdersTab.tsx */
+.ap-u-279.ap-u-279 {
+  color: #9CA3AF;
+  font-size: 12px;
+}
+
+/* VillageLocationMap.tsx */
+.ap-u-280.ap-u-280 {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* VillageLocationMap.tsx */
+.ap-u-281.ap-u-281 {
+  font-size: 13px;
+  color: #4B5563;
+  font-weight: 500;
+}
+
+/* VillageLocationMap.tsx */
+.ap-u-282.ap-u-282 {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #6B7280;
+}
+
+/* VillageLocationMap.tsx */
+.ap-u-283.ap-u-283 {
+  margin: 0;
+  font-size: 13px;
+  color: #991B1B;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-284.ap-u-284 {
+  padding: 14px 18px;
+  border-top: 1px solid #ECE7DE;
+  background: #FFFFFF;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-285.ap-u-285 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9CA3AF;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-286.ap-u-286 {
+  text-align: right;
+  width: 90px;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-width-160px.ap-width-160px {
+  width: 160px;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-287.ap-u-287 {
+  text-align: right;
+  width: 140px;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-width-200px.ap-width-200px {
+  width: 200px;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-width-170px.ap-width-170px {
+  width: 170px;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-288.ap-u-288 {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* VillageOrdersTab.tsx, WorkshopSchedulesTab.tsx */
+.ap-margin-top-8px.ap-margin-top-8px {
+  margin-top: 8px;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-289.ap-u-289 {
+  text-align: center;
+  padding: 40px 20px;
+  background: #FEF2F2;
+  border-bottom: 1px solid #FEE2E2;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-290.ap-u-290 {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-291.ap-u-291 {
+  color: #b45309;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-292.ap-u-292 {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-color-0284c7.ap-color-0284c7 {
+  color: #0284c7;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-u-293.ap-u-293 {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+/* VillageOrdersTab.tsx */
+.ap-margin-right-2px.ap-margin-right-2px {
+  margin-right: 2px;
+}
+
+/* VillageProfileTab.tsx */
+.ap-u-294.ap-u-294 {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* VillageProfileTab.tsx */
+.ap-u-295.ap-u-295 {
+  width: 32px;
+  height: 32px;
+  border-width: 3px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-296.ap-u-296 {
+  font-weight: 700;
+  color: #065F46;
+  font-size: 13.5px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-297.ap-u-297 {
+  font-size: 11px;
+  color: #717A76;
+  margin-left: 3px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-298.ap-u-298 {
+  font-weight: 700;
+  color: #111827;
+  font-size: 14px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-299.ap-u-299 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: #B45309;
+  background: #FFFBEB;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  border: 1px solid #FDE68A;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-300.ap-u-300 {
+  font-size: 11.5px;
+  color: #8D7B68;
+  margin-top: 2px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-301.ap-u-301 {
+  font-weight: 600;
+  color: #1C3B32;
+  font-size: 13px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-302.ap-u-302 {
+  font-size: 11.5px;
+  color: #6B7280;
+  margin-top: 2px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-303.ap-u-303 {
+  font-size: 11px;
+  color: #9CA3AF;
+  margin-top: 2px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-304.ap-u-304 {
+  font-weight: 700;
+  color: #1C3B32;
+  font-family: monospace;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-305.ap-u-305 {
+  text-align: center;
+  width: 80px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-306.ap-u-306 {
+  text-align: center;
+  width: 150px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-width-120px.ap-width-120px {
+  width: 120px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-307.ap-u-307 {
+  text-align: center;
+  width: 90px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-min-width-160px.ap-min-width-160px {
+  min-width: 160px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-308.ap-u-308 {
+  width: 55px;
+  text-align: center;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-309.ap-u-309 {
+  margin: 0;
+  font-size: 13px;
+  color: #717A76;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-min-width-180px.ap-min-width-180px {
+  min-width: 180px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-310.ap-u-310 {
+  font-weight: 700;
+  color: #B45309;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-311.ap-u-311 {
+  font-weight: 600;
+  color: #1C3B32;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-312.ap-u-312 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-313.ap-u-313 {
+  width: 1px;
+  height: 14px;
+  background: #D6D0C4;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-314.ap-u-314 {
+  font-weight: 700;
+  color: #047857;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-315.ap-u-315 {
+  font-weight: 700;
+  color: #DC2626;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-316.ap-u-316 {
+  font-weight: 700;
+  color: #059669;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-317.ap-u-317 {
+  font-weight: 700;
+  color: #0A1E18;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-318.ap-u-318 {
+  background: #FAFAF7;
+  border: 1px solid #ECE7DE;
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  color: #5C6F68;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-319.ap-u-319 {
+  color: #1e40af;
+  font-size: 18px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-320.ap-u-320 {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-321.ap-u-321 {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-322.ap-u-322 {
+  padding: 5px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid #ECE7DE;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-323.ap-u-323 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-324.ap-u-324 {
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 8px;
+  border: 1px solid #ECE7DE;
+  background: #FFF;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-325.ap-u-325 {
+  font-size: 13px;
+  color: #5C6F68;
+  font-weight: 500;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-326.ap-u-326 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* WorkshopBookingsTab.tsx */
+.ap-u-327.ap-u-327 {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-328.ap-u-328 {
+  background: #1C3B32;
+  border-color: #1C3B32;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-329.ap-u-329 {
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-330.ap-u-330 {
+  font-size: 11.5px;
+  color: #717A76;
+  font-weight: 400;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-331.ap-u-331 {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-332.ap-u-332 {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(5, 150, 105, 0.12);
+  color: #047857;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-333.ap-u-333 {
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.6) 0%, rgba(240, 253, 244, 0.9) 100%);
+  border: 1px solid #BBF7D0;
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-334.ap-u-334 {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-335.ap-u-335 {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 4px;
+  color: #92400E;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-336.ap-u-336 {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #78350F;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-337.ap-u-337 {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(217, 119, 6, 0.15);
+  color: #B45309;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-338.ap-u-338 {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.45) 0%, rgba(255, 251, 235, 0.9) 100%);
+  border: 1px solid #FDE68A;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-color-717a76.ap-color-717a76 {
+  color: #717A76;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-font-size-14px.ap-font-size-14px {
+  font-size: 14px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-339.ap-u-339 {
+  display: block;
+  font-size: 12px;
+  color: #717A76;
+  font-weight: 500;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-340.ap-u-340 {
+  font-weight: 600;
+  color: #2C3A35;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-341.ap-u-341 {
+  font-size: 14.5px;
+  color: #1C3B32;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-grid-column-1-1.ap-grid-column-1-1 {
+  grid-column: 1 / -1;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-342.ap-u-342 {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #B91C1C;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-343.ap-u-343 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-344.ap-u-344 {
+  max-width: 660px;
+  width: 92%;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-345.ap-u-345 {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-weight: 600;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-346.ap-u-346 {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #166534;
+  font-size: 13px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-347.ap-u-347 {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-margin-4px-0-0.ap-margin-4px-0-0 {
+  margin: 4px 0 0;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-348.ap-u-348 {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-font-weight-700.ap-font-weight-700 {
+  font-weight: 700;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-349.ap-u-349 {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-350.ap-u-350 {
+  color: #0f172a;
+  font-weight: 500;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-351.ap-u-351 {
+  color: #0f172a;
+  text-align: right;
+  max-width: 60%;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-352.ap-u-352 {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-353.ap-u-353 {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-max-width-520px.ap-max-width-520px {
+  max-width: 520px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-color-10b981.ap-color-10b981 {
+  color: #10b981;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-354.ap-u-354 {
+  color: #2563eb;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-u-355.ap-u-355 {
+  text-align: right;
+  width: 220px;
+}
+
+/* WorkshopSchedulesTab.tsx */
+.ap-width-60px.ap-width-60px {
+  width: 60px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-background-color-dc2626.ap-background-color-dc2626 {
+  background-color: #dc2626;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-background-color-c2410c.ap-background-color-c2410c {
+  background-color: #c2410c;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-356.ap-u-356 {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  color: #991b1b;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-357.ap-u-357 {
+  color: #dc2626;
+  flex-shrink: 0;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-358.ap-u-358 {
+  margin: 0;
+  color: #dc2626;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-359.ap-u-359 {
+  margin: 0 0 8px;
+  color: #334155;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-360.ap-u-360 {
+  color: #0284c7;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-361.ap-u-361 {
+  margin: 0;
+  color: #0369a1;
+  font-size: 12.5px;
+  background: #f0f9ff;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #bae6fd;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-362.ap-u-362 {
+  margin: 0 0 8px;
+  color: #64748b;
+  font-size: 12.5px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-color-c2410c.ap-color-c2410c {
+  color: #c2410c;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-363.ap-u-363 {
+  font-size: 13px;
+  text-align: left;
+  margin-top: 10px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-max-width-460px.ap-max-width-460px {
+  max-width: 460px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-color-0369a1.ap-color-0369a1 {
+  color: #0369a1;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-max-width-640px.ap-max-width-640px {
+  max-width: 640px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-364.ap-u-364 {
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-365.ap-u-365 {
+  width: 190px;
+  min-width: 190px;
+  text-align: center;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-366.ap-u-366 {
+  flex-shrink: 0;
+  color: #64748b;
+  margin-right: 4px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-367.ap-u-367 {
+  min-width: 260px;
+  flex: 1 1 260px;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-color-d97706.ap-color-d97706 {
+  color: #d97706;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-u-368.ap-u-368 {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* WorkshopsManagerTab.tsx */
+.ap-display-inline-block.ap-display-inline-block {
+  display: inline-block;
+}
+
 /* ==========================================================================
    ARTISAN PORTAL MODALS RESPONSIVE SYSTEM (MOBILE AUDIT & OPTIMIZATION)
    ========================================================================== */
@@ -19099,5 +22498,146 @@ display: inline-flex;
   .artisan-v2-notif-dropdown.artisan-notif-enhanced {
     width: calc(100vw - 16px) !important;
     right: -80px !important;
+  }
+}
+
+/* ==========================================================================
+   ULTRA-WIDE & 2K/QHD FULL-WIDTH RESPONSIVE (1920px – 2560x1737+)
+   ========================================================================== */
+@media (min-width: 1920px) {
+  /* Shell: Full-width content aligned flush with Topbar */
+  .artisan-v2-sidebar {
+    width: 268px;
+    min-width: 268px;
+    max-width: 268px;
+    padding: 28px 18px;
+  }
+
+  .artisan-v2-topbar {
+    height: 68px;
+    padding: 0 40px;
+  }
+
+  .artisan-v2-main-content {
+    max-width: 100%;
+    padding: 28px 40px 64px;
+    gap: 28px;
+  }
+
+  /* V01 Overview */
+  .artisan-v2-hero-card {
+    height: auto;
+    min-height: 215px;
+    padding: 28px 36px;
+    gap: 28px;
+  }
+
+  .showcase-grid-row {
+    gap: 22px;
+  }
+
+  .showcase-image-wrap {
+    height: 196px;
+  }
+
+  .chart-svg {
+    height: 240px;
+  }
+
+  /* V02 Village Profile */
+  .cover-banner-preview-box {
+    height: 300px;
+  }
+
+  /* V03, V05, V08, V16 Card Views -> 4 columns on ultra-wide */
+  .v03-cards-grid,
+  .v05-cards-grid,
+  .heritage-stories-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .v08-workshops-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  /* V10 Schedules toolbar search */
+  .v10-search-box {
+    max-width: 920px;
+  }
+
+  /* V15 Reviews & Feedback */
+  .v15-kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .v15-breakdown-card {
+    grid-template-columns: 340px 1fr;
+    gap: 40px;
+  }
+
+  .v15-cards-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* V17 Activity Statistics */
+  .v17-col-bar-slot {
+    height: 260px;
+  }
+
+  .v17-histogram-bar-body {
+    max-width: 34px;
+  }
+
+  .v17-histogram-bar-body.zero {
+    max-width: 24px;
+  }
+
+  .v17-dual-section-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .artisan-v2-sidebar {
+    width: 280px;
+    min-width: 280px;
+    max-width: 280px;
+  }
+
+  .artisan-v2-topbar {
+    padding: 0 48px;
+  }
+
+  .artisan-v2-main-content {
+    padding: 32px 48px 72px;
+    gap: 30px;
+  }
+
+  .artisan-v2-hero-card {
+    min-height: 228px;
+    padding: 30px 40px;
+  }
+
+  .showcase-image-wrap {
+    height: 220px;
+  }
+
+  .cover-banner-preview-box {
+    height: 340px;
+  }
+
+  .v17-col-bar-slot {
+    height: 280px;
+  }
+
+  .v17-histogram-bar-body {
+    max-width: 40px;
   }
 }

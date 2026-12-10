@@ -91,8 +91,8 @@ export const ArtisanRecentActivities: React.FC<ArtisanRecentActivitiesProps> = (
 
       <div className="activity-timeline-list">
         {activities.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '32px 16px', color: '#64748b' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600 }}>Chưa có hoạt động giao dịch hoặc lượt đặt mới phát sinh</span>
+          <div className="ap-u-011">
+            <span className="ap-u-010">Chưa có hoạt động giao dịch hoặc lượt đặt mới phát sinh</span>
           </div>
         ) : (
           activities.map((act) => (

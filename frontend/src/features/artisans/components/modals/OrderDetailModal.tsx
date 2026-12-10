@@ -118,22 +118,22 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         );
       case 'PROCESSING':
         return (
-          <span className="v08-status-badge" style={{ background: '#e0f2fe', color: '#0369a1', borderColor: '#bae6fd' }} title="Nghệ nhân đang hoàn thiện tác phẩm / đóng gói">
-            <span className="v08-status-dot" style={{ background: '#0284c7' }} />
+          <span className="v08-status-badge ap-u-118" title="Nghệ nhân đang hoàn thiện tác phẩm / đóng gói">
+            <span className="v08-status-dot ap-background-0284c7" />
             Đang chế tác
           </span>
         );
       case 'SHIPPED':
         return (
-          <span className="v08-status-badge" style={{ background: '#fef3c7', color: '#b45309', borderColor: '#fde68a' }} title="Đơn hàng đã bàn giao cho đơn vị vận chuyển">
-            <span className="v08-status-dot" style={{ background: '#d97706' }} />
+          <span className="v08-status-badge ap-u-117" title="Đơn hàng đã bàn giao cho đơn vị vận chuyển">
+            <span className="v08-status-dot ap-background-d97706" />
             Đang giao hàng
           </span>
         );
       case 'DELIVERED':
         return (
-          <span className="v08-status-badge" style={{ background: '#ecfdf5', color: '#059669', borderColor: '#a7f3d0' }} title="Khách hàng đã nhận được tác phẩm">
-            <span className="v08-status-dot" style={{ background: '#10b981' }} />
+          <span className="v08-status-badge ap-u-116" title="Khách hàng đã nhận được tác phẩm">
+            <span className="v08-status-dot ap-background-10b981" />
             Đã giao
           </span>
         );
@@ -161,7 +161,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
       case 'PAID':
         return (
           <span className="v08-status-badge approved" title="Đã nhận thanh toán từ khách qua cổng thanh toán">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginRight: 4 }}>
+            <svg className="ap-margin-right-4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <polyline points="20 6 9 17 4 12" />
             </svg>
             Đã thanh toán
@@ -183,13 +183,13 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         );
       case 'REFUNDED':
         return (
-          <span className="v08-status-badge" style={{ background: '#f3e8ff', color: '#7e22ce', borderColor: '#e9d5ff' }} title="Tiền đã được hoàn lại cho khách hàng">
+          <span className="v08-status-badge ap-u-115" title="Tiền đã được hoàn lại cho khách hàng">
             Đã hoàn tiền
           </span>
         );
       case 'PARTIALLY_REFUNDED':
         return (
-          <span className="v08-status-badge" style={{ background: '#f3e8ff', color: '#7e22ce', borderColor: '#e9d5ff' }} title="Đã hoàn một phần tiền cho khách">
+          <span className="v08-status-badge ap-u-115" title="Đã hoàn một phần tiền cho khách">
             Hoàn tiền 1 phần
           </span>
         );
@@ -234,16 +234,15 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
       }}
     >
       <div
-        className="v08-modal-container v12-booking-modal-box"
+        className="v08-modal-container v12-booking-modal-box ap-max-width-850px"
         role="dialog"
         aria-modal="true"
         aria-labelledby="order-modal-title"
-        style={{ maxWidth: '850px' }}
       >
         {/* Modal Header */}
         <div className="v08-modal-header">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+            <div className="ap-u-114">
               {order && getOrderStatusBadge(order.status)}
               {order && getPaymentStatusBadge(order.payment_status)}
             </div>
@@ -251,8 +250,8 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               {order ? `Đơn hàng ${order.vendor_order_code}` : 'Đang tải thông tin đơn hàng...'}
             </h2>
             {order && (
-              <p className="v08-modal-sub" style={{ fontSize: '13px', color: '#64748b', marginTop: '2px' }}>
-                Thuộc đơn hàng gốc: <strong style={{ color: '#1e293b' }}>{order.order_code || `ORD-${order.order}`}</strong> • Ngày đặt: {formatDate(order.order_placed_at || order.created_at)}
+              <p className="v08-modal-sub ap-u-113">
+                Thuộc đơn hàng gốc: <strong className="ap-color-1e293b">{order.order_code || `ORD-${order.order}`}</strong> • Ngày đặt: {formatDate(order.order_placed_at || order.created_at)}
               </p>
             )}
           </div>
@@ -272,15 +271,15 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         {/* Modal Body */}
         <div className="v08-modal-body">
           {isLoading && (
-            <div className="v12-loading-state" style={{ padding: '60px 0', textAlign: 'center' }}>
-              <div className="spinner" style={{ margin: '0 auto 16px' }} />
-              <p style={{ color: '#64748b', fontWeight: 500 }}>Đang truy xuất dữ liệu snapshot từ máy chủ...</p>
+            <div className="v12-loading-state ap-u-112">
+              <div className="spinner ap-margin-0-auto-16px" />
+              <p className="ap-u-111">Đang truy xuất dữ liệu snapshot từ máy chủ...</p>
             </div>
           )}
 
           {error && !isLoading && (
-            <div className="v12-error-banner" style={{ margin: '20px 0', padding: '16px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', color: '#b91c1c' }}>
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <div className="v12-error-banner ap-u-110">
+              <div className="ap-u-063">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="8" x2="12" y2="12" />
@@ -292,58 +291,58 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           )}
 
           {order && !isLoading && (
-            <div className="v12-booking-details-content" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div className="v12-booking-details-content ap-u-109">
               {/* Row 1: Thông tin khách hàng & Địa chỉ giao hàng snapshot */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+              <div className="ap-u-108">
                 {/* Box Khách hàng */}
-                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px' }}>
-                  <h4 style={{ margin: '0 0 12px', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div className="ap-u-107">
+                  <h4 className="ap-u-106">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                       <circle cx="12" cy="7" r="4" />
                     </svg>
                     Tài Khoản 
                   </h4>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' }}>
+                  <div className="ap-u-105">
                     <div>
-                      <span style={{ color: '#64748b' }}>Họ tên:</span>{' '}
+                      <span className="ap-color-64748b">Họ tên:</span>{' '}
                       <strong>{order.customer_name || 'Khách vãng lai'}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b' }}>Email:</span>{' '}
-                      <span style={{ fontFamily: 'monospace' }}>{order.customer_email || '—'}</span>
+                      <span className="ap-color-64748b">Email:</span>{' '}
+                      <span className="ap-font-family-monospace">{order.customer_email || '—'}</span>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b' }}>Làng nghề phục vụ:</span>{' '}
-                      <strong style={{ color: '#0d9488' }}>{order.village_name}</strong>
+                      <span className="ap-color-64748b">Làng nghề phục vụ:</span>{' '}
+                      <strong className="ap-color-0d9488">{order.village_name}</strong>
                     </div>
                   </div>
                 </div>
 
                 {/* Box Người nhận snapshot */}
-                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px' }}>
-                  <h4 style={{ margin: '0 0 12px', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div className="ap-u-107">
+                  <h4 className="ap-u-106">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                       <circle cx="12" cy="10" r="3" />
                     </svg>
                     Người Nhận & Địa Chỉ Giao 
                   </h4>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' }}>
+                  <div className="ap-u-105">
                     <div>
-                      <span style={{ color: '#64748b' }}>Người nhận:</span>{' '}
+                      <span className="ap-color-64748b">Người nhận:</span>{' '}
                       <strong>{order.recipient_name}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b' }}>Số điện thoại:</span>{' '}
-                      <strong style={{ color: '#1e293b' }}>{order.recipient_phone}</strong>
+                      <span className="ap-color-64748b">Số điện thoại:</span>{' '}
+                      <strong className="ap-color-1e293b">{order.recipient_phone}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b' }}>Địa chỉ:</span>{' '}
+                      <span className="ap-color-64748b">Địa chỉ:</span>{' '}
                       <span>{order.shipping_address}</span>
                     </div>
                     {order.shipping_note && (
-                      <div style={{ marginTop: '4px', fontStyle: 'italic', color: '#b45309', background: '#fef3c7', padding: '6px 10px', borderRadius: '6px' }}>
+                      <div className="ap-u-104">
                         Ghi chú: {order.shipping_note}
                       </div>
                     )}
@@ -353,8 +352,8 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
               {/* Thông tin vận chuyển nếu có */}
               {(order.tracking_code || order.shipped_at || order.delivered_at) && (
-                <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '12px', padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="ap-u-103">
+                  <div className="ap-u-102">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="2">
                       <rect x="1" y="3" width="15" height="13" />
                       <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
@@ -362,84 +361,83 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                       <circle cx="18.5" cy="18.5" r="2.5" />
                     </svg>
                     <div>
-                      <span style={{ fontSize: '12px', color: '#166534', display: 'block' }}>Mã Vận Đơn</span>
-                      <strong style={{ fontSize: '14px', color: '#14532d', fontFamily: 'monospace' }}>{order.tracking_code || 'Chưa cập nhật'}</strong>
+                      <span className="ap-u-100">Mã Vận Đơn</span>
+                      <strong className="ap-u-101">{order.tracking_code || 'Chưa cập nhật'}</strong>
                     </div>
                   </div>
                   {order.shipped_at && (
                     <div>
-                      <span style={{ fontSize: '12px', color: '#166534', display: 'block' }}>Ngày xuất kho giao</span>
-                      <span style={{ fontSize: '13px', color: '#15803d' }}>{formatDate(order.shipped_at)}</span>
+                      <span className="ap-u-100">Ngày xuất kho giao</span>
+                      <span className="ap-u-099">{formatDate(order.shipped_at)}</span>
                     </div>
                   )}
                   {order.delivered_at && (
                     <div>
-                      <span style={{ fontSize: '12px', color: '#166534', display: 'block' }}>Ngày giao thành công</span>
-                      <span style={{ fontSize: '13px', color: '#15803d' }}>{formatDate(order.delivered_at)}</span>
+                      <span className="ap-u-100">Ngày giao thành công</span>
+                      <span className="ap-u-099">{formatDate(order.delivered_at)}</span>
                     </div>
                   )}
                 </div>
               )}
 
               {/* Danh sách tác phẩm snapshot thuộc làng nghề */}
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', overflowX: 'auto' }}>
-                <div style={{ padding: '12px 16px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#334155' }}>
+              <div className="ap-u-098">
+                <div className="ap-u-097">
+                  <h4 className="ap-u-096">
                     Danh Sách Sản Phẩm Làng Nghề ({order.items?.length || 0})
                   </h4>
                   {/* <span style={{ fontSize: '12px', color: '#64748b' }}>
                     Snapshot giá & biến thể tại thời điểm đặt hàng
                   </span> */}
                 </div>
-                <table style={{ width: '100%', minWidth: '780px', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                <table className="ap-u-095">
                   <thead>
-                    <tr style={{ background: '#f1f5f9', color: '#475569', borderBottom: '1px solid #e2e8f0' }}>
-                      <th style={{ padding: '10px 16px', width: '300px', }}>Tác phẩm</th>
-                      <th style={{ padding: '10px 16px', width: '220px', }}>Biến thể</th>
-                      <th style={{ padding: '10px 16px', width: '130px', }}>Mã SKU</th>
-                      <th style={{ padding: '10px 16px', width: '100px', textAlign: 'right' }}>Đơn giá</th>
-                      <th style={{ padding: '10px 16px',width: '90px', textAlign: 'center' }}>Số lượng</th>
-                      <th style={{ padding: '10px 16px', textAlign: 'right' }}>Thành tiền</th>
+                    <tr className="ap-u-094">
+                      <th className="ap-u-093">Tác phẩm</th>
+                      <th className="ap-u-092">Biến thể</th>
+                      <th className="ap-u-091">Mã SKU</th>
+                      <th className="ap-u-090">Đơn giá</th>
+                      <th className="ap-u-089">Số lượng</th>
+                      <th className="ap-u-088">Thành tiền</th>
                     </tr>
                   </thead>
                   <tbody>
                     {order.items && order.items.length > 0 ? (
                       order.items.map((it) => (
-                        <tr key={it.order_item_id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                          <td style={{ padding: '12px 16px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <tr className="ap-border-bottom-1px-solid-f1f5f9" key={it.order_item_id}>
+                          <td className="ap-padding-12px-16px">
+                            <div className="ap-u-042">
                               {it.product_image && (
-                                <img
+                                <img className="ap-u-087"
                                   src={it.product_image}
                                   alt={it.product_name_snapshot}
-                                  style={{ width: '38px', height: '38px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #e2e8f0' }}
                                 />
                               )}
                               <div>
-                                <div style={{ fontWeight: 600, color: '#1e293b' }}>{it.product_name_snapshot}</div>
+                                <div className="ap-u-086">{it.product_name_snapshot}</div>
                               </div>
                             </div>
                           </td>
-                          <td style={{ padding: '12px 16px', color: '#475569' }}>
+                          <td className="ap-u-085">
                             {it.variant_name_snapshot}
                           </td>
-                          <td style={{ padding: '12px 16px', fontFamily: 'monospace', color: '#64748b' }}>
+                          <td className="ap-u-084">
                             {it.sku_snapshot}
                           </td>
-                          <td style={{ padding: '12px 16px', textAlign: 'right', color: '#334155' }}>
+                          <td className="ap-u-083">
                             {formatVND(it.unit_price)}
                           </td>
-                          <td style={{ padding: '12px 16px', textAlign: 'center', fontWeight: 600 }}>
+                          <td className="ap-u-082">
                             {it.quantity}
                           </td>
-                          <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: '#0f766e' }}>
+                          <td className="ap-u-081">
                             {formatVND(it.line_total)}
                           </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={6} style={{ padding: '24px', textAlign: 'center', color: '#94a3b8' }}>
+                        <td className="ap-u-080" colSpan={6}>
                           Không có sản phẩm nào thuộc làng nghề trong đơn hàng này.
                         </td>
                       </tr>
@@ -449,24 +447,24 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
                 {/* Tổng hợp tài chính của phần Làng nghề */}
                 
-                <div style={{ padding: '16px', background: '#fafaf9', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end' }}>
-                  <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '14px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
+                <div className="ap-u-079">
+                  <div className="ap-u-078">
+                    <div className="ap-u-077">
                       <span>Tiền hàng làng nghề:</span>
-                      <strong style={{ color: '#1e293b' }}>{formatVND(order.subtotal)}</strong>
+                      <strong className="ap-color-1e293b">{formatVND(order.subtotal)}</strong>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
+                    <div className="ap-u-077">
                       <span>Phí vận chuyển:</span>
                       <span>{formatVND(order.shipping_fee)}</span>
                     </div>
                     {Number(order.discount_amount) > 0 && (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d' }}>
+                      <div className="ap-u-076">
                         <span>Giảm giá:</span>
                         <span>-{formatVND(order.discount_amount)}</span>
                       </div>
                     )}
-                    <div style={{ height: '1px', background: '#e2e8f0', margin: '4px 0' }} />
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '18px', fontWeight: 700, color: '#0f766e' }}>
+                    <div className="ap-u-075" />
+                    <div className="ap-u-074">
                       <span>Tổng tiền:</span>
                       <span>{formatVND(order.total_amount)}</span>
                     </div>
@@ -477,23 +475,23 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
               {/* Lịch sử giao dịch thanh toán & Hoàn tiền (nếu có) */}
               {order.payments && order.payments.length > 0 && (
-                <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', background: '#ffffff' }}>
-                  <h4 style={{ margin: '0 0 12px', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b' }}>
+                <div className="ap-u-073">
+                  <h4 className="ap-u-072">
                     Giao Dịch Thanh Toán Của Đơn Hàng ({order.payments.length})
                   </h4>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div className="ap-u-071">
                     {order.payments.map((p) => (
-                      <div key={p.payment_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', padding: '10px 14px', borderRadius: '8px', fontSize: '13px' }}>
+                      <div className="ap-u-070" key={p.payment_id}>
                         <div>
-                          <strong style={{ fontFamily: 'monospace', color: '#1e293b' }}>{p.payment_code}</strong>
-                          <span style={{ margin: '0 8px', color: '#cbd5e1' }}>•</span>
-                          <span style={{ color: '#475569' }}>{p.payment_method}</span>
-                          <span style={{ margin: '0 8px', color: '#cbd5e1' }}>•</span>
-                          <span style={{ color: '#64748b' }}>{formatDate(p.paid_at || p.created_at)}</span>
+                          <strong className="ap-u-069">{p.payment_code}</strong>
+                          <span className="ap-u-068">•</span>
+                          <span className="ap-color-475569">{p.payment_method}</span>
+                          <span className="ap-u-068">•</span>
+                          <span className="ap-color-64748b">{formatDate(p.paid_at || p.created_at)}</span>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <span style={{ fontWeight: 600, color: '#0f766e' }}>{formatVND(p.amount)}</span>
-                          <span className={`status-pill ${p.status === 'SUCCESS' ? 'completed' : 'pending'}`} style={{ fontSize: '11px' }}>
+                        <div className="ap-u-042">
+                          <span className="ap-u-067">{formatVND(p.amount)}</span>
+                          <span className={`status-pill ${p.status === 'SUCCESS' ? 'completed' : 'pending'} ap-font-size-11px`}>
                             {p.status}
                           </span>
                         </div>
@@ -505,21 +503,20 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
               {/* Hộp thoại nhập mã vận đơn khi bấm "Giao Hàng" */}
               {showShippingDialog && (
-                <div style={{ background: '#fefce8', border: '1px solid #fef08a', borderRadius: '12px', padding: '16px' }}>
-                  <h4 style={{ margin: '0 0 8px', fontSize: '14px', color: '#854d0e', fontWeight: 600 }}>
+                <div className="ap-u-066">
+                  <h4 className="ap-u-065">
                     Xác nhận giao hàng cho đơn vị vận chuyển
                   </h4>
-                  <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#713f12' }}>
+                  <p className="ap-u-064">
                     Vui lòng cung cấp mã vận đơn của bưu cục/đơn vị giao vận (nếu có) để du khách có thể theo dõi hành trình:
                   </p>
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  <div className="ap-u-063">
                     <input
                       type="text"
-                      className="form-input"
+                      className="form-input ap-u-062"
                       placeholder="VD: VNPOST-12345678, GHN-998877"
                       value={trackingCodeInput}
                       onChange={(e) => setTrackingCodeInput(e.target.value)}
-                      style={{ maxWidth: '320px', padding: '8px 12px', fontSize: '14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
                     />
                     <button
                       type="button"
@@ -529,9 +526,8 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                     >
                       {isUpdating ? 'Đang cập nhật...' : 'Xác nhận Đang Giao'}
                     </button>
-                    <button
+                    <button className="ap-u-061"
                       type="button"
-                      style={{ padding: '8px 14px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '8px', cursor: 'pointer', fontSize: '13px' }}
                       onClick={() => setShowShippingDialog(false)}
                     >
                       Hủy
@@ -544,7 +540,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         </div>
 
         {/* Modal Footer / Actions */}
-        <div className="v08-modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+        <div className="v08-modal-footer ap-u-060">
           <div>
             {order && (order.status === 'PENDING' || order.status === 'CONFIRMED' || order.status === 'PROCESSING') && (
               <button
@@ -558,7 +554,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div className="ap-u-059">
             {order?.status === 'PENDING' && (
               <button
                 type="button"

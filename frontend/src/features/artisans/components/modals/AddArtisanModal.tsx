@@ -212,8 +212,8 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
           <div className="v04-modal-body">
             {/* General Error Banner */}
             {generalError && (
-              <div className="v04-alert-error" role="alert" style={{ marginBottom: '16px' }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <div className="v04-alert-error ap-margin-bottom-16px" role="alert">
+                <svg className="ap-flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                   <line x1="12" y1="9" x2="12" y2="13" />
                   <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -224,31 +224,21 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
 
             {/* Rejection Note Notice if previously rejected */}
             {isEditMode && initialData?.verificationStatus === 'REJECTED' && initialData?.verificationNote && (
-              <div
-                style={{
-                  backgroundColor: '#fef2f2',
-                  border: '1px solid #fecaca',
-                  borderRadius: '10px',
-                  padding: '12px 16px',
-                  marginBottom: '16px',
-                  display: 'flex',
-                  gap: '12px',
-                  alignItems: 'flex-start',
-                }}
+              <div className="ap-u-024"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}>
+                <svg className="ap-u-023" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                   <line x1="12" y1="9" x2="12" y2="13" />
                   <line x1="12" y1="17" x2="12.01" y2="17" />
                 </svg>
                 <div>
-                  <strong style={{ color: '#991b1b', fontSize: '13px', display: 'block' }}>
+                  <strong className="ap-u-022">
                     Hồ sơ bị từ chối duyệt trước đó:
                   </strong>
-                  <p style={{ color: '#b91c1c', fontSize: '12px', margin: '4px 0 0' }}>
+                  <p className="ap-u-021">
                     {initialData.verificationNote}
                   </p>
-                  <small style={{ color: '#7f1d1d', fontSize: '11px', marginTop: '4px', display: 'block' }}>
+                  <small className="ap-u-020">
                     * Vui lòng cập nhật lại thông tin để gửi Ban quản trị thẩm định lại.
                   </small>
                 </div>
@@ -272,12 +262,12 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                     />
                   ) : (
                     <div className="v04-empty-preview">
-                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v04-empty-preview-icon" style={{ marginBottom: '4px' }}>
+                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v04-empty-preview-icon ap-margin-bottom-4px">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                         <circle cx="12" cy="7" r="4" />
                       </svg>
                       <span>Chưa có ảnh chân dung</span>
-                      <small style={{ color: '#94a3b8' }}>Khuyến nghị tỷ lệ 3:4</small>
+                      <small className="ap-color-94a3b8">Khuyến nghị tỷ lệ 3:4</small>
                     </div>
                   )}
 
@@ -315,7 +305,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                         setUploadError(null);
                       }}
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                      <svg className="ap-margin-right-6px" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                       </svg>
                       Tải ảnh từ máy
@@ -328,7 +318,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                         setUploadError(null);
                       }}
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                      <svg className="ap-margin-right-6px" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                       </svg>
@@ -338,11 +328,10 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
 
                   {uploadMode === 'file' ? (
                     <div>
-                      <input
+                      <input className="ap-display-none"
                         ref={fileInputRef}
                         type="file"
                         accept="image/png,image/jpeg,image/webp,image/jpg"
-                        style={{ display: 'none' }}
                         onChange={handleFileChange}
                       />
                       <div
@@ -354,18 +343,9 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                       >
                         {isUploading ? (
                           <>
-                            <span
-                              style={{
-                                display: 'inline-block',
-                                width: '18px',
-                                height: '18px',
-                                border: '2px solid rgba(152, 70, 40, 0.3)',
-                                borderTopColor: '#984628',
-                                borderRadius: '50%',
-                                animation: 'spin 0.8s linear infinite',
-                              }}
+                            <span className="ap-u-019"
                             />
-                            <span style={{ fontSize: '13px', color: '#984628' }}>
+                            <span className="ap-u-018">
                               Đang tải lên Cloudinary...
                             </span>
                           </>
@@ -377,8 +357,8 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                               <line x1="12" y1="3" x2="12" y2="15" />
                             </svg>
                             <div>
-                              <span style={{ fontWeight: 600, color: '#002720' }}>Bấm chọn tệp ảnh</span>
-                              <span style={{ display: 'block', fontSize: '11px', color: '#8C9691', marginTop: '2px' }}>
+                              <span className="ap-u-017">Bấm chọn tệp ảnh</span>
+                              <span className="ap-u-016">
                                 PNG, JPG, WEBP tối đa 5MB
                               </span>
                             </div>
@@ -387,7 +367,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                       </div>
                     </div>
                   ) : (
-                    <div className="v06-form-group" style={{ margin: 0 }}>
+                    <div className="v06-form-group ap-margin-0">
                       <input
                         type="url"
                         className={`v06-input ${errors.avatarUrl ? 'input-error' : ''}`}
@@ -402,7 +382,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                       />
                       {errors.avatarUrl && (
                         <div className="v06-field-error">
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                          <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                             <line x1="12" y1="9" x2="12" y2="13" />
                             <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -415,7 +395,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
 
                   {uploadError && (
                     <div className="v06-field-error">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -431,7 +411,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                       onClick={handleClearAvatar}
                       title="Xóa ảnh đại diện"
                     >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
+                      <svg className="ap-margin-right-4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18" />
                         <line x1="6" y1="6" x2="18" y2="18" />
                       </svg>
@@ -466,7 +446,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                     </div>
                     {errors.experienceYears && (
                       <div className="v04-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -504,7 +484,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                   />
                   {errors.displayName && (
                     <div className="v04-field-error">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -518,7 +498,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                 </div>
 
                 {/* 2. Tiểu sử & Câu chuyện nghề */}
-                <div className="v04-section-card" style={{ marginTop: '20px' }}>
+                <div className="v04-section-card ap-margin-top-20px">
                   <div className="v04-section-header">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -542,7 +522,7 @@ export const AddArtisanModal: React.FC<AddArtisanModalProps> = ({
                   />
                   {errors.bio && (
                     <div className="v04-field-error">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />

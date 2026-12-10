@@ -42,14 +42,14 @@ const formatSessionDate = (val?: string | null): string | null => {
 
 /* --- Reusable SVG Icons (Replacing Emojis) --- */
 const IconUser: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 14, className, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ display: 'inline-block', verticalAlign: 'middle', ...style }}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} ap-u-368`} style={{ ...style }}>
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
     <circle cx="12" cy="7" r="4" />
   </svg>
 );
 
 const IconUsers: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 14, className, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ display: 'inline-block', verticalAlign: 'middle', ...style }}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} ap-u-368`} style={{ ...style }}>
     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
     <circle cx="9" cy="7" r="4" />
     <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -58,7 +58,7 @@ const IconUsers: React.FC<{ size?: number; className?: string; style?: React.CSS
 );
 
 const IconCalendar: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 14, className, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ display: 'inline-block', verticalAlign: 'middle', ...style }}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} ap-u-368`} style={{ ...style }}>
     <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
     <line x1="16" y1="2" x2="16" y2="6" />
     <line x1="8" y1="2" x2="8" y2="6" />
@@ -67,14 +67,14 @@ const IconCalendar: React.FC<{ size?: number; className?: string; style?: React.
 );
 
 const IconClock: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 14, className, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ display: 'inline-block', verticalAlign: 'middle', ...style }}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} ap-u-368`} style={{ ...style }}>
     <circle cx="12" cy="12" r="10" />
     <polyline points="12 6 12 12 16 14" />
   </svg>
 );
 
 const IconMapPin: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 14, className, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ display: 'inline-block', verticalAlign: 'middle', ...style }}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} ap-u-368`} style={{ ...style }}>
     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
     <circle cx="12" cy="10" r="3" />
   </svg>
@@ -83,7 +83,7 @@ const IconMapPin: React.FC<{ size?: number; className?: string; style?: React.CS
 
 
 const IconPalette: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 40, className, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ display: 'inline-block', ...style }}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`${className} ap-display-inline-block`} style={{ ...style }}>
     <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
     <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
     <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
@@ -93,7 +93,7 @@ const IconPalette: React.FC<{ size?: number; className?: string; style?: React.C
 );
 
 const IconAlertTriangle: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 20, className, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ display: 'inline-block', verticalAlign: 'middle', ...style }}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} ap-u-368`} style={{ ...style }}>
     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
     <line x1="12" y1="9" x2="12" y2="13" />
     <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -101,7 +101,7 @@ const IconAlertTriangle: React.FC<{ size?: number; className?: string; style?: R
 );
 
 const IconLightbulb: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 15, className, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ display: 'inline-block', verticalAlign: 'middle', ...style }}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${className} ap-u-368`} style={{ ...style }}>
     <path d="M9 18h6" />
     <path d="M10 22h4" />
     <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.76.76 1.23 1.52 1.41 2.5" />
@@ -109,7 +109,7 @@ const IconLightbulb: React.FC<{ size?: number; className?: string; style?: React
 );
 
 const IconClose: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 14, className, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className} style={{ display: 'inline-block', verticalAlign: 'middle', ...style }}>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`${className} ap-u-368`} style={{ ...style }}>
     <line x1="18" y1="6" x2="6" y2="18" />
     <line x1="6" y1="6" x2="18" y2="18" />
   </svg>
@@ -458,7 +458,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Đã duyệt / Công khai</span>
-            <div className="v03-kpi-value" style={{ color: '#059669' }}>
+            <div className="v03-kpi-value ap-color-059669">
               {isLoading ? '...' : kpiSummary.approved}
             </div>
             <span className="v03-kpi-sub">Khách có thể đặt vé</span>
@@ -474,7 +474,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Chờ duyệt</span>
-            <div className="v03-kpi-value" style={{ color: '#d97706' }}>
+            <div className="v03-kpi-value ap-color-d97706">
               {isLoading ? '...' : kpiSummary.pending}
             </div>
             <span className="v03-kpi-sub">Chờ ban quản trị xét duyệt</span>
@@ -492,7 +492,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Bản nháp / Khác</span>
-            <div className="v03-kpi-value" style={{ color: '#64748b' }}>
+            <div className="v03-kpi-value ap-color-64748b">
               {isLoading ? '...' : kpiSummary.other}
             </div>
             <span className="v03-kpi-sub">
@@ -503,8 +503,8 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
       </div>
 
       {/* 3. Search & Filter Bar */}
-      <div className="v03-filter-card" style={{ flexWrap: 'wrap', gap: '12px' }}>
-        <div className="v03-search-wrapper" style={{ minWidth: '260px', flex: '1 1 260px' }}>
+      <div className="v03-filter-card ap-u-225">
+        <div className="v03-search-wrapper ap-u-367">
           <svg className="v03-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -528,7 +528,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
           )}
         </div>
 
-        <div className="v03-filter-controls" style={{ flexWrap: 'wrap', gap: '10px' }}>
+        <div className="v03-filter-controls ap-u-223">
           {/* Status Filter Dropdown */}
           <div className="v03-filter-group">
             <label className="v03-filter-label">Trạng thái:</label>
@@ -633,7 +633,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
         /* Empty State */
         <div className="v03-empty-card">
           <div className="v03-empty-icon">
-            <IconPalette size={42} style={{ color: '#984628' }} />
+            <IconPalette className="ap-color-984628" size={42} />
           </div>
           <h3 className="v03-empty-title">Chưa có workshop nào</h3>
           <p className="v03-empty-message">
@@ -700,7 +700,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
 
                   {/* Location Address */}
                   <div className="v08-card-location-row" title={w.location_address}>
-                    <IconMapPin size={13} style={{ flexShrink: 0, color: '#64748b', marginRight: '4px' }} />
+                    <IconMapPin className="ap-u-366" size={13} />
                     <span className="v08-meta-text v08-truncate-1">{w.location_address || 'Tại làng nghề'}</span>
                   </div>
 
@@ -708,7 +708,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                   <div className="v08-session-summary-box">
                     <div className="v08-session-row">
                       <span className="v08-session-label">
-                        <IconCalendar size={13} style={{ marginRight: '5px' }} />
+                        <IconCalendar className="ap-margin-right-5px" size={13} />
                         Lịch tổ chức:
                       </span>
                       <strong className="v08-session-value">
@@ -718,7 +718,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                     {nextSessionDisplay && (
                       <div className="v08-session-row">
                         <span className="v08-session-label">
-                          <IconClock size={13} style={{ marginRight: '5px' }} />
+                          <IconClock className="ap-margin-right-5px" size={13} />
                           Buổi gần nhất:
                         </span>
                         <span className="v08-session-value-next">{nextSessionDisplay}</span>
@@ -726,7 +726,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                     )}
                     <div className="v08-session-row">
                       <span className="v08-session-label">
-                        <IconUsers size={13} style={{ marginRight: '5px' }} />
+                        <IconUsers className="ap-margin-right-5px" size={13} />
                         Đã đăng ký:
                       </span>
                       <strong className="v08-session-value-booked">
@@ -743,7 +743,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                       <span className="v08-price-unit">/ khách</span>
                     </div>
                     <div className="v08-duration-badge" title="Thời lượng mỗi buổi trải nghiệm">
-                      <IconClock size={12} style={{ marginRight: '4px' }} /> {w.duration_minutes} phút
+                      <IconClock className="ap-margin-right-4px" size={12} /> {w.duration_minutes} phút
                     </div>
                   </div>
 
@@ -766,7 +766,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                       type="button"
                       className="v08-btn-action edit"
                       onClick={() => handleTriggerEdit(w)}
-                      title="Chỉnh sửa thông tin workshop (V09)"
+                      title="Chỉnh sửa thông tin workshop"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -781,7 +781,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                         if (onNavigateToSchedules) {
                           onNavigateToSchedules(w.workshop_id);
                         } else {
-                          showToast?.(`Chuyển đến V10 – Quản lý lịch cho workshop: ${w.workshop_name}`);
+                          showToast?.(`Chuyển đến – Quản lý lịch cho workshop: ${w.workshop_name}`);
                         }
                       }}
                       title="Quản lý lịch và ca tổ chức workshop (V10)"
@@ -801,7 +801,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                         if (onNavigateToBookings) {
                           onNavigateToBookings(w.workshop_id);
                         } else {
-                          showToast?.(`Chuyển đến V11 – Quản lý lượt đặt cho workshop: ${w.workshop_name}`);
+                          showToast?.(`Chuyển đến – Quản lý lượt đặt cho workshop: ${w.workshop_name}`);
                         }
                       }}
                       title="Xem danh sách lượt đặt chỗ của khách (V11)"
@@ -839,12 +839,12 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
               <thead>
                 <tr>
                   {/* <th style={{ width: '48px', textAlign: 'center' }}>STT</th> */}
-                  <th style={{ minWidth: '260px' }}>Workshop</th>
-                  <th style={{ minWidth: '150px' }}>Nghệ nhân & Nghề</th>
-                  <th style={{ minWidth: '130px' }}>Giá & Thời lượng</th>
-                  <th style={{ minWidth: '140px' }}>Lịch & Lượt đặt</th>
-                  <th style={{ minWidth: '120px' }}>Trạng thái</th>
-                  <th style={{ width: '190px', minWidth: '190px', textAlign: 'center' }}>Thao tác</th>
+                  <th className="ap-min-width-260px">Workshop</th>
+                  <th className="ap-min-width-150px">Nghệ nhân & Nghề</th>
+                  <th className="ap-min-width-130px">Giá & Thời lượng</th>
+                  <th className="ap-min-width-140px">Lịch & Lượt đặt</th>
+                  <th className="ap-min-width-120px">Trạng thái</th>
+                  <th className="ap-u-365">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
@@ -878,15 +878,15 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                               {w.workshop_name}
                             </span>
                             <span className="v08-table-address" title={w.location_address}>
-                              <IconMapPin size={12} style={{ flexShrink: 0, color: '#64748b' }} /> {w.location_address || 'Tại khuôn viên làng nghề'}
+                              <IconMapPin className="ap-u-364" size={12} /> {w.location_address || 'Tại khuôn viên làng nghề'}
                             </span>
                           </div>
                         </div>
                       </td>
                       <td>
                         <div className="v08-table-artisan-col">
-                          <span className="v08-table-artisan-name" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                            <IconUser size={13} style={{ color: '#475569' }} />
+                          <span className="v08-table-artisan-name ap-u-119">
+                            <IconUser className="ap-color-475569" size={13} />
                             {w.artisan_name || 'Chưa phân công'}
                           </span>
                           <span className="v08-table-category-pill">
@@ -897,30 +897,28 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                       <td>
                         <div className="v08-table-price-col">
                           <span className="v08-table-price">{priceFormatted}₫</span>
-                          <span className="v08-table-duration" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                            <IconClock size={12} style={{ color: '#64748b' }} /> {w.duration_minutes} phút
+                          <span className="v08-table-duration ap-u-119">
+                            <IconClock className="ap-color-64748b" size={12} /> {w.duration_minutes} phút
                           </span>
                         </div>
                       </td>
                       <td>
                         <div className="v08-table-session-col">
                           <span
-                            className="v08-table-session-count"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            className="v08-table-session-count ap-u-119"
                             title={w.next_session_date ? `Buổi tới: ${formatSessionDate(w.next_session_date)}` : undefined}
                           >
-                            <IconCalendar size={13} style={{ color: '#475569' }} /> {w.sessions_count ? `${w.sessions_count} buổi` : 'Chưa xếp ca'}
+                            <IconCalendar className="ap-color-475569" size={13} /> {w.sessions_count ? `${w.sessions_count} buổi` : 'Chưa xếp ca'}
                           </span>
                           <span
-                            className={`v08-table-bookings-count ${(w.total_booked_participants ?? 0) > 0 ? 'has-bookings' : 'zero-bookings'}`}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            className={`v08-table-bookings-count ${(w.total_booked_participants ?? 0) > 0 ? 'has-bookings' : 'zero-bookings'} ap-u-119`}
                           >
                             <IconUsers size={12} /> {w.total_booked_participants ?? 0} người đặt
                           </span>
                         </div>
                       </td>
                       <td>{renderStatusBadge(w.status)}</td>
-                      <td style={{ textAlign: 'center' }}>
+                      <td className="ap-text-align-center">
                         <div className="v08-table-actions-row">
                           <button
                             type="button"
@@ -953,7 +951,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                               if (onNavigateToSchedules) {
                                 onNavigateToSchedules(w.workshop_id);
                               } else {
-                                showToast?.(`Chuyển đến V10 – Quản lý lịch: ${w.workshop_name}`);
+                                showToast?.(`Chuyển đến – Quản lý lịch: ${w.workshop_name}`);
                               }
                             }}
                             title="Quản lý lịch tổ chức"
@@ -973,7 +971,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                               if (onNavigateToBookings) {
                                 onNavigateToBookings(w.workshop_id);
                               } else {
-                                showToast?.(`Chuyển đến V11 – Quản lý lượt đặt`);
+                                showToast?.(`Chuyển đến – Quản lý lượt đặt`);
                               }
                             }}
                             title="Quản lý lượt đặt"
@@ -1026,8 +1024,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
       {viewingWorkshop && (
         <div className="artisan-modal-overlay" onClick={() => setViewingWorkshop(null)}>
           <div
-            className="artisan-modal-dialog"
-            style={{ maxWidth: '640px' }}
+            className="artisan-modal-dialog ap-max-width-640px"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-header-row">
@@ -1108,7 +1105,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
 
                 <div className="v08-view-info-item">
                   <span className="v08-info-label">Buổi diễn ra kế tiếp:</span>
-                  <strong className="v08-info-val" style={{ color: '#0369a1' }}>
+                  <strong className="v08-info-val ap-color-0369a1">
                     {formatSessionDate(viewingWorkshop.next_session_date) || 'Chưa có buổi tới'}
                   </strong>
                 </div>
@@ -1122,8 +1119,8 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
 
                 <div className="v08-view-info-item full-width">
                   <span className="v08-info-label">Địa điểm tổ chức:</span>
-                  <span className="v08-info-val" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                    <IconMapPin size={14} style={{ color: '#64748b' }} /> {viewingWorkshop.location_address || 'Tại khuôn viên làng nghề'}
+                  <span className="v08-info-val ap-u-121">
+                    <IconMapPin className="ap-color-64748b" size={14} /> {viewingWorkshop.location_address || 'Tại khuôn viên làng nghề'}
                   </span>
                 </div>
               </div>
@@ -1177,7 +1174,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
               </div> */}
             </div>
 
-            <div className="modal-actions-row" style={{ marginTop: '20px' }}>
+            <div className="modal-actions-row ap-margin-top-20px">
               <button
                 type="button"
                 className="v06-btn-cancel"
@@ -1199,9 +1196,8 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
           aria-modal="true"
         >
           <div
-            className="v03-delete-modal-box"
+            className="v03-delete-modal-box ap-max-width-460px"
             onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: '460px' }}
           >
             {/* Modal Icon */}
             <div
@@ -1226,39 +1222,39 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
             </div>
 
             {/* Modal Title */}
-            <h3 className="v03-delete-title" style={{ fontSize: '18px' }}>
+            <h3 className="v03-delete-title ap-font-size-18px">
               {(deletingWorkshop.total_booked_participants ?? 0) > 0
                 ? 'Workshop đã có khách đặt chỗ'
                 : 'Xác nhận xóa workshop?'}
             </h3>
 
             {/* Modal Description */}
-            <div className="v03-delete-desc" style={{ fontSize: '13px', textAlign: 'left', marginTop: '10px' }}>
+            <div className="v03-delete-desc ap-u-363">
               {(deletingWorkshop.total_booked_participants ?? 0) > 0 ? (
                 <>
-                  <p style={{ margin: '0 0 8px', color: '#334155' }}>
+                  <p className="ap-u-359">
                     Workshop <strong>"{deletingWorkshop.workshop_name}"</strong> hiện đã ghi nhận{' '}
-                    <strong style={{ color: '#c2410c' }}>
+                    <strong className="ap-color-c2410c">
                       {deletingWorkshop.total_booked_participants} người tham gia đặt chỗ
                     </strong>
                     .
                   </p>
-                  <p style={{ margin: '0 0 8px', color: '#64748b', fontSize: '12.5px' }}>
+                  <p className="ap-u-362">
                     Để bảo toàn lịch sử giao dịch và quyền lợi của du khách đã đặt vé, hệ thống{' '}
                     <strong>không cho phép xóa vĩnh viễn</strong> workshop này.
                   </p>
-                  <p style={{ margin: '0', color: '#0369a1', fontSize: '12.5px', background: '#f0f9ff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #bae6fd', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
-                    <IconLightbulb size={15} style={{ color: '#0284c7', flexShrink: 0, marginTop: '2px' }} />
+                  <p className="ap-u-361">
+                    <IconLightbulb className="ap-u-360" size={15} />
                     <span><strong>Gợi ý an toàn:</strong> Bạn có thể chuyển trạng thái sang <strong>"Đang ẩn" (HIDDEN)</strong> để ngừng nhận thêm khách mới mà vẫn giữ nguyên dữ liệu lịch sử.</span>
                   </p>
                 </>
               ) : (
                 <>
-                  <p style={{ margin: '0 0 8px', color: '#334155' }}>
+                  <p className="ap-u-359">
                     Bạn có chắc chắn muốn xóa workshop <strong>"{deletingWorkshop.workshop_name}"</strong>?
                   </p>
-                  <p style={{ margin: '0', color: '#dc2626', fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <IconAlertTriangle size={14} style={{ color: '#dc2626', flexShrink: 0 }} />
+                  <p className="ap-u-358">
+                    <IconAlertTriangle className="ap-u-357" size={14} />
                     <span>Hành động này sẽ xóa dữ liệu workshop và các buổi chưa có khách đặt khỏi hệ thống của làng nghề.</span>
                   </p>
                 </>
@@ -1266,17 +1262,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
 
               {/* Inline Error Display from Backend Safety Rejection */}
               {deleteError && (
-                <div
-                  style={{
-                    marginTop: '12px',
-                    padding: '8px 12px',
-                    background: '#fef2f2',
-                    border: '1px solid #fecaca',
-                    borderRadius: '6px',
-                    color: '#991b1b',
-                    fontSize: '12.5px',
-                    lineHeight: '1.5',
-                  }}
+                <div className="ap-u-356"
                 >
                   <strong>Thông báo từ hệ thống:</strong> {deleteError}
                 </div>
@@ -1284,7 +1270,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
             </div>
 
             {/* Modal Actions */}
-            <div className="v03-delete-actions" style={{ marginTop: '20px' }}>
+            <div className="v03-delete-actions ap-margin-top-20px">
               <button
                 type="button"
                 className="v03-btn-cancel-delete"
@@ -1300,8 +1286,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
               {(deletingWorkshop.total_booked_participants ?? 0) > 0 ? (
                 <button
                   type="button"
-                  className="v03-btn-confirm-delete"
-                  style={{ backgroundColor: '#c2410c' }}
+                  className="v03-btn-confirm-delete ap-background-color-c2410c"
                   disabled={isDeleting}
                   onClick={() => handleHideWorkshop(deletingWorkshop.workshop_id)}
                 >
@@ -1312,8 +1297,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                   {deleteError && (
                     <button
                       type="button"
-                      className="v03-btn-confirm-delete"
-                      style={{ backgroundColor: '#c2410c' }}
+                      className="v03-btn-confirm-delete ap-background-color-c2410c"
                       disabled={isDeleting}
                       onClick={() => handleHideWorkshop(deletingWorkshop.workshop_id)}
                     >
@@ -1322,8 +1306,7 @@ export const WorkshopsManagerTab: React.FC<WorkshopsManagerTabProps> = ({
                   )}
                   <button
                     type="button"
-                    className="v03-btn-confirm-delete"
-                    style={{ backgroundColor: '#dc2626' }}
+                    className="v03-btn-confirm-delete ap-background-color-dc2626"
                     disabled={isDeleting}
                     onClick={handleConfirmDelete}
                   >

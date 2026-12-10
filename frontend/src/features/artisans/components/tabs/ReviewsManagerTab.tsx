@@ -303,11 +303,10 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
         <div className="v03-header-right">
           <button
             type="button"
-            className="v03-btn-reset-filters"
+            className="v03-btn-reset-filters ap-u-270"
             onClick={handleRefresh}
             disabled={isLoading || isSummaryLoading}
             title="Làm mới danh sách và thống kê KPI"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 14px' }}
           >
             <IconRefresh size={14} className={isLoading ? 'v03-spin' : ''} />
             <span>{isLoading ? 'Đang tải...' : 'Làm mới'}</span>
@@ -324,7 +323,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Điểm đánh giá TB</span>
-            <div className="v03-kpi-value" style={{ color: '#F59E0B' }}>
+            <div className="v03-kpi-value ap-color-f59e0b">
               {isSummaryLoading ? '...' : (summary?.average_rating ? `${summary.average_rating.toFixed(1)} ★` : '5.0 ★')}
             </div>
             <span className="v03-kpi-sub">
@@ -368,7 +367,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Đánh giá sản phẩm</span>
-            <div className="v03-kpi-value" style={{ color: '#2563EB' }}>
+            <div className="v03-kpi-value ap-color-2563eb">
               {isSummaryLoading ? '...' : (summary?.product_reviews_count ?? 0)}
             </div>
             <span className="v03-kpi-sub">Tác phẩm thủ công</span>
@@ -382,7 +381,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Đánh giá Workshop</span>
-            <div className="v03-kpi-value" style={{ color: '#EA580C' }}>
+            <div className="v03-kpi-value ap-color-ea580c">
               {isSummaryLoading ? '...' : (summary?.workshop_reviews_count ?? 0)}
             </div>
             <span className="v03-kpi-sub">Buổi trải nghiệm</span>
@@ -391,15 +390,15 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
 
         {/* Card 6: Tiến độ phản hồi của làng nghề (V15) */}
         <div className="v03-kpi-card" title="Tình trạng gửi phản hồi chính thức của làng nghề tới du khách">
-          <div className="v03-kpi-icon" style={{ background: '#ECFDF5', color: '#059669' }}>
+          <div className="v03-kpi-icon ap-u-269">
             <IconReply size={20} />
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label">Đã phản hồi</span>
-            <div className="v03-kpi-value" style={{ color: '#059669' }}>
+            <div className="v03-kpi-value ap-color-059669">
               {isSummaryLoading ? '...' : `${summary?.replied_count ?? 0} / ${summary?.total_reviews ?? 0}`}
             </div>
-            <span className="v03-kpi-sub" style={{ color: (summary?.unreplied_count ?? 0) > 0 ? '#D97706' : '#059669', fontWeight: 600 }}>
+            <span className="v03-kpi-sub ap-font-weight-600" style={{ color: (summary?.unreplied_count ?? 0) > 0 ? '#D97706' : '#059669' }}>
               {summary?.unreplied_count ? `${summary.unreplied_count} đánh giá chờ trả lời` : 'Đã phản hồi tất cả'}
             </span>
           </div>
@@ -410,7 +409,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
       <div className="v15-breakdown-card">
         {/* Cột trái: Điểm số Hero */}
         <div className="v15-breakdown-hero">
-          <span style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#717A76', fontWeight: 700 }}>
+          <span className="ap-u-268">
             Điểm chất lượng làng nghề
           </span>
           <div className="v15-hero-score">
@@ -432,11 +431,11 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
 
         {/* Cột phải: Thanh tiến trình 5 mức sao */}
         <div className="v15-breakdown-bars">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#111827' }}>
+          <div className="ap-u-267">
+            <span className="ap-u-266">
               Phân bố số sao đánh giá
             </span>
-            <span style={{ fontSize: '12px', color: '#6B7280' }}>
+            <span className="ap-u-265">
               Tỷ lệ / Số lượt nhận xét
             </span>
           </div>
@@ -518,7 +517,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
         {/* Row 1: Search, Type, Rating, Status, Reply Status, View mode */}
         <div className="v15-toolbar-row">
           {/* Search Box */}
-          <div className="v03-search-wrapper" style={{ minWidth: '220px', flex: '1 1 220px' }}>
+          <div className="v03-search-wrapper ap-u-264">
             <IconSearch size={16} className="v03-search-icon" />
             <input
               type="text"
@@ -567,13 +566,12 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
           </div>
 
           {/* Controls: Rating, Status, Reply Status, View toggle, Reset */}
-          <div className="v03-filter-controls" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="v03-filter-controls ap-u-263">
             {/* Rating select */}
             <select
               value={filterRating}
               onChange={(e) => setFilterRating(e.target.value)}
-              className="v03-select-box"
-              style={{ minWidth: '120px' }}
+              className="v03-select-box ap-min-width-120px"
             >
               <option value="ALL">Mọi số sao</option>
               <option value="5">5 ★★★★★</option>
@@ -587,8 +585,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
             <select
               value={filterReplyStatus}
               onChange={(e) => setFilterReplyStatus(e.target.value as 'ALL' | 'UNREPLIED' | 'REPLIED')}
-              className="v03-select-box"
-              style={{ minWidth: '160px', fontWeight: 600 }}
+              className="v03-select-box ap-u-262"
             >
               <option value="ALL">Tất cả phản hồi</option>
               <option value="UNREPLIED">Chưa phản hồi ({summary?.unreplied_count ?? 0})</option>
@@ -599,8 +596,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="v03-select-box"
-              style={{ minWidth: '130px' }}
+              className="v03-select-box ap-min-width-130px"
             >
               <option value="ALL">Tất cả hiển thị</option>
               <option value="VISIBLE">Đang hiển thị</option>
@@ -631,10 +627,9 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
             {hasActiveFilters && (
               <button
                 type="button"
-                className="v03-btn-reset-filters"
+                className="v03-btn-reset-filters ap-u-261"
                 onClick={handleResetFilters}
                 title="Xóa toàn bộ bộ lọc"
-                style={{ padding: '7px 12px', fontSize: '12.5px' }}
               >
                 ✕ Xóa lọc
               </button>
@@ -650,8 +645,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="v03-date-input"
-              style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '12.5px' }}
+              className="v03-date-input ap-u-260"
             />
           </div>
 
@@ -661,32 +655,23 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="v03-date-input"
-              style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '12.5px' }}
+              className="v03-date-input ap-u-260"
             />
           </div>
 
           {(fromDate || toDate) && (
-            <button
+            <button className="ap-u-259"
               type="button"
               onClick={() => {
                 setFromDate('');
                 setToDate('');
-              }}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#984628',
-                cursor: 'pointer',
-                fontSize: '12px',
-                textDecoration: 'underline',
               }}
             >
               Xóa khoảng ngày
             </button>
           )}
 
-          <span style={{ marginLeft: 'auto', fontSize: '12px', color: '#717A76', fontWeight: 500 }}>
+          <span className="ap-u-258">
             Hiển thị <strong>{reviews.length}</strong> đánh giá phù hợp
           </span>
         </div>
@@ -694,33 +679,32 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
 
       {/* 5. Main Content: Reviews Cards / Table View */}
       {isLoading ? (
-        <div style={{ textAlign: 'center', padding: '60px 20px', background: '#FFFFFF', borderRadius: '16px', border: '1px solid #ECE7DE' }}>
-          <div className="v03-spinner" style={{ margin: '0 auto 14px' }} />
-          <p style={{ margin: 0, fontSize: '13.5px', color: '#717A76', fontWeight: 500 }}>
+        <div className="ap-u-253">
+          <div className="v03-spinner ap-margin-0-auto-14px" />
+          <p className="ap-u-257">
             Đang tải dữ liệu đánh giá từ làng nghề...
           </p>
         </div>
       ) : errorMessage ? (
-        <div style={{ textAlign: 'center', padding: '40px 20px', background: '#FEF2F2', borderRadius: '16px', border: '1px solid #FEE2E2' }}>
-          <p style={{ margin: '0 0 12px', color: '#991B1B', fontWeight: 600 }}>{errorMessage}</p>
+        <div className="ap-u-256">
+          <p className="ap-u-255">{errorMessage}</p>
           <button
             type="button"
-            className="v03-btn-reset-filters"
+            className="v03-btn-reset-filters ap-u-254"
             onClick={fetchReviews}
-            style={{ padding: '8px 18px', background: '#FFFFFF', cursor: 'pointer' }}
           >
             Thử lại
           </button>
         </div>
       ) : reviews.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 20px', background: '#FFFFFF', borderRadius: '16px', border: '1px solid #ECE7DE' }}>
-          <div style={{ color: '#D5CEBF', marginBottom: '14px' }}>
+        <div className="ap-u-253">
+          <div className="ap-u-252">
             <IconMessageSquare size={44} />
           </div>
-          <h4 style={{ margin: '0 0 6px', fontSize: '16px', color: '#1C1C18', fontWeight: 700 }}>
+          <h4 className="ap-u-251">
             {hasActiveFilters ? 'Không tìm thấy đánh giá nào phù hợp với bộ lọc' : 'Làng nghề chưa nhận được đánh giá nào'}
           </h4>
-          <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#717A76' }}>
+          <p className="ap-u-250">
             {hasActiveFilters
               ? 'Hãy thử điều chỉnh từ khóa tìm kiếm hoặc bỏ bớt các tiêu chí lọc.'
               : 'Đánh giá từ du khách sau khi nhận sản phẩm hoặc trải nghiệm workshop sẽ hiển thị tại đây.'}
@@ -728,9 +712,8 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
           {hasActiveFilters && (
             <button
               type="button"
-              className="artisan-primary-btn"
+              className="artisan-primary-btn ap-u-249"
               onClick={handleResetFilters}
-              style={{ fontSize: '13px', padding: '8px 16px' }}
             >
               Xóa bộ lọc
             </button>
@@ -784,7 +767,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
                       </span>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '4px', flexWrap: 'wrap' }}>
+                    <div className="ap-u-248">
                       {hasReply ? (
                         <span className="v15-reply-tag replied">
                           <IconCheck size={12} />
@@ -844,7 +827,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
 
                 <div className="v15-review-content">
                   {displayContent || (
-                    <span style={{ fontStyle: 'italic', color: '#9CA3AF' }}>
+                    <span className="ap-u-228">
                       Du khách không để lại nhận xét bằng văn bản.
                     </span>
                   )}
@@ -876,7 +859,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
                     Mã đánh giá: #{rev.review_id}
                   </span>
 
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <div className="ap-u-127">
                     {!hasReply && (
                       <button
                         type="button"
@@ -909,15 +892,15 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
           <table className="v03-artisans-table v08-table">
             <thead>
               <tr>
-                <th style={{ width: '50px', textAlign: 'center' }}>STT</th>
-                <th style={{ minWidth: '170px' }}>Khách Hàng</th>
-                <th style={{ minWidth: '200px' }}>Đối Tượng Đánh Giá</th>
-                <th style={{ width: '110px', textAlign: 'center' }}>Điểm Số</th>
-                <th style={{ minWidth: '220px' }}>Tiêu Đề & Nhận Xét</th>
-                <th style={{ width: '130px', textAlign: 'center' }}>Phản Hồi</th>
-                <th style={{ width: '140px' }}>Thời Gian</th>
-                <th style={{ width: '110px', textAlign: 'center' }}>Trạng Thái</th>
-                <th style={{ width: '90px', textAlign: 'center' }}>Thao Tác</th>
+                <th className="ap-u-247">STT</th>
+                <th className="ap-min-width-170px">Khách Hàng</th>
+                <th className="ap-min-width-200px">Đối Tượng Đánh Giá</th>
+                <th className="ap-u-245">Điểm Số</th>
+                <th className="ap-min-width-220px">Tiêu Đề & Nhận Xét</th>
+                <th className="ap-u-246">Phản Hồi</th>
+                <th className="ap-width-140px">Thời Gian</th>
+                <th className="ap-u-245">Trạng Thái</th>
+                <th className="ap-u-244">Thao Tác</th>
               </tr>
             </thead>
             <tbody>
@@ -929,44 +912,30 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
                 return (
                   <tr key={rev.review_id} className="v03-table-row">
                     {/* STT */}
-                    <td style={{ textAlign: 'center', color: '#717A76', fontSize: '12.5px', fontWeight: 600 }}>
+                    <td className="ap-u-243">
                       #{rowStt}
                     </td>
 
                     {/* Khách hàng */}
                     <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div className="ap-u-042">
                         {rev.user_avatar ? (
-                          <img
+                          <img className="ap-u-242"
                             src={rev.user_avatar}
                             alt=""
-                            style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover' }}
                           />
                         ) : (
-                          <div
-                            style={{
-                              width: '32px',
-                              height: '32px',
-                              borderRadius: '50%',
-                              background: '#1C3B32',
-                              color: '#FAF8F5',
-                              fontSize: '13px',
-                              fontWeight: 700,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                            }}
+                          <div className="ap-u-241"
                           >
                             {rev.user_name ? rev.user_name.charAt(0).toUpperCase() : 'U'}
                           </div>
                         )}
                         <div>
-                          <div style={{ fontWeight: 600, color: '#111827', fontSize: '13px' }}>
+                          <div className="ap-u-240">
                             {rev.user_name || 'Du khách ẩn danh'}
                           </div>
                           {rev.user_email && (
-                            <div style={{ fontSize: '11.5px', color: '#6B7280' }}>
+                            <div className="ap-u-239">
                               {rev.user_email}
                             </div>
                           )}
@@ -977,49 +946,27 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
                     {/* Đối tượng */}
                     <td>
                       {isProduct ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                          <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#1C3B32', lineHeight: '1.4' }}>
+                        <div className="ap-u-237">
+                          <span className="ap-u-236">
                             {rev.product_name || `#${rev.product}`}
                           </span>
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '2px 8px',
-                              borderRadius: '4px',
-                              background: '#F0FDF4',
-                              color: '#166534',
-                              border: '1px solid #BBF7D0',
-                              fontSize: '11px',
-                              fontWeight: 700,
-                              whiteSpace: 'nowrap',
-                            }}
+                          <span className="ap-u-238"
                           >
                             Sản phẩm
                           </span>
                         </div>
                       ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                          <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#1C3B32', lineHeight: '1.4' }}>
+                        <div className="ap-u-237">
+                          <span className="ap-u-236">
                             {rev.workshop_name || 'Workshop'}
                           </span>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                            <span
-                              style={{
-                                display: 'inline-block',
-                                padding: '2px 8px',
-                                borderRadius: '4px',
-                                background: '#FFFBEB',
-                                color: '#92400E',
-                                border: '1px solid #FDE68A',
-                                fontSize: '11px',
-                                fontWeight: 700,
-                                whiteSpace: 'nowrap',
-                              }}
+                          <div className="ap-u-235">
+                            <span className="ap-u-234"
                             >
                               Workshop
                             </span>
                             {rev.booking_code && (
-                              <span style={{ fontSize: '11px', color: '#6B7280' }}>
+                              <span className="ap-u-233">
                                 #{rev.booking_code}
                               </span>
                             )}
@@ -1029,13 +976,13 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
                     </td>
 
                     {/* Điểm số */}
-                    <td style={{ textAlign: 'center' }}>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                    <td className="ap-text-align-center">
+                      <div className="ap-u-232">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <IconStar key={star} size={13} filled={star <= rev.rating} />
                         ))}
                       </div>
-                      <div style={{ fontSize: '12px', fontWeight: 800, color: '#F59E0B', marginTop: '2px' }}>
+                      <div className="ap-u-231">
                         {rev.rating}.0
                       </div>
                     </td>
@@ -1043,33 +990,23 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
                     {/* Tiêu đề & Nhận xét */}
                     <td>
                       {rev.title && (
-                        <div style={{ fontWeight: 700, color: '#111827', fontSize: '12.5px', marginBottom: '2px' }}>
+                        <div className="ap-u-230">
                           {rev.title}
                         </div>
                       )}
-                      <div
-                        style={{
-                          fontSize: '12px',
-                          color: '#4B5563',
-                          lineHeight: 1.45,
-                          maxWidth: '260px',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
+                      <div className="ap-u-229"
                         title={rev.content}
                       >
-                        {rev.content || <span style={{ fontStyle: 'italic', color: '#9CA3AF' }}>Không có nhận xét chữ</span>}
+                        {rev.content || <span className="ap-u-228">Không có nhận xét chữ</span>}
                       </div>
                     </td>
 
                     {/* Phản hồi của Làng nghề (V15) */}
-                    <td style={{ textAlign: 'center' }}>
+                    <td className="ap-text-align-center">
                       {hasReply ? (
                         <span
-                          className="v15-reply-tag replied"
+                          className="v15-reply-tag replied ap-cursor-pointer"
                           title={`Phản hồi: ${rev.reply_content}`}
-                          style={{ cursor: 'pointer' }}
                           onClick={() => handleOpenDetail(rev, false)}
                         >
                           <IconCheck size={11} />
@@ -1089,13 +1026,13 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
 
                     {/* Thời gian */}
                     <td>
-                      <span style={{ fontSize: '12px', color: '#374151' }}>
+                      <span className="ap-u-227">
                         {formatDate(rev.created_at)}
                       </span>
                     </td>
 
                     {/* Trạng thái */}
-                    <td style={{ textAlign: 'center' }}>
+                    <td className="ap-text-align-center">
                       {rev.status === 'VISIBLE' ? (
                         <span className="v15-status-visible">
                           ● Hiển thị
@@ -1108,7 +1045,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
                     </td>
 
                     {/* Thao tác */}
-                    <td style={{ textAlign: 'center' }}>
+                    <td className="ap-text-align-center">
                       <button
                         type="button"
                         onClick={() => handleOpenDetail(rev, false)}
@@ -1128,7 +1065,7 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
 
       {/* 6. Phân trang chuẩn LocalCraftPagination */}
       {!isLoading && !errorMessage && reviews.length > pageSize && (
-        <div style={{ marginTop: '14px', background: '#FFFFFF', borderRadius: '14px', border: '1px solid #ECE7DE', padding: '12px 18px' }}>
+        <div className="ap-u-226">
           <LocalCraftPagination
             currentPage={currentPage}
             totalPages={totalPages}

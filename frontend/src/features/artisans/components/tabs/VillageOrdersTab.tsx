@@ -228,22 +228,22 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
         );
       case 'PROCESSING':
         return (
-          <span className="v08-status-badge" style={{ background: '#e0f2fe', color: '#0369a1', borderColor: '#bae6fd' }} title="Nghệ nhân đang chế tác tác phẩm thủ công">
-            <span className="v08-status-dot" style={{ background: '#0284c7' }} />
+          <span className="v08-status-badge ap-u-118" title="Nghệ nhân đang chế tác tác phẩm thủ công">
+            <span className="v08-status-dot ap-background-0284c7" />
             Đang chế tác
           </span>
         );
       case 'SHIPPED':
         return (
-          <span className="v08-status-badge" style={{ background: '#fef3c7', color: '#b45309', borderColor: '#fde68a' }} title="Tác phẩm đã bàn giao cho bưu cục vận chuyển">
-            <span className="v08-status-dot" style={{ background: '#d97706' }} />
+          <span className="v08-status-badge ap-u-117" title="Tác phẩm đã bàn giao cho bưu cục vận chuyển">
+            <span className="v08-status-dot ap-background-d97706" />
             Đang giao hàng
           </span>
         );
       case 'DELIVERED':
         return (
-          <span className="v08-status-badge" style={{ background: '#ecfdf5', color: '#059669', borderColor: '#a7f3d0' }} title="Khách hàng đã nhận được tác phẩm">
-            <span className="v08-status-dot" style={{ background: '#10b981' }} />
+          <span className="v08-status-badge ap-u-116" title="Khách hàng đã nhận được tác phẩm">
+            <span className="v08-status-dot ap-background-10b981" />
             Đã giao hàng
           </span>
         );
@@ -271,7 +271,7 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
       case 'PAID':
         return (
           <span className="v08-status-badge approved" title="Khách đã thanh toán qua cổng điện tử">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginRight: 2 }}>
+            <svg className="ap-margin-right-2px" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <polyline points="20 6 9 17 4 12" />
             </svg>
             Đã thanh toán
@@ -293,13 +293,13 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
         );
       case 'REFUNDED':
         return (
-          <span className="v08-status-badge" style={{ background: '#f3e8ff', color: '#7e22ce', borderColor: '#e9d5ff' }} title="Tiền đơn hàng đã được hoàn trả lại cho khách">
+          <span className="v08-status-badge ap-u-115" title="Tiền đơn hàng đã được hoàn trả lại cho khách">
             Đã hoàn tiền
           </span>
         );
       case 'PARTIALLY_REFUNDED':
         return (
-          <span className="v08-status-badge" style={{ background: '#f3e8ff', color: '#7e22ce', borderColor: '#e9d5ff' }} title="Đã hoàn lại một phần tiền đơn hàng">
+          <span className="v08-status-badge ap-u-115" title="Đã hoàn lại một phần tiền đơn hàng">
             Hoàn 1 phần
           </span>
         );
@@ -337,11 +337,10 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
         <div className="v03-header-right">
           <button
             type="button"
-            className="v03-btn-reset-filters"
+            className="v03-btn-reset-filters ap-u-270"
             onClick={handleRefresh}
             disabled={isLoading}
             title="Làm mới danh sách và thống kê KPI"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 14px' }}
           >
             <IconRefresh size={14} className={isLoading ? 'v03-spin' : ''} />
             <span>{isLoading ? 'Đang tải...' : 'Làm mới'}</span>
@@ -383,12 +382,12 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
 
         {/* Card 3: Đang chế tác */}
         <div className="v03-kpi-card" title="Nghệ nhân đang hoàn thiện và đóng gói">
-          <div className="v03-kpi-icon" style={{ background: '#e0f2fe', color: '#0284c7' }}>
+          <div className="v03-kpi-icon ap-u-293">
             <IconHammer size={20} />
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label" title="Đang chế tác">Đang chế tác</span>
-            <div className="v03-kpi-value" style={{ color: '#0284c7' }}>
+            <div className="v03-kpi-value ap-color-0284c7">
               {isLoading ? '...' : ((summary?.confirmed_orders ?? 0) + (summary?.processing_orders ?? 0))}
             </div>
             <span className="v03-kpi-sub" title="Chuẩn bị tác phẩm">Chuẩn bị tác phẩm</span>
@@ -397,12 +396,12 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
 
         {/* Card 4: Đang giao hàng */}
         <div className="v03-kpi-card" title="Đã bàn giao đơn vị vận chuyển">
-          <div className="v03-kpi-icon" style={{ background: '#fef3c7', color: '#b45309' }}>
+          <div className="v03-kpi-icon ap-u-292">
             <IconTruck size={20} />
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label" title="Đang giao hàng">Đang giao hàng</span>
-            <div className="v03-kpi-value" style={{ color: '#b45309' }}>
+            <div className="v03-kpi-value ap-u-291">
               {isLoading ? '...' : (summary?.shipped_orders ?? 0)}
             </div>
             <span className="v03-kpi-sub" title="Đang trên đường giao">Đang trên đường giao</span>
@@ -425,12 +424,12 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
 
         {/* Card 6: Đã hủy */}
         <div className="v03-kpi-card" title="Đơn đã hủy & hoàn trả kho">
-          <div className="v03-kpi-icon" style={{ background: '#fee2e2', color: '#dc2626' }}>
+          <div className="v03-kpi-icon ap-u-290">
             <IconBan size={20} />
           </div>
           <div className="v03-kpi-content">
             <span className="v03-kpi-label" title="Đã hủy">Đã hủy</span>
-            <div className="v03-kpi-value" style={{ color: '#dc2626' }}>
+            <div className="v03-kpi-value ap-color-dc2626">
               {isLoading ? '...' : (summary?.cancelled_orders ?? 0)}
             </div>
             <span className="v03-kpi-sub" title="Đã hoàn lại kho">Đã hoàn lại kho</span>
@@ -636,13 +635,12 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
             <p>Đang tải danh sách đơn hàng tác phẩm thủ công...</p>
           </div>
         ) : error ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', background: '#FEF2F2', borderBottom: '1px solid #FEE2E2' }}>
-            <p style={{ margin: '0 0 12px', color: '#991B1B', fontWeight: 600 }}>{error}</p>
+          <div className="ap-u-289">
+            <p className="ap-u-255">{error}</p>
             <button
               type="button"
-              className="v03-btn-reset-filters"
+              className="v03-btn-reset-filters ap-u-254"
               onClick={loadOrders}
-              style={{ padding: '8px 18px', background: '#FFFFFF', cursor: 'pointer' }}
             >
               Thử lại
             </button>
@@ -661,26 +659,25 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
             {hasActiveFilters && (
               <button
                 type="button"
-                className="v03-btn-reset-filters"
+                className="v03-btn-reset-filters ap-margin-top-8px"
                 onClick={handleResetFilters}
-                style={{ marginTop: '8px' }}
               >
                 Xóa bộ lọc
               </button>
             )}
           </div>
         ) : (
-          <div className="v03-table-container" style={{ border: 'none', borderRadius: 0, boxShadow: 'none' }}>
+          <div className="v03-table-container ap-u-288">
             <table className="v03-artisans-table v13-order-table">
               <thead>
                 <tr>
-                  <th style={{ width: '170px' }}>Mã Đơn Hàng</th>
-                  <th style={{ width: '200px' }}>Khách Hàng </th>
-                  <th style={{ width: '200px' }}>Tác Phẩm Thủ Công</th>
-                  <th style={{ textAlign: 'right', width: '140px' }}>Giá Trị Đơn</th>
-                  <th style={{ width: '160px' }}>Trạng Thái Đơn</th>
-                  <th style={{ width: '160px' }}>Thanh Toán</th>
-                  <th style={{ textAlign: 'right', width: '90px' }}>Thao Tác</th>
+                  <th className="ap-width-170px">Mã Đơn Hàng</th>
+                  <th className="ap-width-200px">Khách Hàng </th>
+                  <th className="ap-width-200px">Tác Phẩm Thủ Công</th>
+                  <th className="ap-u-287">Giá Trị Đơn</th>
+                  <th className="ap-width-160px">Trạng Thái Đơn</th>
+                  <th className="ap-width-160px">Thanh Toán</th>
+                  <th className="ap-u-286">Thao Tác</th>
                 </tr>
               </thead>
               <tbody>
@@ -731,7 +728,7 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
                                 className="v13-item-thumb"
                               />
                             ) : (
-                              <div className="v13-item-thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF' }}>
+                              <div className="v13-item-thumb ap-u-285">
                                 <IconBox size={20} />
                               </div>
                             )}
@@ -750,12 +747,12 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
                             </div>
                           </div>
                         ) : (
-                          <span style={{ color: '#9CA3AF', fontSize: '12px' }}>Chưa có chi tiết sản phẩm</span>
+                          <span className="ap-u-279">Chưa có chi tiết sản phẩm</span>
                         )}
                       </td>
 
                       {/* Cột 4: Giá trị hàng */}
-                      <td style={{ textAlign: 'right' }}>
+                      <td className="ap-text-align-right">
                         <div className="v13-price-block">
                           <span className="v13-price-val">
                             {formatVND(o.subtotal)}
@@ -777,7 +774,7 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
                       </td>
 
                       {/* Cột 7: Thao tác mở V14 */}
-                      <td style={{ textAlign: 'right' }}>
+                      <td className="ap-text-align-right">
                         <button
                           type="button"
                           className="v13-btn-detail"
@@ -797,7 +794,7 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
 
         {/* 6. Pagination Footer */}
         {!isLoading && !error && orders.length > pageSize && (
-          <div style={{ padding: '14px 18px', borderTop: '1px solid #ECE7DE', background: '#FFFFFF' }}>
+          <div className="ap-u-284">
             <LocalCraftPagination
               currentPage={currentPage}
               totalPages={Math.ceil(orders.length / pageSize)}

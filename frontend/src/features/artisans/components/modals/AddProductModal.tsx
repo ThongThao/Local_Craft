@@ -369,21 +369,10 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
     };
     const c = config[st] || config.DRAFT;
     return (
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '5px',
-          padding: '4px 10px',
-          borderRadius: '999px',
-          fontSize: '12px',
-          fontWeight: 600,
-          background: c.bg,
-          color: c.color,
-          border: `1px solid ${c.border}`,
-        }}
+      <span className="ap-u-030"
+        style={{ background: c.bg, color: c.color, border: `1px solid ${c.border}` }}
       >
-        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: c.color }} />
+        <span className="ap-u-029" style={{ background: c.color }} />
         {c.label}
       </span>
     );
@@ -432,7 +421,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
             {/* General Error Banner */}
             {generalError && (
               <div className="v06-rejection-banner" role="alert">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon" style={{ flexShrink: 0 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon ap-flex-shrink-0">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                   <line x1="12" y1="9" x2="12" y2="13" />
                   <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -447,7 +436,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
             {/* Rejection Alert Banner if status === 'REJECTED' */}
             {isEditMode && initialData?.status === 'REJECTED' && initialData?.moderation_note && (
               <div className="v06-rejection-banner" role="alert">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon" style={{ flexShrink: 0 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="v06-rejection-banner-icon ap-flex-shrink-0">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                   <line x1="12" y1="9" x2="12" y2="13" />
                   <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -460,20 +449,9 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                       : `${initialData.moderation_note.slice(0, 160)}...`}
                   </div>
                   {initialData.moderation_note.length > 160 && (
-                    <button
+                    <button className="ap-u-028"
                       type="button"
                       onClick={() => setIsNoteExpanded(!isNoteExpanded)}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: '#991b1b',
-                        fontWeight: 600,
-                        fontSize: '12px',
-                        cursor: 'pointer',
-                        padding: 0,
-                        textDecoration: 'underline',
-                        marginBottom: '4px',
-                      }}
                     >
                       {isNoteExpanded ? 'Thu gọn lý do' : 'Xem toàn bộ lý do từ chối'}
                     </button>
@@ -488,14 +466,14 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
             {/* Pending Notice Banner if status === 'PENDING' */}
             {isEditMode && initialData?.status === 'PENDING' && (
               <div className="v06-pending-banner">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}>
+                <svg className="ap-u-023" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="8" x2="12" y2="12" />
                   <line x1="12" y1="16" x2="12.01" y2="16" />
                 </svg>
                 <div>
                   <strong>Sản phẩm đang trong quá trình xét duyệt.</strong>
-                  <span style={{ display: 'block', fontSize: '12px', marginTop: '2px' }}>
+                  <span className="ap-u-027">
                     Ban quản trị hệ thống đang thẩm định thông tin sản phẩm. Bạn vẫn có thể cập nhật thông tin bổ sung nếu cần.
                   </span>
                 </div>
@@ -504,12 +482,12 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
 
             {/* Auxiliary Data Loading Notice */}
             {isLoadingAux && (
-              <div style={{ textAlign: 'center', padding: '8px 0', color: '#5C6F68', fontSize: '13px' }}>
+              <div className="ap-u-026">
                 Đang tải danh mục và danh sách nghệ nhân...
               </div>
             )}
             {auxError && (
-              <div style={{ color: '#DC2626', fontSize: '12px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div className="ap-u-025">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                   <line x1="12" y1="9" x2="12" y2="13" />
@@ -544,13 +522,13 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                       />
                     ) : (
                       <div className="v06-empty-preview">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8C9691" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v06-empty-preview-icon" style={{ marginBottom: '4px' }}>
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8C9691" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="v06-empty-preview-icon ap-margin-bottom-4px">
                           <path d="M8 3h8l1 4H7l1-4z" />
                           <path d="M7 7c-2.5 3-3 8 0 12h10c3-4 2.5-9 0-12" />
                           <path d="M10 21v1h4v-1" />
                         </svg>
                         <span>Chưa có ảnh đại diện</span>
-                        <small style={{ color: '#8C9691' }}>Khuyến nghị tỷ lệ 4:3 hoặc vuông</small>
+                        <small className="ap-color-8c9691">Khuyến nghị tỷ lệ 4:3 hoặc vuông</small>
                       </div>
                     )}
                   </div>
@@ -566,7 +544,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                           setUploadError(null);
                         }}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                        <svg className="ap-margin-right-6px" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                         </svg>
                         Tải ảnh từ máy
@@ -579,7 +557,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                           setUploadError(null);
                         }}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                        <svg className="ap-margin-right-6px" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                         </svg>
@@ -589,11 +567,10 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
 
                     {uploadMode === 'file' ? (
                       <div>
-                        <input
+                        <input className="ap-display-none"
                           ref={fileInputRef}
                           type="file"
                           accept="image/png,image/jpeg,image/webp,image/jpg"
-                          style={{ display: 'none' }}
                           onChange={handleFileChange}
                         />
                         <div
@@ -605,18 +582,9 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                         >
                           {isUploading ? (
                             <>
-                              <span
-                                style={{
-                                  display: 'inline-block',
-                                  width: '18px',
-                                  height: '18px',
-                                  border: '2px solid rgba(152, 70, 40, 0.3)',
-                                  borderTopColor: '#984628',
-                                  borderRadius: '50%',
-                                  animation: 'spin 0.8s linear infinite',
-                                }}
+                              <span className="ap-u-019"
                               />
-                              <span style={{ fontSize: '13px', color: '#984628' }}>
+                              <span className="ap-u-018">
                                 Đang tải lên Cloudinary...
                               </span>
                             </>
@@ -628,8 +596,8 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                                 <line x1="12" y1="3" x2="12" y2="15" />
                               </svg>
                               <div>
-                                <span style={{ fontWeight: 600, color: '#002720' }}>Bấm chọn tệp ảnh</span>
-                                <span style={{ display: 'block', fontSize: '11px', color: '#8C9691', marginTop: '2px' }}>
+                                <span className="ap-u-017">Bấm chọn tệp ảnh</span>
+                                <span className="ap-u-016">
                                   PNG, JPG, WEBP tối đa 5MB
                                 </span>
                               </div>
@@ -638,7 +606,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <div className="v06-form-group" style={{ margin: 0 }}>
+                      <div className="v06-form-group ap-margin-0">
                         <input
                           type="url"
                           className="v06-input"
@@ -654,7 +622,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
 
                     {uploadError && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -670,7 +638,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                         onClick={handleClearImage}
                         title="Xóa ảnh đại diện"
                       >
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
+                        <svg className="ap-margin-right-4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                           <line x1="18" y1="6" x2="6" y2="18" />
                           <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
@@ -719,7 +687,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                   />
                   {formErrors.productName && (
                     <div className="v06-field-error">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -761,7 +729,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                     </select>
                     {formErrors.categoryId && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -798,7 +766,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                     </select>
                     {formErrors.artisanId && (
                       <div className="v06-field-error">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                        <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                           <line x1="12" y1="9" x2="12" y2="13" />
                           <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -807,7 +775,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                       </div>
                     )}
                     {artisanOptions.length === 0 && !isLoadingAux && (
-                      <span className="v06-field-hint" style={{ color: '#B45309' }}>
+                      <span className="v06-field-hint ap-color-b45309">
                         * Làng nghề chưa có nghệ nhân khả dụng. Vui lòng thêm nghệ nhân tại Tab Nghệ nhân trước.
                       </span>
                     )}
@@ -842,7 +810,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                   </div>
                   {formErrors.basePrice && (
                     <div className="v06-field-error">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -878,7 +846,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
                   />
                   {formErrors.description && (
                     <div className="v06-field-error">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                      <svg className="ap-flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
                         <line x1="12" y1="17" x2="12.01" y2="17" />
