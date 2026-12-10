@@ -2544,17 +2544,21 @@
 .table-btn-action.confirm {
   background: var(--color-clay, #984628);
   color: #ffffff;
+  height: 34px;
+
 }
 
 .table-btn-action.ship {
   background: #3b82f6;
   color: #ffffff;
+  height: 34px;
 }
 
 .table-btn-action.complete,
 .table-btn-action.checkin {
-  background: #22c55e;
+  background: #00382E;
   color: #ffffff;
+  height: 34px;
 }
 
 .table-completed-label {
@@ -3579,12 +3583,24 @@
   border-bottom: 1px solid #ECE7DE;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 32px;
   position: sticky;
   top: 0;
   z-index: 40;
   flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.artisan-v2-topbar-inner {
+  width: 100%;
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
 }
 
 .artisan-v2-topbar-left {
@@ -5346,7 +5362,7 @@
 }
 
 @media (max-width: 1024px) {
-  .artisan-v2-topbar {
+  .artisan-v2-topbar-inner {
     padding: 0 20px;
   }
   .artisan-v2-main-content {
@@ -5442,8 +5458,11 @@
 
 @media (max-width: 640px) {
   .artisan-v2-topbar {
-    padding: 0 14px;
     height: 58px;
+  }
+
+  .artisan-v2-topbar-inner {
+    padding: 0 14px;
   }
 
   .artisan-v2-topbar-left {
@@ -7053,12 +7072,6 @@ display: inline-flex;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
   width: 100%;
-}
-
-@media (min-width: 1380px) {
-  .v03-kpi-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 1024px) {
@@ -12635,19 +12648,43 @@ display: inline-flex;
   color: #DC2626;
 }
 
-/* Table View Styles for Screen V08 */
-.v03-table-card .v03-table-container::-webkit-scrollbar {
-  height: 6px;
+/* Table View Styles & Unified Slim Horizontal Scrollbar (V03 - V17) */
+.v03-table-card,
+.v03-table-container,
+.v03-table-card .v03-table-container,
+.operations-table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
 }
-.v03-table-card .v03-table-container::-webkit-scrollbar-track {
+
+.v03-table-card::-webkit-scrollbar,
+.v03-table-container::-webkit-scrollbar,
+.v03-table-card .v03-table-container::-webkit-scrollbar,
+.operations-table-wrap::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.v03-table-card::-webkit-scrollbar-track,
+.v03-table-container::-webkit-scrollbar-track,
+.v03-table-card .v03-table-container::-webkit-scrollbar-track,
+.operations-table-wrap::-webkit-scrollbar-track {
   background: #f8fafc;
   border-radius: 4px;
 }
-.v03-table-card .v03-table-container::-webkit-scrollbar-thumb {
+
+.v03-table-card::-webkit-scrollbar-thumb,
+.v03-table-container::-webkit-scrollbar-thumb,
+.v03-table-card .v03-table-container::-webkit-scrollbar-thumb,
+.operations-table-wrap::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 4px;
 }
-.v03-table-card .v03-table-container::-webkit-scrollbar-thumb:hover {
+
+.v03-table-card::-webkit-scrollbar-thumb:hover,
+.v03-table-container::-webkit-scrollbar-thumb:hover,
+.v03-table-card .v03-table-container::-webkit-scrollbar-thumb:hover,
+.operations-table-wrap::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
 
@@ -13346,7 +13383,9 @@ display: inline-flex;
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1 1 320px;
   min-width: 260px;
+  max-width: 780px;
 }
 
 .v10-search-icon {
@@ -13357,7 +13396,7 @@ display: inline-flex;
 }
 
 .v10-search-input {
-  width: 750px;
+  width: 100%;
   padding: 8px 32px 8px 36px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
@@ -13365,6 +13404,7 @@ display: inline-flex;
   background: #ffffff;
   outline: none;
   transition: all 0.15s ease;
+  box-sizing: border-box;
 }
 
 .v10-search-input:focus {
@@ -19099,5 +19139,149 @@ display: inline-flex;
   .artisan-v2-notif-dropdown.artisan-notif-enhanced {
     width: calc(100vw - 16px) !important;
     right: -80px !important;
+  }
+}
+
+/* ==========================================================================
+   WIDE CENTERED RESPONSIVE FOR ULTRA-WIDE / 2K-QHD (1920px – 2560x1737+)
+   Max-width: 1800px (1920px+) -> 1840px (2200px+, aligned with Topbar)
+   ========================================================================== */
+@media (min-width: 1920px) {
+  /* Shell: Sidebar + Aligned Topbar + Wide Centered Content */
+  .artisan-v2-sidebar {
+    width: 264px;
+    min-width: 264px;
+    max-width: 264px;
+    padding: 26px 18px;
+  }
+
+  .artisan-v2-topbar {
+    height: 68px;
+  }
+
+  .artisan-v2-topbar-inner {
+    max-width: 1800px;
+    padding: 0 40px;
+  }
+
+  .artisan-v2-main-content {
+    max-width: 1800px;
+    padding: 28px 40px 64px;
+    gap: 26px;
+  }
+
+  /* V01 Overview */
+  .artisan-v2-hero-card {
+    height: auto;
+    min-height: 212px;
+    padding: 26px 34px;
+    gap: 26px;
+  }
+
+  .showcase-grid-row {
+    gap: 22px;
+  }
+
+  .showcase-image-wrap {
+    height: 186px;
+  }
+
+  .chart-svg {
+    height: 230px;
+  }
+
+  /* V02 Village Profile */
+  .cover-banner-preview-box {
+    height: 280px;
+  }
+
+  /* V03, V05, V08, V16 Card Views -> 4 balanced columns */
+  .v03-cards-grid,
+  .v05-cards-grid,
+  .heritage-stories-grid,
+  .v08-workshops-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  /* V10 Schedules toolbar search */
+  .v10-search-box {
+    max-width: 840px;
+  }
+
+  /* V15 Reviews & Feedback */
+  .v15-kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .v15-breakdown-card {
+    grid-template-columns: 320px 1fr;
+    gap: 36px;
+  }
+
+  .v15-cards-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* V17 Activity Statistics */
+  .v17-col-bar-slot {
+    height: 250px;
+  }
+
+  .v17-histogram-bar-body {
+    max-width: 32px;
+  }
+
+  .v17-histogram-bar-body.zero {
+    max-width: 22px;
+  }
+
+  .v17-dual-section-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .artisan-v2-sidebar {
+    width: 272px;
+    min-width: 272px;
+    max-width: 272px;
+  }
+
+  .artisan-v2-topbar-inner {
+    max-width: 1840px;
+    padding: 0 40px;
+  }
+
+  .artisan-v2-main-content {
+    max-width: 1840px;
+    padding: 32px 40px 72px;
+    gap: 28px;
+  }
+
+  .artisan-v2-hero-card {
+    min-height: 220px;
+    padding: 28px 36px;
+  }
+
+  .showcase-image-wrap {
+    height: 196px;
+  }
+
+  .cover-banner-preview-box {
+    height: 300px;
+  }
+
+  .v17-col-bar-slot {
+    height: 265px;
+  }
+
+  .v17-histogram-bar-body {
+    max-width: 36px;
   }
 }

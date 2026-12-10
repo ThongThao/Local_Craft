@@ -109,6 +109,7 @@ export const ArtisanTopHeader: React.FC<ArtisanTopHeaderProps> = ({
 
   return (
     <header className="artisan-v2-topbar" role="banner">
+      <div className="artisan-v2-topbar-inner">
       {/* Left Area: Hamburger toggle for mobile/tablet & brand pill */}
       <div className="artisan-v2-topbar-left">
         {onToggleMobileSidebar && (
@@ -322,6 +323,7 @@ export const ArtisanTopHeader: React.FC<ArtisanTopHeaderProps> = ({
             </div>
           )}
         </div>
+      </div>
       </div>
     </header>
   );
