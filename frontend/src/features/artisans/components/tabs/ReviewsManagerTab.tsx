@@ -925,7 +925,8 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
       ) : (
         /* --- CHẾ ĐỘ BẢNG TỔNG HỢP (Table View) --- */
         <div className="v03-table-card">
-          <table className="v03-artisans-table v08-table">
+          <div className="v03-table-container">
+            <table className="v03-artisans-table v08-table">
             <thead>
               <tr>
                 <th style={{ width: '50px', textAlign: 'center' }}>STT</th>
@@ -1142,11 +1143,21 @@ export const ReviewsManagerTab: React.FC<ReviewsManagerTabProps> = ({
               })}
             </tbody>
           </table>
+          </div>
+
+          <LocalCraftPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={reviews.length}
+            pageSize={pageSize}
+            itemLabel="đánh giá"
+            onPageChange={(page) => setCurrentPage(page)}
+          />
         </div>
       )}
 
-      {/* 6. Phân trang chuẩn LocalCraftPagination */}
-      {!isLoading && !errorMessage && reviews.length > pageSize && (
+      {/* 6. Phân trang chuẩn LocalCraftPagination (chế độ Card View) */}
+      {!isLoading && !errorMessage && viewMode === 'card' && reviews.length > pageSize && (
         <div style={{ marginTop: '14px', background: '#FFFFFF', borderRadius: '14px', border: '1px solid #ECE7DE', padding: '12px 18px' }}>
           <LocalCraftPagination
             currentPage={currentPage}
