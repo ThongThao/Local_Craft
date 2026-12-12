@@ -23,10 +23,14 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   const [showShippingDialog, setShowShippingDialog] = useState<boolean>(false);
   const [trackingCodeInput, setTrackingCodeInput] = useState<string>('');
+  const [rejectCancelNote, setRejectCancelNote] = useState<string>('');
+  const [showRejectCancelBox, setShowRejectCancelBox] = useState<boolean>(false);
 
   useEffect(() => {
     setShowShippingDialog(false);
     setTrackingCodeInput('');
+    setRejectCancelNote('');
+    setShowRejectCancelBox(false);
     if (!isOpen || !vendorOrderId) {
       setOrder(null);
       setError(null);
@@ -73,26 +77,40 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleUpdateStatus = async (newStatus: string, trackingCode?: string) => {
+  const handleUpdateStatus = async (newStatus: string, trackingCode?: string, rejectNote?: string) => {
     if (!order) return;
 
     if (newStatus === 'CANCELLED') {
+      const isApprovingCustomerCancel = order.status === 'CANCEL_REQUESTED';
+      const draftRefund = order.refunds?.find((r) => r.status === 'DRAFT');
       const confirmed = window.confirm(
-        `XÁC NHẬN HỦY ĐƠN HÀNG LÀNG NGHỀ\n\n` +
-        `• Mã đơn làng nghề: ${order.vendor_order_code}\n` +
-        `• Mã đơn gốc: ${order.order_code || `ORD-${order.order}`}\n` +
-        `• Người nhận: ${order.recipient_name}\n\n` +
-        `Lưu ý nghiệp vụ: Hệ thống sẽ tự động hoàn trả số lượng tồn kho cho tất cả các biến thể thuộc đơn hàng này. Thao tác này không thể hoàn tác!\n\n` +
-        `Bạn có chắc chắn muốn hủy đơn hàng này không?`
+        isApprovingCustomerCancel
+          ? `XÁC NHẬN CHẤP NHẬN HỦY ĐƠN HÀNG\n\n` +
+            `• Mã đơn: ${order.vendor_order_code}\n` +
+            `• Người nhận: ${order.recipient_name}\n` +
+            (draftRefund?.reason ? `• Lý do khách gửi: ${draftRefund.reason}\n\n` : '\n') +
+            `Hệ thống sẽ hủy đơn, hoàn trả tồn kho` +
+            (order.payment_status === 'PAID'
+              ? ` và chuyển yêu cầu hoàn tiền sang chờ Quản trị viên duyệt.`
+              : `.`) +
+            `\n\nBạn có chắc chắn chấp nhận hủy đơn này không?`
+          : `XÁC NHẬN HỦY ĐƠN HÀNG LÀNG NGHỀ\n\n` +
+            `• Mã đơn làng nghề: ${order.vendor_order_code}\n` +
+            `• Mã đơn gốc: ${order.order_code || `ORD-${order.order}`}\n` +
+            `• Người nhận: ${order.recipient_name}\n\n` +
+            `Lưu ý nghiệp vụ: Hệ thống sẽ tự động hoàn trả số lượng tồn kho cho tất cả các biến thể thuộc đơn hàng này. Thao tác này không thể hoàn tác!\n\n` +
+            `Bạn có chắc chắn muốn hủy đơn hàng này không?`
       );
       if (!confirmed) return;
     }
 
     setIsUpdating(true);
     try {
-      const payload: { status: string; tracking_code?: string } = { status: newStatus };
+      const payload: { status: string; tracking_code?: string; reject_note?: string } = { status: newStatus };
       const cleanTracking = trackingCode?.trim();
       if (cleanTracking) payload.tracking_code = cleanTracking;
+      const cleanReject = rejectNote?.trim();
+      if (cleanReject) payload.reject_note = cleanReject;
 
       const res = await ordersApi.updateVendorOrderStatus(order.vendor_order_id, payload);
       if (res.success && res.data) {
@@ -100,6 +118,8 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         setOrder(res.data);
         setShowShippingDialog(false);
         setTrackingCodeInput('');
+        setShowRejectCancelBox(false);
+        setRejectCancelNote('');
         onOrderStatusUpdated?.();
       } else {
         alert(res.message || 'Cập nhật trạng thái đơn hàng thất bại.');
@@ -126,6 +146,17 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           <span className="v08-status-badge approved" title="Làng nghề đã xác nhận đơn">
             <span className="v08-status-dot approved" />
             Đã xác nhận
+          </span>
+        );
+      case 'CANCEL_REQUESTED':
+        return (
+          <span
+            className="v08-status-badge"
+            style={{ background: '#fff7ed', color: '#c2410c', borderColor: '#fdba74' }}
+            title="Khách hàng yêu cầu hủy đơn, đang chờ làng nghề xác nhận"
+          >
+            <span className="v08-status-dot" style={{ background: '#ea580c' }} />
+            Chờ duyệt hủy
           </span>
         );
       case 'PROCESSING':
@@ -539,6 +570,66 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 </div>
               )}
 
+              {/* Yêu cầu hủy đơn từ khách hàng (khi trạng thái là CANCEL_REQUESTED) */}
+              {order.status === 'CANCEL_REQUESTED' && (() => {
+                const draftRefund = order.refunds?.find((r) => r.status === 'DRAFT');
+                return (
+                <div style={{ border: '1.5px solid #fdba74', borderRadius: '12px', padding: '16px', background: '#fff7ed' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                    <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#9a3412' }}>
+                      Khách hàng yêu cầu hủy đơn hàng này
+                    </h4>
+                    {draftRefund?.requested_at && (
+                      <span style={{ fontSize: '12px', color: '#c2410c' }}>
+                        Gửi lúc: {formatDate(draftRefund.requested_at)}
+                      </span>
+                    )}
+                  </div>
+                  <p style={{ margin: '0 0 8px', fontSize: '13.5px', color: '#7c2d12', lineHeight: 1.55 }}>
+                    <strong>Lý do khách hàng:</strong> {draftRefund?.reason || 'Khách hàng yêu cầu hủy đơn (xem thông báo chi tiết).'}
+                  </p>
+                  <p style={{ margin: 0, fontSize: '12.5px', color: '#9a3412' }}>
+                    {order.payment_status === 'PAID'
+                      ? 'Đơn hàng đã thanh toán VNPay (yêu cầu hoàn tiền đang ở trạng thái Nháp). Nếu chấp nhận hủy, yêu cầu hoàn tiền sẽ chuyển sang chờ Quản trị viên duyệt; nếu từ chối, yêu cầu hoàn tiền sẽ bị từ chối.'
+                      : 'Nếu bạn bấm “Chấp nhận hủy đơn”, đơn hàng sẽ hủy và tồn kho sẽ tự động hoàn lại.'}
+                  </p>
+
+                  {showRejectCancelBox && (
+                    <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px dashed #fdba74', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <label style={{ fontSize: '12.5px', fontWeight: 600, color: '#9a3412' }}>
+                        Lý do từ chối hủy (gửi thông báo tới khách hàng):
+                      </label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        placeholder="VD: Xưởng đã đóng gói xong và chuẩn bị bàn giao vận chuyển..."
+                        value={rejectCancelNote}
+                        onChange={(e) => setRejectCancelNote(e.target.value)}
+                        style={{ padding: '8px 12px', fontSize: '13.5px', borderRadius: '8px', border: '1px solid #fdba74', background: '#ffffff' }}
+                      />
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          type="button"
+                          className="table-btn-action confirm"
+                          disabled={isUpdating}
+                          onClick={() => handleUpdateStatus('CONFIRMED', undefined, rejectCancelNote)}
+                        >
+                          {isUpdating ? 'Đang xử lý...' : 'Xác nhận từ chối hủy & Tiếp tục đơn'}
+                        </button>
+                        <button
+                          type="button"
+                          style={{ padding: '8px 14px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', cursor: 'pointer', fontSize: '13px' }}
+                          onClick={() => setShowRejectCancelBox(false)}
+                        >
+                          Quay lại
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                );
+              })()}
+
               {/* Hộp thoại nhập mã vận đơn khi bấm "Giao Hàng" */}
               {showShippingDialog && (
                 <div style={{ background: '#fefce8', border: '1px solid #fef08a', borderRadius: '12px', padding: '16px' }}>
@@ -592,9 +683,29 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 Hủy Đơn & Hoàn Kho
               </button>
             )}
+            {order && order.status === 'CANCEL_REQUESTED' && (
+              <button
+                type="button"
+                className="v13-btn-action-cancel"
+                onClick={() => handleUpdateStatus('CANCELLED')}
+                disabled={isUpdating}
+              >
+                {isUpdating ? 'Đang xử lý...' : 'Chấp nhận hủy đơn'}
+              </button>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            {order?.status === 'CANCEL_REQUESTED' && !showRejectCancelBox && (
+              <button
+                type="button"
+                className="table-btn-action confirm"
+                onClick={() => setShowRejectCancelBox(true)}
+                disabled={isUpdating}
+              >
+                Từ chối hủy (Tiếp tục đơn)
+              </button>
+            )}
             {order?.status === 'PENDING' && (() => {
               const isUnpaidVnpay =
                 (order.payment_method || '').toUpperCase() === 'VNPAY' &&

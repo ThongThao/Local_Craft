@@ -121,6 +121,7 @@ class Refund(models.Model):
     """
 
     class RefundStatus(models.TextChoices):
+        DRAFT = 'DRAFT', 'Nháp (Chờ làng nghề duyệt hủy)'
         REQUESTED = 'REQUESTED', 'Chờ duyệt'
         PROCESSING = 'PROCESSING', 'Đang chuyển khoản'
         COMPLETED = 'COMPLETED', 'Đã hoàn tất'
@@ -154,6 +155,7 @@ class Refund(models.Model):
     bank_name = models.CharField(max_length=150, blank=True, default='')
     bank_account_number = models.CharField(max_length=60, blank=True, default='')
     bank_account_holder = models.CharField(max_length=150, blank=True, default='')
+    transfer_proof_url = models.URLField(max_length=500, blank=True, default='')
     admin_note = models.TextField(null=True, blank=True)
     status = models.CharField(
         max_length=20,

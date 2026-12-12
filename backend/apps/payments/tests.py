@@ -502,7 +502,7 @@ class TouristBusinessLogicAndRealtimeTests(TestCase):
         bad = self.client.post(f'/api/v1/orders/{order.order_id}/cancel/', {}, format='json')
         self.assertEqual(bad.status_code, 400)
 
-        # Cancelling PAID order with reason + bank details succeeds and notifies Admin + Tourist
+        # Cancelling CONFIRMED PAID order creates a DRAFT Refund & sets order to CANCEL_REQUESTED
         ok = self.client.post(
             f'/api/v1/orders/{order.order_id}/cancel/',
             {
@@ -514,6 +514,30 @@ class TouristBusinessLogicAndRealtimeTests(TestCase):
             format='json',
         )
         self.assertEqual(ok.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.OrderStatus.CANCEL_REQUESTED)
+        draft_refund = Refund.objects.get(payment=pay)
+        self.assertEqual(draft_refund.status, Refund.RefundStatus.DRAFT)
+
+        # Admin cannot review a DRAFT refund before Craft Village approves cancellation
+        self.client.force_authenticate(user=self.admin)
+        draft_review = self.client.patch(
+            f'/api/v1/payments/refunds/{draft_refund.refund_id}/review/',
+            {'status': 'PROCESSING'},
+            format='json',
+        )
+        self.assertEqual(draft_review.status_code, 400)
+
+        # Village/Admin approves cancellation -> Order CANCELLED & DRAFT Refund promoted to REQUESTED
+        approve_cancel = self.client.patch(
+            f'/api/v1/orders/{order.order_id}/status/',
+            {'status': 'CANCELLED'},
+            format='json',
+        )
+        self.assertEqual(approve_cancel.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.OrderStatus.CANCELLED)
+
         refund = Refund.objects.get(payment=pay)
         self.assertEqual(refund.status, Refund.RefundStatus.REQUESTED)
         self.assertEqual(refund.bank_name, 'Techcombank')
@@ -539,10 +563,47 @@ class TouristBusinessLogicAndRealtimeTests(TestCase):
         self.assertEqual(list_res.status_code, 200)
         self.assertTrue(any(r['refund_id'] == refund.refund_id for r in list_res.json()['data']))
 
+        # Attempting to jump straight from REQUESTED -> COMPLETED must be rejected
+        shortcut_res = self.client.patch(
+            f'/api/v1/payments/refunds/{refund.refund_id}/review/',
+            {
+                'status': 'COMPLETED',
+                'transfer_proof_url': 'https://example.com/bill.png',
+            },
+            format='json',
+        )
+        self.assertEqual(shortcut_res.status_code, 400)
+
+        # Step 1: Admin approves refund -> status becomes PROCESSING (Đang chuyển khoản)
+        approve_res = self.client.patch(
+            f'/api/v1/payments/refunds/{refund.refund_id}/review/',
+            {
+                'status': 'PROCESSING',
+                'admin_note': 'Chấp nhận duyệt hoàn tiền, chuẩn bị chuyển khoản.',
+            },
+            format='json',
+        )
+        self.assertEqual(approve_res.status_code, 200)
+        refund.refresh_from_db()
+        self.assertEqual(refund.status, Refund.RefundStatus.PROCESSING)
+
+        # Completing without transfer_proof_url must be rejected
+        no_bill_res = self.client.patch(
+            f'/api/v1/payments/refunds/{refund.refund_id}/review/',
+            {
+                'status': 'COMPLETED',
+                'admin_note': 'Quên đính kèm bill.',
+            },
+            format='json',
+        )
+        self.assertEqual(no_bill_res.status_code, 400)
+
+        # Step 2: Admin submits transfer proof bill -> COMPLETED, Order & Payment marked REFUNDED
         rev_res = self.client.patch(
             f'/api/v1/payments/refunds/{refund.refund_id}/review/',
             {
                 'status': 'COMPLETED',
+                'transfer_proof_url': 'https://res.cloudinary.com/demo/image/upload/refund-bill-001.jpg',
                 'admin_note': 'Đã chuyển khoản hoàn tiền qua Techcombank.',
             },
             format='json',
@@ -552,6 +613,10 @@ class TouristBusinessLogicAndRealtimeTests(TestCase):
         pay.refresh_from_db()
         order.refresh_from_db()
         self.assertEqual(refund.status, Refund.RefundStatus.COMPLETED)
+        self.assertEqual(
+            refund.transfer_proof_url,
+            'https://res.cloudinary.com/demo/image/upload/refund-bill-001.jpg',
+        )
         self.assertEqual(pay.status, Payment.PaymentRecordStatus.REFUNDED)
         self.assertEqual(order.payment_status, Order.PaymentStatus.REFUNDED)
         self.assertTrue(
@@ -899,6 +964,17 @@ class TouristBusinessLogicAndRealtimeTests(TestCase):
             format='json',
         )
         self.assertEqual(cancel_res.status_code, 200)
+        paid_ord.refresh_from_db()
+        self.assertEqual(paid_ord.status, Order.OrderStatus.CANCEL_REQUESTED)
+        # Village/Admin approves cancellation -> Refund created with policy calculation
+        self.client.force_authenticate(user=self.admin)
+        approve_ord_cancel = self.client.patch(
+            f'/api/v1/orders/{paid_ord.order_id}/status/',
+            {'status': 'CANCELLED'},
+            format='json',
+        )
+        self.assertEqual(approve_ord_cancel.status_code, 200)
+        self.client.force_authenticate(user=self.tourist)
         rf_ord = Refund.objects.get(payment=pay_ord)
         # 500,000 * 80% - 10,000 + 30,000 (unshipped shipping refund) = 420,000
         self.assertEqual(rf_ord.amount_requested, Decimal('420000.00'))

@@ -635,6 +635,8 @@ class RefundListCreateView(generics.GenericAPIView):
         ).order_by('-requested_at')
         if not user_has_role(request.user, 'ADMIN'):
             qs = qs.filter(requested_by=request.user)
+        else:
+            qs = qs.exclude(status=Refund.RefundStatus.DRAFT)
         status_param = (request.query_params.get('status') or '').strip().upper()
         if status_param and status_param in Refund.RefundStatus.values:
             qs = qs.filter(status=status_param)
@@ -690,8 +692,30 @@ class AdminRefundReviewView(generics.GenericAPIView):
                 return api_error(message="Không tìm thấy yêu cầu hoàn tiền.", status_code=404)
 
             new_status = vd['status']
+            if refund.status == Refund.RefundStatus.DRAFT:
+                return api_error(
+                    message="Yêu cầu hoàn tiền đang ở trạng thái Nháp (chờ làng nghề xác nhận hủy đơn), chưa thể duyệt.",
+                    status_code=400,
+                )
+            if refund.status in (Refund.RefundStatus.COMPLETED, Refund.RefundStatus.REJECTED):
+                return api_error(message="Yêu cầu hoàn tiền này đã được xử lý hoàn tất trước đó.", status_code=400)
+
+            if refund.status == Refund.RefundStatus.REQUESTED and new_status == Refund.RefundStatus.COMPLETED:
+                return api_error(
+                    message="Vui lòng chấp nhận duyệt (chuyển sang Đang chuyển khoản) để hiển thị mã QR và gửi ảnh bill xác nhận trước khi đánh dấu hoàn tất.",
+                    status_code=400,
+                )
+
             if new_status == Refund.RefundStatus.REJECTED and not vd.get('admin_note', '').strip():
                 return api_error(message="Vui lòng nhập lý do từ chối hoàn tiền.", status_code=400)
+
+            transfer_proof_url = (vd.get('transfer_proof_url') or '').strip()
+            effective_proof_url = transfer_proof_url or (refund.transfer_proof_url or '').strip()
+            if new_status == Refund.RefundStatus.COMPLETED and not effective_proof_url:
+                return api_error(
+                    message="Vui lòng gửi ảnh bill chuyển khoản xác nhận trước khi đánh dấu hoàn tất.",
+                    status_code=400,
+                )
 
             amount_approved = vd.get('amount_approved')
             if amount_approved is not None and amount_approved > refund.payment.amount:
@@ -702,9 +726,11 @@ class AdminRefundReviewView(generics.GenericAPIView):
                 refund.admin_note = vd['admin_note'].strip()
             if vd.get('provider_refund_id'):
                 refund.provider_refund_id = vd['provider_refund_id'].strip()
+            if transfer_proof_url:
+                refund.transfer_proof_url = transfer_proof_url
             if amount_approved is not None:
                 refund.amount_approved = amount_approved
-            elif new_status == Refund.RefundStatus.COMPLETED and refund.amount_approved is None:
+            elif new_status in (Refund.RefundStatus.PROCESSING, Refund.RefundStatus.COMPLETED) and refund.amount_approved is None:
                 refund.amount_approved = refund.amount_requested
             if new_status in (Refund.RefundStatus.COMPLETED, Refund.RefundStatus.REJECTED):
                 refund.processed_at = timezone.now()

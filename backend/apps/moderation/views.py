@@ -1061,7 +1061,9 @@ class AdminUserDetailUpdateView(APIView):
                     'detected_at': latest_dt.isoformat(),
                 })
 
-            refunds_qs = Refund.objects.filter(requested_by=target)
+            refunds_qs = Refund.objects.filter(requested_by=target).exclude(
+                status=Refund.RefundStatus.DRAFT
+            )
             rejected_refunds = refunds_qs.filter(status=Refund.RefundStatus.REJECTED).count()
             total_refunds = refunds_qs.count()
             if rejected_refunds > 0:

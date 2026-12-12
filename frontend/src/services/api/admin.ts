@@ -553,6 +553,38 @@ export const adminApi = {
       requiresAuth: true,
     });
   },
+
+  getTransactions: async (params?: {
+    search?: string;
+    payment_status?: string;
+    payment_method?: string;
+    transaction_type?: string;
+    refund_status?: string;
+    from_date?: string;
+    to_date?: string;
+  }): Promise<ApiResponse<AdminTransactionsListResponseDto>> => {
+    const query = new URLSearchParams();
+    if (params?.search?.trim()) query.set('search', params.search.trim());
+    if (params?.payment_status && params.payment_status !== 'ALL') {
+      query.set('payment_status', params.payment_status);
+    }
+    if (params?.payment_method && params.payment_method !== 'ALL') {
+      query.set('payment_method', params.payment_method);
+    }
+    if (params?.transaction_type && params.transaction_type !== 'ALL') {
+      query.set('transaction_type', params.transaction_type);
+    }
+    if (params?.refund_status && params.refund_status !== 'ALL') {
+      query.set('refund_status', params.refund_status);
+    }
+    if (params?.from_date) query.set('from_date', params.from_date);
+    if (params?.to_date) query.set('to_date', params.to_date);
+    const qs = query.toString() ? `?${query.toString()}` : '';
+    return apiClient<AdminTransactionsListResponseDto>(`/admin/transactions/${qs}`, {
+      method: 'GET',
+      requiresAuth: true,
+    });
+  },
 };
 
 export type AdminProductStatusCode = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN';
@@ -620,12 +652,54 @@ export interface AdminProductDto {
   reviews_count: number;
 }
 
+export interface AdminProductDetailMetaDto {
+  heritage_code: string;
+  craft_subtitle: string;
+  compare_at_price?: number | null;
+  gift_packaging_note: string;
+  artisan_craft_note: string;
+  shipping_note: string;
+  specifications: Array<Record<string, any> | string>;
+  crafting_steps: Array<Record<string, any> | string>;
+  care_guides: Array<Record<string, any> | string>;
+  heritage_metrics: Array<Record<string, any> | string>;
+}
+
+export interface AdminProductRecentOrderDto {
+  order_id: number;
+  order_code: string;
+  customer_name: string;
+  variant_name: string;
+  quantity: number;
+  line_total: number;
+  order_status: string;
+  payment_status: string;
+  created_at?: string | null;
+}
+
+export interface AdminDetailReviewDto {
+  review_id: number;
+  user_name: string;
+  rating: number;
+  title: string;
+  content: string;
+  status: string;
+  reply_content: string;
+  created_at?: string | null;
+}
+
 export interface AdminProductDetailDto extends AdminProductDto {
   description: string;
   artisan_avatar_url?: string | null;
   artisan_verification_status?: string | null;
+  artisan_bio?: string;
+  artisan_experience_years?: number;
+  detail?: AdminProductDetailMetaDto;
   images: AdminProductImageDto[];
   variants: AdminProductVariantDto[];
+  revenue_total?: number;
+  recent_orders?: AdminProductRecentOrderDto[];
+  recent_reviews?: AdminDetailReviewDto[];
 }
 
 export interface AdminProductsListResponseDto {
@@ -689,15 +763,56 @@ export interface AdminWorkshopDto {
   reviews_count: number;
 }
 
+export interface AdminWorkshopDetailMetaDto {
+  workshop_code: string;
+  experience_badge: string;
+  heritage_cert_label: string;
+  price_badge: string;
+  process_subtitle: string;
+  agenda_steps: Array<Record<string, any> | string>;
+  preparation_notes: Array<Record<string, any> | string>;
+  included_items: Array<Record<string, any> | string>;
+  artisan_quote: string;
+  artisan_lineage: string;
+  artisan_specialty: string;
+  distance_note: string;
+  booking_policy_note: string;
+}
+
+export interface AdminWorkshopRecentBookingDto {
+  booking_id: number;
+  booking_code: string;
+  customer_name: string;
+  customer_phone: string;
+  session_start_at?: string | null;
+  participant_count: number;
+  total_amount: number;
+  status: string;
+  created_at?: string | null;
+}
+
 export interface AdminWorkshopDetailDto extends AdminWorkshopDto {
   description: string;
   artisan_avatar_url?: string | null;
   artisan_verification_status?: string | null;
+  artisan_bio?: string;
+  artisan_experience_years?: number;
   takeaway_summary: string;
   included_summary: string;
   participant_eligibility: string;
   gallery_images: string[];
+  detail?: AdminWorkshopDetailMetaDto;
+  session_stats?: {
+    total: number;
+    open: number;
+    full: number;
+    completed: number;
+    cancelled: number;
+  };
   sessions: AdminWorkshopSessionDto[];
+  revenue_total?: number;
+  recent_bookings?: AdminWorkshopRecentBookingDto[];
+  recent_reviews?: AdminDetailReviewDto[];
 }
 
 export interface AdminWorkshopsListResponseDto {
@@ -705,4 +820,78 @@ export interface AdminWorkshopsListResponseDto {
   villages: Array<{ village_id: number; village_name: string }>;
   categories: Array<{ category_id: number; category_name: string }>;
   workshops: AdminWorkshopDto[];
+}
+
+export interface AdminTransactionSummaryDto {
+  total_payments: number;
+  success_payments: number;
+  pending_payments: number;
+  failed_payments: number;
+  refunded_payments: number;
+  gross_revenue: number;
+  total_refunded_amount: number;
+  net_revenue: number;
+  refunds_total: number;
+  refunds_requested: number;
+  refunds_processing: number;
+  refunds_completed: number;
+  refunds_rejected: number;
+  pending_refund_amount: number;
+}
+
+export interface AdminPaymentTransactionDto {
+  payment_id: number;
+  payment_code: string;
+  provider_transaction_id: string;
+  checkout_group: string;
+  payment_method: string;
+  amount: number;
+  currency: string;
+  status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
+  paid_at?: string | null;
+  created_at?: string | null;
+  transaction_type: 'ORDER' | 'WORKSHOP';
+  reference_code: string;
+  village_name: string;
+  customer_name: string;
+  customer_email: string;
+  refund_count: number;
+  refunded_amount: number;
+  latest_refund_status?: string | null;
+  latest_refund_code?: string | null;
+}
+
+export interface AdminRefundItemDto {
+  refund_id: number;
+  refund_code: string;
+  status: 'REQUESTED' | 'PROCESSING' | 'COMPLETED' | 'REJECTED';
+  amount_requested: number;
+  amount_approved?: number | null;
+  reason: string;
+  bank_name: string;
+  bank_account_number: string;
+  bank_account_holder: string;
+  transfer_proof_url?: string;
+  admin_note: string;
+  requested_at?: string | null;
+  processed_at?: string | null;
+  created_at?: string | null;
+  payment_id?: number | null;
+  payment_code: string;
+  payment_method: string;
+  payment_amount: number;
+  provider_transaction_id: string;
+  transaction_type: 'ORDER' | 'WORKSHOP';
+  reference_code: string;
+  village_name: string;
+  customer_name: string;
+  customer_email: string;
+  policy_name: string;
+  policy_percentage?: number | null;
+}
+
+export interface AdminTransactionsListResponseDto {
+  summary: AdminTransactionSummaryDto;
+  payments: AdminPaymentTransactionDto[];
+  refunds: AdminRefundItemDto[];
 }

@@ -249,6 +249,17 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
             Đã xác nhận
           </span>
         );
+      case 'CANCEL_REQUESTED':
+        return (
+          <span
+            className="v08-status-badge"
+            style={{ background: '#fff7ed', color: '#c2410c', borderColor: '#fdba74' }}
+            title="Khách hàng gửi yêu cầu hủy đơn, chờ làng nghề xác nhận"
+          >
+            <span className="v08-status-dot" style={{ background: '#ea580c' }} />
+            Chờ duyệt hủy
+          </span>
+        );
       case 'PROCESSING':
         return (
           <span className="v08-status-badge" style={{ background: '#e0f2fe', color: '#0369a1', borderColor: '#bae6fd' }} title="Nghệ nhân đang chế tác tác phẩm thủ công">
@@ -609,6 +620,7 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
               <option value="ALL">Tất cả</option>
               <option value="PENDING">Chờ xác nhận</option>
               <option value="CONFIRMED">Đã xác nhận & Đang chuẩn bị</option>
+              <option value="CANCEL_REQUESTED">Chờ xác nhận hủy</option>
               <option value="SHIPPED">Đang giao hàng</option>
               <option value="COMPLETED">Đã hoàn tất</option>
               <option value="CANCELLED">Đã hủy</option>

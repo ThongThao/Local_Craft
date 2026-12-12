@@ -43,6 +43,7 @@ class RefundSerializer(serializers.ModelSerializer):
             'bank_name',
             'bank_account_number',
             'bank_account_holder',
+            'transfer_proof_url',
             'admin_note',
             'status',
             'requested_at',
@@ -139,6 +140,7 @@ class AdminReviewRefundSerializer(serializers.Serializer):
     amount_approved = serializers.DecimalField(max_digits=12, decimal_places=2, required=False, allow_null=True)
     admin_note = serializers.CharField(required=False, allow_blank=True, default='', max_length=1000)
     provider_refund_id = serializers.CharField(required=False, allow_blank=True, default='', max_length=150)
+    transfer_proof_url = serializers.URLField(required=False, allow_blank=True, default='', max_length=500)
 
 
 class PaymentSerializer(serializers.ModelSerializer):

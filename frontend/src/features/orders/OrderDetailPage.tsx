@@ -184,6 +184,8 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
         return { label: 'Chờ xác nhận', cls: 'pending_confirm' };
       case 'CONFIRMED':
         return { label: 'Đã xác nhận & Đang chuẩn bị', cls: 'confirmed' };
+      case 'CANCEL_REQUESTED':
+        return { label: 'Chờ xác nhận hủy', cls: 'unpaid' };
       case 'SHIPPED':
         return { label: 'Đang giao hàng', cls: 'confirmed' };
       case 'COMPLETED':
@@ -237,6 +239,190 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
     return list;
   }, [order, rawStatus]);
 
+  const renderStepIcon = (iconKey: string) => {
+    switch (iconKey) {
+      case 'placed':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+        );
+      case 'payment':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+          </svg>
+        );
+      case 'confirmed':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+            <line x1="12" y1="22.08" x2="12" y2="12" />
+          </svg>
+        );
+      case 'shipped':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="1" y="3" width="15" height="13" />
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+            <circle cx="5.5" cy="18.5" r="2.5" />
+            <circle cx="18.5" cy="18.5" r="2.5" />
+          </svg>
+        );
+      case 'completed':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        );
+      case 'cancelled':
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+          </svg>
+        );
+      case 'refund':
+      default:
+        return (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          </svg>
+        );
+    }
+  };
+
+  const statusStepperSteps = useMemo(() => {
+    if (!order) return [];
+    const wasPaid =
+      rawPayStatus === 'PAID' ||
+      rawPayStatus === 'REFUNDED' ||
+      rawPayStatus === 'PARTIALLY_REFUNDED';
+    const isCancelled = rawStatus === 'CANCELLED';
+    const isCancelRequested = rawStatus === 'CANCEL_REQUESTED';
+    const isConfirmedPlus =
+      rawStatus === 'CONFIRMED' ||
+      rawStatus === 'CANCEL_REQUESTED' ||
+      rawStatus === 'SHIPPED' ||
+      rawStatus === 'COMPLETED';
+    const isShippedPlus = rawStatus === 'SHIPPED' || rawStatus === 'COMPLETED';
+    const isCompleted = rawStatus === 'COMPLETED';
+
+    const items: Array<{
+      key: string;
+      label: string;
+      sub: string;
+      tone: 'done' | 'active' | 'upcoming' | 'cancelled';
+    }> = [
+      {
+        key: 'placed',
+        label: 'Đã đặt hàng',
+        sub: formatDateTimeShort(order.placed_at || order.created_at),
+        tone: 'done',
+      },
+    ];
+
+    if (rawPayMethod !== 'COD') {
+      items.push({
+        key: 'payment',
+        label: wasPaid ? 'Đã thanh toán' : 'Chờ thanh toán',
+        sub: wasPaid ? 'VNPay' : isCancelled ? 'Chưa TT' : 'Thanh toán VNPay',
+        tone: wasPaid ? 'done' : isCancelled ? 'cancelled' : 'active',
+      });
+    }
+
+    if (isCancelRequested) {
+      items.push(
+        {
+          key: 'confirmed',
+          label: 'Đã xác nhận',
+          sub: 'Xưởng đã nhận đơn',
+          tone: 'done',
+        },
+        {
+          key: 'cancelled',
+          label: 'Chờ duyệt hủy',
+          sub: formatDateTimeShort(order.refund?.requested_at || order.updated_at),
+          tone: 'active',
+        }
+      );
+      if (wasPaid) {
+        items.push({
+          key: 'refund',
+          label: 'Hoàn tiền',
+          sub: 'Tạo sau khi duyệt hủy',
+          tone: 'upcoming',
+        });
+      }
+      return items;
+    }
+
+    if (isCancelled) {
+      items.push({
+        key: 'cancelled',
+        label: 'Đơn đã hủy',
+        sub: formatDateTimeShort(order.updated_at || order.created_at),
+        tone: 'cancelled',
+      });
+      if (order.refund) {
+        const rfSt = (order.refund.status || '').toUpperCase();
+        items.push({
+          key: 'refund',
+          label:
+            rfSt === 'COMPLETED'
+              ? 'Đã hoàn tiền'
+              : rfSt === 'PROCESSING'
+                ? 'Đang chuyển khoản'
+                : rfSt === 'REJECTED'
+                  ? 'Từ chối hoàn tiền'
+                  : 'Chờ duyệt hoàn',
+          sub: formatDateTimeShort(order.refund.processed_at || order.refund.requested_at),
+          tone: rfSt === 'COMPLETED' ? 'done' : rfSt === 'REJECTED' ? 'cancelled' : 'active',
+        });
+      }
+      return items;
+    }
+
+    items.push(
+      {
+        key: 'confirmed',
+        label: isConfirmedPlus ? 'Đang chuẩn bị' : 'Chờ xác nhận',
+        sub: isConfirmedPlus ? 'Xưởng đã nhận đơn' : 'Đang chờ xưởng',
+        tone: isConfirmedPlus ? 'done' : isUnpaidOnline ? 'upcoming' : 'active',
+      },
+      {
+        key: 'shipped',
+        label: 'Đang giao hàng',
+        sub: order.shipped_at
+          ? formatDateTimeShort(order.shipped_at)
+          : isShippedPlus
+            ? 'Đang vận chuyển'
+            : 'Chưa giao',
+        tone: isCompleted ? 'done' : rawStatus === 'SHIPPED' ? 'active' : 'upcoming',
+      },
+      {
+        key: 'completed',
+        label: 'Hoàn tất',
+        sub: order.delivered_at
+          ? formatDateTimeShort(order.delivered_at)
+          : isCompleted
+            ? 'Đã nhận hàng'
+            : 'Chờ nhận hàng',
+        tone: isCompleted ? 'done' : 'upcoming',
+      }
+    );
+
+    return items;
+  }, [order, rawStatus, rawPayStatus, rawPayMethod, isUnpaidOnline]);
+
   const timelineSteps = useMemo(() => {
     if (!order) return [];
     const wasPaid =
@@ -244,8 +430,12 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
       rawPayStatus === 'REFUNDED' ||
       rawPayStatus === 'PARTIALLY_REFUNDED';
     const isCancelled = rawStatus === 'CANCELLED';
+    const isCancelRequested = rawStatus === 'CANCEL_REQUESTED';
     const isConfirmedPlus =
-      rawStatus === 'CONFIRMED' || rawStatus === 'SHIPPED' || rawStatus === 'COMPLETED';
+      rawStatus === 'CONFIRMED' ||
+      rawStatus === 'CANCEL_REQUESTED' ||
+      rawStatus === 'SHIPPED' ||
+      rawStatus === 'COMPLETED';
     const isShippedPlus = rawStatus === 'SHIPPED' || rawStatus === 'COMPLETED';
     const isCompleted = rawStatus === 'COMPLETED';
 
@@ -281,6 +471,30 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
             : 'Vui lòng hoàn tất thanh toán VNPay trong thời hạn giữ đơn để làng nghề bắt đầu chuẩn bị tác phẩm.',
         tone: wasPaid ? 'done' : isCancelled ? 'cancelled' : 'active',
       });
+    }
+
+    if (isCancelRequested) {
+      steps.push(
+        {
+          key: 'confirmed',
+          title: 'Đã xác nhận & Đang chuẩn bị tại xưởng',
+          time: 'Xưởng đã tiếp nhận',
+          desc: `Nghệ nhân tại ${order.village_name || 'làng nghề'} đã xác nhận đơn hàng.`,
+          tone: 'done',
+        },
+        {
+          key: 'cancel_requested',
+          title: 'Đang chờ làng nghề xác nhận yêu cầu hủy',
+          time: formatDateTimeShort(order.refund?.requested_at || order.updated_at),
+          desc:
+            (order.refund?.reason ? `Lý do hủy: “${order.refund.reason}”. ` : '') +
+            (wasPaid
+              ? `Nếu ${order.village_name || 'làng nghề'} chấp nhận hủy, yêu cầu hoàn tiền sẽ tự động chuyển sang chờ Quản trị viên duyệt.`
+              : `Đang chờ ${order.village_name || 'làng nghề'} kiểm tra và xác nhận hủy đơn.`),
+          tone: 'active',
+        }
+      );
+      return steps;
     }
 
     if (isCancelled) {
@@ -399,6 +613,7 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
   const handleSubmitCancel = async () => {
     if (!order || isCancelling) return;
     const isPaid = rawPayStatus === 'PAID';
+    const isConfirmedOrder = rawStatus === 'CONFIRMED';
     let payload: CancelWithRefundPayload | undefined;
     if (isPaid) {
       const validationErr = validateRefundForm(cancelRefundForm);
@@ -412,6 +627,12 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
         bank_account_number: cancelRefundForm.bank_account_number.trim(),
         bank_account_holder: cancelRefundForm.bank_account_holder.trim().toUpperCase(),
       };
+    } else if (isConfirmedOrder) {
+      if (cancelRefundForm.reason.trim().length < 5) {
+        setCancelError('Vui lòng nhập lý do yêu cầu hủy đơn (tối thiểu 5 ký tự) để gửi tới làng nghề.');
+        return;
+      }
+      payload = { reason: cancelRefundForm.reason.trim() };
     } else if (cancelRefundForm.reason.trim()) {
       payload = { reason: cancelRefundForm.reason.trim() };
     }
@@ -425,9 +646,12 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
         setShowCancelModal(false);
         setCancelRefundForm(EMPTY_REFUND_FORM);
         showToast(
-          isPaid
-            ? 'Đã hủy đơn và gửi yêu cầu hoàn tiền tới Quản trị viên!'
-            : 'Đã hủy đơn hàng thành công.'
+          res.message ||
+            (isConfirmedOrder
+              ? 'Đã gửi yêu cầu hủy đơn tới làng nghề, vui lòng chờ xác nhận!'
+              : isPaid
+                ? 'Đã hủy đơn và gửi yêu cầu hoàn tiền tới Quản trị viên!'
+                : 'Đã hủy đơn hàng thành công.')
         );
       } else {
         setCancelError(res.message || 'Không thể hủy đơn hàng lúc này.');
@@ -678,6 +902,23 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
                 </div>
               </section>
 
+              {/* 2.5 Horizontal Icon Status Stepper Bar */}
+              {statusStepperSteps.length > 0 && (
+                <section className="od-stepper-card" aria-label="Thanh biểu tượng trạng thái đơn hàng">
+                  <ol className="od-stepper-track">
+                    {statusStepperSteps.map((st) => (
+                      <li key={st.key} className={`od-stepper-step ${st.tone}`}>
+                        <div className="od-stepper-icon" aria-hidden="true">
+                          {renderStepIcon(st.key)}
+                        </div>
+                        <span className="od-stepper-label">{st.label}</span>
+                        <span className="od-stepper-sub">{st.sub}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
               {/* 3. Main 2-Column Content */}
               <div className="bd-grid">
                 {/* ================= LEFT COLUMN ================= */}
@@ -913,8 +1154,27 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
                           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                         </svg>
                         <span>
-                          {order.refund_policy_preview?.summary ||
-                            'Làng nghề đang chuẩn bị và đóng gói sản phẩm. Bạn vẫn có thể hủy đơn trước khi bàn giao vận chuyển.'}
+                          Làng nghề đã xác nhận và đang chuẩn bị sản phẩm. Nếu bạn muốn hủy, yêu cầu sẽ được gửi tới{' '}
+                          <strong>{order.village_name || 'làng nghề'}</strong> để xác nhận trước khi hủy đơn.
+                          {rawRefundStatus === 'REJECTED' && order.refund?.admin_note
+                            ? ` (Yêu cầu hủy trước đó đã bị từ chối: ${order.refund.admin_note})`
+                            : ''}
+                        </span>
+                      </div>
+                    )}
+
+                    {rawStatus === 'CANCEL_REQUESTED' && (
+                      <div className="bd-policy-banner warning">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                          <circle cx="12" cy="12" r="10" />
+                          <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span>
+                          Yêu cầu hủy đơn đã được gửi tới <strong>{order.village_name || 'làng nghề'}</strong> và đang chờ xác nhận.
+                          {order.refund?.reason ? ` Lý do: “${order.refund.reason}”.` : ''}
+                          {rawPayStatus === 'PAID'
+                            ? ' Khi làng nghề chấp nhận hủy, yêu cầu hoàn tiền sẽ tự động chuyển tới Quản trị viên duyệt.'
+                            : ''}
                         </span>
                       </div>
                     )}
@@ -946,7 +1206,7 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
                       </div>
                     )}
 
-                    {order.refund && (
+                    {order.refund && rawRefundStatus !== 'DRAFT' && (
                       <div style={{ marginBottom: 14 }}>
                         <RefundStatusBanner
                           refund={order.refund}
@@ -996,7 +1256,11 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
                             setShowCancelModal(true);
                           }}
                         >
-                          {rawPayStatus === 'PAID' ? 'Yêu cầu hủy & Hoàn tiền' : 'Hủy đơn hàng'}
+                          {rawStatus === 'CONFIRMED'
+                            ? 'Gửi yêu cầu hủy đơn'
+                            : rawPayStatus === 'PAID'
+                              ? 'Hủy đơn & Yêu cầu hoàn tiền'
+                              : 'Hủy đơn hàng'}
                         </button>
                       )}
 
@@ -1145,9 +1409,11 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
         isOpen={showCancelModal}
         onClose={() => !isCancelling && setShowCancelModal(false)}
         title={
-          rawPayStatus === 'PAID'
-            ? `Hủy đơn & Yêu cầu hoàn tiền ${order?.order_code || ''}`
-            : `Xác nhận hủy đơn ${order?.order_code || ''}`
+          rawStatus === 'CONFIRMED'
+            ? `Gửi yêu cầu hủy đơn ${order?.order_code || ''} tới làng nghề`
+            : rawPayStatus === 'PAID'
+              ? `Hủy đơn & Yêu cầu hoàn tiền ${order?.order_code || ''}`
+              : `Xác nhận hủy đơn ${order?.order_code || ''}`
         }
         maxWidth="540px"
       >
@@ -1164,8 +1430,10 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
                   order.refund_policy_preview?.estimated_refund_amount || order.total_amount
                 }
                 policyNote={
-                  order.refund_policy_preview?.summary ||
-                  'Đơn hàng đã thanh toán VNPay. Sau khi hủy, yêu cầu hoàn tiền sẽ gửi tới Quản trị viên duyệt chuyển khoản.'
+                  rawStatus === 'CONFIRMED'
+                    ? `Đơn hàng đã được ${order.village_name || 'làng nghề'} xác nhận. Yêu cầu hủy sẽ gửi tới làng nghề chờ duyệt; khi làng nghề chấp nhận hủy, yêu cầu hoàn tiền sẽ tự động được tạo và gửi Quản trị viên theo thông tin tài khoản bên dưới.`
+                    : order.refund_policy_preview?.summary ||
+                      'Đơn hàng đã thanh toán VNPay. Sau khi hủy, yêu cầu hoàn tiền sẽ gửi tới Quản trị viên duyệt chuyển khoản.'
                 }
                 error={cancelError}
                 reasonPlaceholder="Nhập lý do hủy đơn hàng (ví dụ: đổi địa chỉ, đặt nhầm số lượng...)"
@@ -1173,7 +1441,15 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
             ) : (
               <>
                 <p style={{ margin: 0, fontSize: 14, color: '#414846', lineHeight: 1.6 }}>
-                  Bạn có chắc muốn hủy đơn hàng <strong>{order.order_code}</strong>? Tồn kho sản phẩm sẽ được hoàn trả ngay cho làng nghề.
+                  {rawStatus === 'CONFIRMED' ? (
+                    <>
+                      Đơn hàng <strong>{order.order_code}</strong> đã được <strong>{order.village_name || 'làng nghề'}</strong> xác nhận. Yêu cầu hủy sẽ được gửi tới làng nghề để chờ xét duyệt.
+                    </>
+                  ) : (
+                    <>
+                      Bạn có chắc muốn hủy đơn hàng <strong>{order.order_code}</strong>? Tồn kho sản phẩm sẽ được hoàn trả ngay cho làng nghề.
+                    </>
+                  )}
                 </p>
                 {cancelError && (
                   <div
@@ -1191,7 +1467,7 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
                 )}
                 <div>
                   <label className="profile-input-label" style={{ display: 'block', marginBottom: 4 }}>
-                    Lý do hủy đơn (không bắt buộc)
+                    {rawStatus === 'CONFIRMED' ? 'Lý do yêu cầu hủy đơn (bắt buộc ≥ 5 ký tự)' : 'Lý do hủy đơn (không bắt buộc)'}
                   </label>
                   <textarea
                     className="profile-input-field"
@@ -1226,9 +1502,11 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
               >
                 {isCancelling
                   ? 'Đang xử lý...'
-                  : rawPayStatus === 'PAID'
-                    ? 'Xác nhận hủy & Gửi hoàn tiền'
-                    : 'Xác nhận hủy đơn'}
+                  : rawStatus === 'CONFIRMED'
+                    ? 'Gửi yêu cầu hủy tới làng nghề'
+                    : rawPayStatus === 'PAID'
+                      ? 'Xác nhận hủy & Gửi hoàn tiền'
+                      : 'Xác nhận hủy đơn'}
               </button>
             </div>
           </div>

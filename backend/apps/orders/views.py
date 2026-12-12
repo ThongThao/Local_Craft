@@ -360,6 +360,12 @@ class OrderCancelView(generics.GenericAPIView):
             except Order.DoesNotExist:
                 return api_error(message="Đơn hàng không tồn tại.", status_code=404)
 
+            if order.status == Order.OrderStatus.CANCEL_REQUESTED:
+                return api_error(
+                    message="Đơn hàng này đang chờ làng nghề xác nhận yêu cầu hủy.",
+                    status_code=400,
+                )
+
             if order.status not in (Order.OrderStatus.PENDING, Order.OrderStatus.CONFIRMED):
                 return api_error(
                     message=f"Đơn hàng đang ở trạng thái {order.status}, không thể hủy.",
@@ -381,6 +387,75 @@ class OrderCancelView(generics.GenericAPIView):
                         status_code=400,
                     )
 
+            # Case 1: CONFIRMED -> Send cancel request to Craft Village for approval
+            # Store refund info in a DRAFT Refund record (no extra columns needed on orders!)
+            if order.status == Order.OrderStatus.CONFIRMED:
+                if len(reason) < 5:
+                    return api_error(
+                        message="Vui lòng nhập lý do yêu cầu hủy đơn (tối thiểu 5 ký tự) để gửi tới làng nghề.",
+                        status_code=400,
+                    )
+                order.status = Order.OrderStatus.CANCEL_REQUESTED
+                order.save(update_fields=['status', 'updated_at'])
+
+                if paid_payment:
+                    refund_amount, matched_policy, _, _ = calculate_order_refund_amount(
+                        order, paid_payment.amount
+                    )
+                    create_or_update_refund_request(
+                        payment=paid_payment,
+                        requested_by=request.user,
+                        reason=reason,
+                        bank_name=bank_name,
+                        bank_account_number=bank_account_number,
+                        bank_account_holder=bank_account_holder,
+                        amount_requested=refund_amount,
+                        refund_policy=matched_policy,
+                        notify=False,
+                        initial_status=Refund.RefundStatus.DRAFT,
+                    )
+
+                village_label = order.village.village_name if order.village_id else 'làng nghề'
+                notify_user(
+                    request.user,
+                    notification_type='ORDER_CANCEL_REQUESTED',
+                    title=f"Đã gửi yêu cầu hủy đơn {order.order_code}",
+                    message=(
+                        f"Yêu cầu hủy đơn hàng {order.order_code} đã được gửi tới {village_label} để chờ xác nhận."
+                        + (
+                            " Khi làng nghề chấp nhận hủy, yêu cầu hoàn tiền sẽ tự động chuyển tới Quản trị viên duyệt."
+                            if paid_payment
+                            else ""
+                        )
+                    ),
+                    target_type='ORDER',
+                    target_id=order.order_id,
+                )
+                if order.village_id:
+                    notify_village_manager(
+                        order.village,
+                        notification_type='ORDER_CANCEL_REQUESTED',
+                        title=f"Khách yêu cầu hủy đơn {order.order_code}",
+                        message=(
+                            f"Khách hàng {order.recipient_name} yêu cầu hủy đơn đã xác nhận {order.order_code}. "
+                            f"Lý do: {reason}. Vui lòng kiểm tra và xác nhận chấp nhận hoặc từ chối hủy."
+                        ),
+                        target_type='ORDER',
+                        target_id=order.order_id,
+                    )
+
+                order = Order.objects.select_related('user', 'village').prefetch_related(*ORDER_PREFETCH).get(pk=pk)
+                return api_success(
+                    data=OrderSerializer(order).data,
+                    message=(
+                        f"Đã gửi yêu cầu hủy đơn tới {village_label}! "
+                        "Khi làng nghề chấp nhận hủy, yêu cầu hoàn tiền sẽ tự động chuyển sang chờ duyệt."
+                        if paid_payment
+                        else f"Đã gửi yêu cầu hủy đơn tới {village_label}, vui lòng chờ xác nhận."
+                    ),
+                )
+
+            # Case 2: PENDING -> Cancel immediately, restore inventory, and create refund request if paid
             order.status = Order.OrderStatus.CANCELLED
             order.save(update_fields=['status', 'updated_at'])
             _restore_order_inventory(order)
@@ -589,6 +664,10 @@ class OrderStatusUpdateView(generics.GenericAPIView):
             Order.OrderStatus.SHIPPED,
             Order.OrderStatus.CANCELLED,
         ],
+        Order.OrderStatus.CANCEL_REQUESTED: [
+            Order.OrderStatus.CANCELLED,
+            Order.OrderStatus.CONFIRMED,
+        ],
         Order.OrderStatus.SHIPPED: [
             Order.OrderStatus.COMPLETED,
         ],
@@ -630,8 +709,16 @@ class OrderStatusUpdateView(generics.GenericAPIView):
                 )
 
             now = timezone.now()
+            reject_note = str(request.data.get('reject_note') or request.data.get('note') or '').strip()
             order.status = new_status
-            update_fields = ['status', 'tracking_code', 'shipped_at', 'delivered_at', 'expires_at', 'updated_at']
+            update_fields = [
+                'status',
+                'tracking_code',
+                'shipped_at',
+                'delivered_at',
+                'expires_at',
+                'updated_at',
+            ]
             if new_status == Order.OrderStatus.SHIPPED:
                 if not order.shipped_at:
                     order.shipped_at = now
@@ -660,6 +747,19 @@ class OrderStatusUpdateView(generics.GenericAPIView):
 
             order.save(update_fields=update_fields)
 
+            # If Craft Village REJECTS a customer cancel request (CANCEL_REQUESTED -> CONFIRMED):
+            # mark any DRAFT refund as REJECTED
+            if prev_status == Order.OrderStatus.CANCEL_REQUESTED and new_status == Order.OrderStatus.CONFIRMED:
+                Refund.objects.filter(
+                    payment__order=order,
+                    status=Refund.RefundStatus.DRAFT,
+                ).update(
+                    status=Refund.RefundStatus.REJECTED,
+                    admin_note=reject_note or 'Làng nghề từ chối yêu cầu hủy đơn.',
+                    processed_at=now,
+                    updated_at=now,
+                )
+
             created_refund_for_cancel = False
             if (
                 new_status == Order.OrderStatus.CANCELLED
@@ -668,6 +768,7 @@ class OrderStatusUpdateView(generics.GenericAPIView):
                 if prev_status in (
                     Order.OrderStatus.PENDING,
                     Order.OrderStatus.CONFIRMED,
+                    Order.OrderStatus.CANCEL_REQUESTED,
                 ):
                     _restore_order_inventory(order)
                 Payment.objects.filter(
@@ -680,47 +781,97 @@ class OrderStatusUpdateView(generics.GenericAPIView):
                     .first()
                 )
                 if paid_payment:
-                    create_or_update_refund_request(
-                        payment=paid_payment,
-                        requested_by=order.user,
-                        reason='Làng nghề hủy đơn hàng đã thanh toán (hoàn 100%) — chờ hoàn tiền.',
-                        amount_requested=paid_payment.amount,
-                        notify=True,
-                    )
+                    if prev_status == Order.OrderStatus.CANCEL_REQUESTED:
+                        draft_refund = (
+                            Refund.objects.filter(payment=paid_payment, status=Refund.RefundStatus.DRAFT)
+                            .order_by('-created_at')
+                            .first()
+                        )
+                        refund_amount, matched_policy, _, _ = calculate_order_refund_amount(
+                            order, paid_payment.amount
+                        )
+                        create_or_update_refund_request(
+                            payment=paid_payment,
+                            requested_by=order.user,
+                            reason=(
+                                draft_refund.reason
+                                if draft_refund and draft_refund.reason
+                                else 'Làng nghề chấp nhận yêu cầu hủy đơn của khách hàng.'
+                            ),
+                            bank_name=draft_refund.bank_name if draft_refund else '',
+                            bank_account_number=draft_refund.bank_account_number if draft_refund else '',
+                            bank_account_holder=draft_refund.bank_account_holder if draft_refund else '',
+                            amount_requested=refund_amount,
+                            refund_policy=matched_policy,
+                            notify=True,
+                            initial_status=Refund.RefundStatus.REQUESTED,
+                        )
+                    else:
+                        create_or_update_refund_request(
+                            payment=paid_payment,
+                            requested_by=order.user,
+                            reason='Làng nghề hủy đơn hàng đã thanh toán (hoàn 100%) — chờ hoàn tiền.',
+                            amount_requested=paid_payment.amount,
+                            notify=True,
+                        )
                     created_refund_for_cancel = True
 
-            status_messages = {
-                Order.OrderStatus.CONFIRMED: (
-                    f"Đơn hàng {order.order_code} đã xác nhận & đang chuẩn bị",
-                    f"{order.village.village_name if order.village_id else 'Làng nghề'} đã tiếp nhận và đang kiểm tra, đóng gói chống sốc cho tác phẩm của bạn.",
-                ),
-                Order.OrderStatus.SHIPPED: (
-                    f"Đơn hàng {order.order_code} đang được giao",
-                    f"Đơn hàng đã bàn giao đơn vị vận chuyển"
-                    + (f" (Mã vận đơn: {order.tracking_code})." if order.tracking_code else ".")
-                    + " Khi nhận được hàng, hãy bấm \"Đã nhận hàng\" trong Hồ sơ → Đơn hàng.",
-                ),
-                Order.OrderStatus.COMPLETED: (
-                    f"Đơn hàng {order.order_code} đã giao & hoàn tất",
-                    "Cảm ơn bạn đã ủng hộ làng nghề truyền thống Việt Nam! Hãy chia sẻ đánh giá cho tác phẩm nhé.",
-                ),
-                Order.OrderStatus.CANCELLED: (
-                    f"Đơn hàng {order.order_code} đã bị hủy",
-                    "Đơn hàng của bạn đã bị hủy bởi làng nghề/quản trị viên.",
-                ),
-            }
-            if new_status in status_messages and not (
-                new_status == Order.OrderStatus.CANCELLED and created_refund_for_cancel
-            ):
-                t, m = status_messages[new_status]
+            village_label = order.village.village_name if order.village_id else 'Làng nghề'
+            if prev_status == Order.OrderStatus.CANCEL_REQUESTED and new_status == Order.OrderStatus.CONFIRMED:
                 notify_user(
                     order.user,
-                    notification_type=f"ORDER_{new_status}",
-                    title=t,
-                    message=m,
+                    notification_type='ORDER_CANCEL_REJECTED',
+                    title=f"Yêu cầu hủy đơn {order.order_code} không được chấp nhận",
+                    message=(
+                        f"{village_label} đã từ chối yêu cầu hủy đơn {order.order_code} và tiếp tục chuẩn bị giao hàng."
+                        + (f" Ghi chú từ làng nghề: {reject_note}" if reject_note else "")
+                    ),
                     target_type='ORDER',
                     target_id=order.order_id,
                 )
+            elif prev_status == Order.OrderStatus.CANCEL_REQUESTED and new_status == Order.OrderStatus.CANCELLED:
+                if not created_refund_for_cancel:
+                    notify_user(
+                        order.user,
+                        notification_type='ORDER_CANCELLED',
+                        title=f"Làng nghề đã chấp nhận hủy đơn {order.order_code}",
+                        message=f"{village_label} đã chấp nhận yêu cầu hủy đơn hàng {order.order_code} của bạn.",
+                        target_type='ORDER',
+                        target_id=order.order_id,
+                    )
+            else:
+                status_messages = {
+                    Order.OrderStatus.CONFIRMED: (
+                        f"Đơn hàng {order.order_code} đã xác nhận & đang chuẩn bị",
+                        f"{village_label} đã tiếp nhận và đang kiểm tra, đóng gói chống sốc cho tác phẩm của bạn.",
+                    ),
+                    Order.OrderStatus.SHIPPED: (
+                        f"Đơn hàng {order.order_code} đang được giao",
+                        f"Đơn hàng đã bàn giao đơn vị vận chuyển"
+                        + (f" (Mã vận đơn: {order.tracking_code})." if order.tracking_code else ".")
+                        + " Khi nhận được hàng, hãy bấm \"Đã nhận hàng\" trong Hồ sơ → Đơn hàng.",
+                    ),
+                    Order.OrderStatus.COMPLETED: (
+                        f"Đơn hàng {order.order_code} đã giao & hoàn tất",
+                        "Cảm ơn bạn đã ủng hộ làng nghề truyền thống Việt Nam! Hãy chia sẻ đánh giá cho tác phẩm nhé.",
+                    ),
+                    Order.OrderStatus.CANCELLED: (
+                        f"Đơn hàng {order.order_code} đã bị hủy",
+                        "Đơn hàng của bạn đã bị hủy bởi làng nghề/quản trị viên.",
+                    ),
+                }
+                if new_status in status_messages and not (
+                    new_status == Order.OrderStatus.CANCELLED and created_refund_for_cancel
+                ):
+                    t, m = status_messages[new_status]
+                    notify_user(
+                        order.user,
+                        notification_type=f"ORDER_{new_status}",
+                        title=t,
+                        message=m,
+                        target_type='ORDER',
+                        target_id=order.order_id,
+                    )
 
         order = Order.objects.select_related('user', 'village').prefetch_related(*ORDER_PREFETCH).get(pk=pk)
         return api_success(
@@ -819,6 +970,7 @@ class VendorOrderSummaryView(generics.GenericAPIView):
                     'total_items_quantity': 0,
                     'pending_orders': 0,
                     'confirmed_orders': 0,
+                    'cancel_requested_orders': 0,
                     'processing_orders': 0,
                     'shipped_orders': 0,
                     'delivered_orders': 0,
@@ -838,6 +990,7 @@ class VendorOrderSummaryView(generics.GenericAPIView):
         total_orders = base_qs.count()
         pending_orders = base_qs.filter(status=Order.OrderStatus.PENDING).count()
         confirmed_orders = base_qs.filter(status=Order.OrderStatus.CONFIRMED).count()
+        cancel_requested_orders = base_qs.filter(status=Order.OrderStatus.CANCEL_REQUESTED).count()
         shipping_orders = base_qs.filter(status=Order.OrderStatus.SHIPPED).count()
         completed_orders = base_qs.filter(status=Order.OrderStatus.COMPLETED).count()
         cancelled_orders = base_qs.filter(status=Order.OrderStatus.CANCELLED).count()
@@ -871,6 +1024,7 @@ class VendorOrderSummaryView(generics.GenericAPIView):
             'total_items_quantity': total_items_quantity,
             'pending_orders': pending_orders,
             'confirmed_orders': confirmed_orders,
+            'cancel_requested_orders': cancel_requested_orders,
             'processing_orders': 0,
             'shipped_orders': shipping_orders,
             'delivered_orders': 0,

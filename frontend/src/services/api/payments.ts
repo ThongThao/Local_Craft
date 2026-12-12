@@ -61,6 +61,7 @@ export interface RefundDto {
   bank_name: string;
   bank_account_number: string;
   bank_account_holder: string;
+  transfer_proof_url?: string | null;
   admin_note?: string | null;
   status: 'REQUESTED' | 'APPROVED' | 'REJECTED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | string;
   requested_at?: string | null;
@@ -83,6 +84,7 @@ export interface AdminReviewRefundPayload {
   amount_approved?: number | string;
   admin_note?: string;
   provider_refund_id?: string;
+  transfer_proof_url?: string;
 }
 
 export interface VnpayReturnData {

@@ -20,6 +20,7 @@ from .workshop_views import (
     AdminWorkshopDetailModerationView,
     AdminWorkshopListView,
 )
+from .transaction_views import AdminTransactionListView
 
 urlpatterns = [
     path('dashboard/', AdminDashboardView.as_view(), name='admin-dashboard'),
@@ -31,6 +32,7 @@ urlpatterns = [
     path('products/<int:product_id>/', AdminProductDetailModerationView.as_view(), name='admin-products-detail'),
     path('workshops/', AdminWorkshopListView.as_view(), name='admin-workshops-list'),
     path('workshops/<int:workshop_id>/', AdminWorkshopDetailModerationView.as_view(), name='admin-workshops-detail'),
+    path('transactions/', AdminTransactionListView.as_view(), name='admin-transactions-list'),
     path('support-requests/', AdminSupportRequestListView.as_view(), name='admin-support-requests-list'),
     path(
         'support-requests/<int:request_id>/',

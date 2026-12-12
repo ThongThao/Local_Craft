@@ -189,7 +189,160 @@
   color: #92400e;
 }
 
+/* ==========================================================================
+   ORDER STATUS ICON STEPPER BAR (THANH LOGO TRẠNG THÁI)
+   ========================================================================== */
+.od-stepper-card {
+  background: #ffffff;
+  border: 1px solid rgba(230, 216, 197, 0.88);
+  border-radius: 16px;
+  padding: 22px 24px 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 16px rgba(0, 39, 32, 0.035);
+}
+
+.od-stepper-track {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.od-stepper-step {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 8px;
+  min-width: 0;
+}
+
+/* Connecting line to the right of each step except the last */
+.od-stepper-step::after {
+  content: '';
+  position: absolute;
+  top: 23px;
+  left: calc(50% + 28px);
+  right: calc(-50% + 28px);
+  height: 3px;
+  border-radius: 999px;
+  background: #e7dfd1;
+  z-index: 0;
+}
+
+.od-stepper-step:last-child::after {
+  display: none;
+}
+
+.od-stepper-step.done::after {
+  background: #002720;
+}
+
+.od-stepper-step.cancelled::after {
+  background: #fca5a5;
+}
+
+.od-stepper-icon {
+  position: relative;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+
+.od-stepper-step.done .od-stepper-icon {
+  background: #002720;
+  color: #fcf9f3;
+  border: 2px solid #002720;
+  box-shadow: 0 4px 12px rgba(0, 39, 32, 0.16);
+}
+
+.od-stepper-step.active .od-stepper-icon {
+  background: #ffffff;
+  color: #984628;
+  border: 2.5px solid #984628;
+  box-shadow: 0 0 0 5px rgba(152, 70, 40, 0.14);
+}
+
+.od-stepper-step.upcoming .od-stepper-icon {
+  background: #faf7f1;
+  color: #9ca5a1;
+  border: 1.5px solid #dfd6c6;
+}
+
+.od-stepper-step.cancelled .od-stepper-icon {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 2px solid #dc2626;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+.od-stepper-label {
+  margin-top: 10px;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #002720;
+}
+
+.od-stepper-step.upcoming .od-stepper-label {
+  color: #88928e;
+  font-weight: 600;
+}
+
+.od-stepper-step.active .od-stepper-label {
+  color: #984628;
+  font-weight: 800;
+}
+
+.od-stepper-step.cancelled .od-stepper-label {
+  color: #b42318;
+  font-weight: 800;
+}
+
+.od-stepper-sub {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #6b7672;
+  line-height: 1.35;
+}
+
+.od-stepper-step.upcoming .od-stepper-sub {
+  color: #a2aba7;
+}
+
 @media (max-width: 640px) {
+  .od-stepper-card {
+    padding: 16px 12px;
+    overflow-x: auto;
+  }
+
+  .od-stepper-track {
+    min-width: 480px;
+  }
+
+  .od-stepper-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .od-stepper-step::after {
+    top: 20px;
+    left: calc(50% + 24px);
+    right: calc(-50% + 24px);
+  }
+
   .od-item-row {
     flex-wrap: wrap;
   }

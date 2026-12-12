@@ -30,6 +30,8 @@ from apps.reviews.models import Review
 from apps.villages.models import CraftVillage
 # pyrefly: ignore [missing-import]
 from apps.workshops.models import Workshop, WorkshopSession
+# pyrefly: ignore [missing-import]
+from apps.workshops.services import sync_workshop_session_statuses
 
 
 def _serialize_admin_workshop(
@@ -87,10 +89,36 @@ def _serialize_admin_workshop(
         data['artisan_verification_status'] = (
             workshop.artisan.verification_status if workshop.artisan else None
         )
+        data['artisan_bio'] = (workshop.artisan.bio or '') if workshop.artisan else ''
+        data['artisan_experience_years'] = (
+            int(workshop.artisan.experience_years or 0) if workshop.artisan else 0
+        )
         data['takeaway_summary'] = getattr(detail, 'takeaway_summary', None) or ''
         data['included_summary'] = getattr(detail, 'included_summary', None) or ''
         data['participant_eligibility'] = getattr(detail, 'participant_eligibility', None) or ''
         data['gallery_images'] = list(getattr(detail, 'gallery_images', None) or [])
+        data['detail'] = {
+            'workshop_code': getattr(detail, 'workshop_code', None) or '',
+            'experience_badge': getattr(detail, 'experience_badge', None) or '',
+            'heritage_cert_label': getattr(detail, 'heritage_cert_label', None) or '',
+            'price_badge': getattr(detail, 'price_badge', None) or '',
+            'process_subtitle': getattr(detail, 'process_subtitle', None) or '',
+            'agenda_steps': list(getattr(detail, 'agenda_steps', None) or []),
+            'preparation_notes': list(getattr(detail, 'preparation_notes', None) or []),
+            'included_items': list(getattr(detail, 'included_items', None) or []),
+            'artisan_quote': getattr(detail, 'artisan_quote', None) or '',
+            'artisan_lineage': getattr(detail, 'artisan_lineage', None) or '',
+            'artisan_specialty': getattr(detail, 'artisan_specialty', None) or '',
+            'distance_note': getattr(detail, 'distance_note', None) or '',
+            'booking_policy_note': getattr(detail, 'booking_policy_note', None) or '',
+        }
+        data['session_stats'] = {
+            'total': len(sessions),
+            'open': sum(1 for s in sessions if s.status == WorkshopSession.SessionStatus.OPEN),
+            'full': sum(1 for s in sessions if s.status == WorkshopSession.SessionStatus.FULL),
+            'completed': sum(1 for s in sessions if s.status == WorkshopSession.SessionStatus.COMPLETED),
+            'cancelled': sum(1 for s in sessions if s.status == WorkshopSession.SessionStatus.CANCELLED),
+        }
         data['sessions'] = [
             {
                 'session_id': s.session_id,
@@ -105,6 +133,53 @@ def _serialize_admin_workshop(
                 'status': s.status,
             }
             for s in sessions
+        ]
+
+        # Recent bookings + total revenue
+        bookings = list(
+            WorkshopBooking.objects.select_related('user', 'session')
+            .filter(session__workshop_id=workshop.workshop_id)
+            .order_by('-created_at')[:10]
+        )
+        rev_agg = (
+            WorkshopBooking.objects.filter(session__workshop_id=workshop.workshop_id)
+            .exclude(status=WorkshopBooking.BookingStatus.CANCELLED)
+            .aggregate(total=Sum('total_amount'))['total']
+            or 0
+        )
+        data['revenue_total'] = float(rev_agg)
+        data['recent_bookings'] = [
+            {
+                'booking_id': b.booking_id,
+                'booking_code': b.booking_code,
+                'customer_name': b.contact_name or (b.user.full_name if b.user else 'Du khách'),
+                'customer_phone': b.contact_phone or (b.user.phone if b.user else '') or '',
+                'session_start_at': b.session.start_at.isoformat() if b.session and b.session.start_at else None,
+                'participant_count': int(b.participant_count or 0),
+                'total_amount': float(b.total_amount or 0),
+                'status': b.status,
+                'created_at': b.created_at.isoformat() if b.created_at else None,
+            }
+            for b in bookings
+        ]
+
+        recent_reviews = list(
+            Review.objects.select_related('user')
+            .filter(booking__session__workshop_id=workshop.workshop_id)
+            .order_by('-created_at')[:8]
+        )
+        data['recent_reviews'] = [
+            {
+                'review_id': rv.review_id,
+                'user_name': rv.user.full_name if rv.user else 'Du khách',
+                'rating': int(rv.rating or 0),
+                'title': rv.title or '',
+                'content': rv.content or '',
+                'status': rv.status,
+                'reply_content': rv.reply_content or '',
+                'created_at': rv.created_at.isoformat() if rv.created_at else None,
+            }
+            for rv in recent_reviews
         ]
 
     return data
@@ -155,6 +230,9 @@ class AdminWorkshopListView(APIView):
     permission_classes = [IsAuthenticated, IsAdmin]
 
     def get(self, request):
+        from apps.bookings.views import expire_unpaid_bookings
+        expire_unpaid_bookings()
+        sync_workshop_session_statuses()
         all_qs = Workshop.objects.all()
         summary = {
             'total': all_qs.count(),
@@ -261,6 +339,9 @@ class AdminWorkshopDetailModerationView(APIView):
         )
 
     def get(self, request, workshop_id: int):
+        from apps.bookings.views import expire_unpaid_bookings
+        expire_unpaid_bookings()
+        sync_workshop_session_statuses(workshop_id=workshop_id)
         workshop = self._get_workshop(workshop_id)
         if not workshop:
             return api_error(message='Không tìm thấy workshop.', status_code=404)

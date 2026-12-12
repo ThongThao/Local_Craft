@@ -76,6 +76,7 @@ class Order(models.Model):
     class OrderStatus(models.TextChoices):
         PENDING = 'PENDING', 'Chờ xử lý'
         CONFIRMED = 'CONFIRMED', 'Đã xác nhận & Đang chuẩn bị'
+        CANCEL_REQUESTED = 'CANCEL_REQUESTED', 'Chờ xác nhận hủy'
         SHIPPED = 'SHIPPED', 'Đang giao hàng'
         COMPLETED = 'COMPLETED', 'Đã hoàn tất'
         CANCELLED = 'CANCELLED', 'Đã hủy'

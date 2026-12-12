@@ -1,19 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AdminProductDetailDto,
   AdminProductDto,
-  AdminProductModerationAction,
   AdminProductStatusCode,
   AdminProductsSummaryDto,
   adminApi,
 } from '@/services/api';
+import AdminProductDetailScreen from './AdminProductDetailScreen';
 
 interface AdminProductsScreenProps {
   onDataChanged: () => void;
   onShowToast: (msg: string) => void;
 }
 
-type MainTab = 'queue' | 'live' | 'all';
+type MainTab = 'all' | 'queue' | 'live';
 type QueueSubFilter = 'PENDING' | 'REJECTED' | 'QUEUE';
 type LiveSubFilter = 'LIVE' | 'APPROVED' | 'HIDDEN';
 type SortKey = 'newest' | 'oldest' | 'price_desc' | 'price_asc' | 'name_asc';
@@ -30,13 +29,6 @@ interface VillageProductGroup {
   hiddenCount: number;
 }
 
-const getVillageInitials = (name?: string | null): string => {
-  const parts = (name || 'L').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'L';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-};
-
 const STATUS_META: Record<AdminProductStatusCode, { label: string; cls: string }> = {
   PENDING: { label: 'Chờ duyệt', cls: 'pending' },
   APPROVED: { label: 'Đang hiển thị', cls: 'approved' },
@@ -44,13 +36,6 @@ const STATUS_META: Record<AdminProductStatusCode, { label: string; cls: string }
   HIDDEN: { label: 'Đang tạm ẩn', cls: 'hidden' },
   DRAFT: { label: 'Bản nháp', cls: 'draft' },
 };
-
-const QUICK_REJECTION_REASONS = [
-  'Hình ảnh sản phẩm mờ, thiếu sáng hoặc chưa rõ chi tiết thủ công.',
-  'Mô tả chưa nêu rõ chất liệu, kích thước và quy trình chế tác.',
-  'Giá bán hoặc thông tin biến thể/tồn kho chưa nhất quán.',
-  'Nội dung hoặc hình ảnh không phù hợp tiêu chuẩn di sản LocalCraft.',
-];
 
 const formatVND = (val?: number | null): string =>
   `${Math.round(Number(val || 0)).toLocaleString('vi-VN')} ₫`;
@@ -64,6 +49,13 @@ const formatDateVN = (iso?: string | null): string => {
     month: '2-digit',
     year: 'numeric',
   });
+};
+
+const getVillageInitials = (name?: string | null): string => {
+  const parts = (name || 'L').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'L';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
 export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
@@ -97,15 +89,8 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
   const [ordering, setOrdering] = useState<SortKey>('newest');
   const [collapsedVillages, setCollapsedVillages] = useState<Record<number, boolean>>({});
 
-  // Inspection & Moderation Modal state
-  const [inspectingId, setInspectingId] = useState<number | null>(null);
-  const [detailData, setDetailData] = useState<AdminProductDetailDto | null>(null);
-  const [isLoadingDetail, setIsLoadingDetail] = useState<boolean>(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
-  const [activeGalleryUrl, setActiveGalleryUrl] = useState<string | null>(null);
-  const [moderationNote, setModerationNote] = useState<string>('');
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [isSubmittingAction, setIsSubmittingAction] = useState<boolean>(false);
+  // Full-page Product Detail view
+  const [viewingProductId, setViewingProductId] = useState<number | null>(null);
   const [quickActionId, setQuickActionId] = useState<number | null>(null);
 
   const latestListReqRef = useRef<number>(0);
@@ -156,85 +141,6 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
     fetchProducts();
   }, [fetchProducts]);
 
-  // Open detail modal & fetch full backend data
-  const openInspectionModal = useCallback(async (productId: number) => {
-    setInspectingId(productId);
-    setDetailData(null);
-    setDetailError(null);
-    setActionError(null);
-    setModerationNote('');
-    setIsLoadingDetail(true);
-    try {
-      const res = await adminApi.getProductDetail(productId);
-      if (res.success && res.data) {
-        setDetailData(res.data);
-        setModerationNote(res.data.moderation_note || '');
-        const firstImg =
-          res.data.cover_image_url || res.data.images?.[0]?.image_url || null;
-        setActiveGalleryUrl(firstImg);
-      } else {
-        setDetailError(res.message || 'Không thể tải chi tiết sản phẩm.');
-      }
-    } catch (err: any) {
-      setDetailError(err?.message || 'Lỗi kết nối khi tải chi tiết sản phẩm.');
-    } finally {
-      setIsLoadingDetail(false);
-    }
-  }, []);
-
-  const closeInspectionModal = useCallback(() => {
-    if (isSubmittingAction) return;
-    setInspectingId(null);
-    setDetailData(null);
-    setDetailError(null);
-    setActionError(null);
-    setModerationNote('');
-    setActiveGalleryUrl(null);
-  }, [isSubmittingAction]);
-
-  // ESC closes inspection modal
-  useEffect(() => {
-    if (inspectingId === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeInspectionModal();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [inspectingId, closeInspectionModal]);
-
-  // Execute explicit moderation action inside modal
-  const handleModerationAction = async (
-    productId: number,
-    action: AdminProductModerationAction,
-    noteOverride?: string
-  ) => {
-    const noteToSend = (noteOverride !== undefined ? noteOverride : moderationNote).trim();
-    if (action === 'REJECT' && noteToSend.length < 5) {
-      setActionError('Vui lòng nhập lý do từ chối cụ thể (tối thiểu 5 ký tự) để làng nghề biết cần chỉnh sửa gì.');
-      return;
-    }
-
-    setActionError(null);
-    setIsSubmittingAction(true);
-    try {
-      const res = await adminApi.moderateProduct(productId, action, noteToSend || undefined);
-      if (res.success && res.data) {
-        setDetailData(res.data);
-        onShowToast(res.message || 'Đã cập nhật trạng thái kiểm duyệt sản phẩm.');
-        fetchProducts();
-        onDataChanged();
-        closeInspectionModal();
-      } else {
-        setActionError(res.message || 'Không thể cập nhật trạng thái kiểm duyệt.');
-      }
-    } catch (err: any) {
-      setActionError(err?.message || 'Đã xảy ra lỗi khi cập nhật trạng thái kiểm duyệt.');
-    } finally {
-      setIsSubmittingAction(false);
-    }
-  };
-
-  // Quick one-click safe action from table row (APPROVE / HIDE / UNHIDE)
   const handleQuickRowAction = async (
     product: AdminProductDto,
     action: 'APPROVE' | 'HIDE' | 'UNHIDE'
@@ -332,17 +238,19 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
     setOrdering('newest');
   };
 
-  const galleryImages = useMemo(() => {
-    if (!detailData) return [];
-    const urls: string[] = [];
-    if (detailData.cover_image_url) urls.push(detailData.cover_image_url);
-    for (const img of detailData.images || []) {
-      if (img.image_url && !urls.includes(img.image_url)) {
-        urls.push(img.image_url);
-      }
-    }
-    return urls;
-  }, [detailData]);
+  if (viewingProductId !== null) {
+    return (
+      <AdminProductDetailScreen
+        productId={viewingProductId}
+        onBack={() => setViewingProductId(null)}
+        onDataChanged={() => {
+          fetchProducts();
+          onDataChanged();
+        }}
+        onShowToast={onShowToast}
+      />
+    );
+  }
 
   return (
     <div className="adm-prd-page">
@@ -445,9 +353,8 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
         </button>
       </section>
 
-      {/* 2. Main Table & Filter Surface */}
+      {/* 2. Main Village-Grouped Surface */}
       <section className="adm-prd-panel">
-        {/* Top Mode Tabs */}
         <div className="adm-prd-tabs-header">
           <div className="adm-prd-mode-tabs" role="tablist">
             <button
@@ -455,9 +362,7 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
               role="tab"
               aria-selected={activeTab === 'all'}
               className={`adm-prd-mode-tab ${activeTab === 'all' ? 'active' : ''}`}
-              onClick={() => {
-                setActiveTab('all');
-              }}
+              onClick={() => setActiveTab('all')}
             >
               <span>Tất cả tác phẩm</span>
               <span className="adm-prd-tab-badge">{summary.total}</span>
@@ -468,9 +373,7 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
               role="tab"
               aria-selected={activeTab === 'queue'}
               className={`adm-prd-mode-tab ${activeTab === 'queue' ? 'active' : ''}`}
-              onClick={() => {
-                setActiveTab('queue');
-              }}
+              onClick={() => setActiveTab('queue')}
             >
               <span>Hàng chờ kiểm duyệt</span>
               <span className={`adm-prd-tab-badge ${summary.pending > 0 ? 'urgent' : ''}`}>
@@ -483,9 +386,7 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
               role="tab"
               aria-selected={activeTab === 'live'}
               className={`adm-prd-mode-tab ${activeTab === 'live' ? 'active' : ''}`}
-              onClick={() => {
-                setActiveTab('live');
-              }}
+              onClick={() => setActiveTab('live')}
             >
               <span>Danh mục công khai</span>
               <span className="adm-prd-tab-badge">{liveTotalCount}</span>
@@ -494,11 +395,7 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {villageGroups.length > 1 && (
-              <button
-                type="button"
-                className="adm-prd-btn hide"
-                onClick={toggleAllGroups}
-              >
+              <button type="button" className="adm-prd-btn hide" onClick={toggleAllGroups}>
                 {allCollapsed ? 'Mở rộng tất cả làng' : 'Thu gọn tất cả làng'}
               </button>
             )}
@@ -522,27 +419,21 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
                   <button
                     type="button"
                     className={`adm-prd-pill ${queueFilter === 'PENDING' ? 'active' : ''}`}
-                    onClick={() => {
-                      setQueueFilter('PENDING');
-                    }}
+                    onClick={() => setQueueFilter('PENDING')}
                   >
                     Chờ duyệt ({summary.pending})
                   </button>
                   <button
                     type="button"
                     className={`adm-prd-pill ${queueFilter === 'REJECTED' ? 'active' : ''}`}
-                    onClick={() => {
-                      setQueueFilter('REJECTED');
-                    }}
+                    onClick={() => setQueueFilter('REJECTED')}
                   >
                     Đã từ chối ({summary.rejected})
                   </button>
                   <button
                     type="button"
                     className={`adm-prd-pill ${queueFilter === 'QUEUE' ? 'active' : ''}`}
-                    onClick={() => {
-                      setQueueFilter('QUEUE');
-                    }}
+                    onClick={() => setQueueFilter('QUEUE')}
                   >
                     Tất cả hàng chờ ({queueTotalCount})
                   </button>
@@ -552,27 +443,21 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
                   <button
                     type="button"
                     className={`adm-prd-pill ${liveFilter === 'LIVE' ? 'active' : ''}`}
-                    onClick={() => {
-                      setLiveFilter('LIVE');
-                    }}
+                    onClick={() => setLiveFilter('LIVE')}
                   >
                     Tất cả ({liveTotalCount})
                   </button>
                   <button
                     type="button"
                     className={`adm-prd-pill ${liveFilter === 'APPROVED' ? 'active' : ''}`}
-                    onClick={() => {
-                      setLiveFilter('APPROVED');
-                    }}
+                    onClick={() => setLiveFilter('APPROVED')}
                   >
                     Đang hiển thị ({summary.approved})
                   </button>
                   <button
                     type="button"
                     className={`adm-prd-pill ${liveFilter === 'HIDDEN' ? 'active' : ''}`}
-                    onClick={() => {
-                      setLiveFilter('HIDDEN');
-                    }}
+                    onClick={() => setLiveFilter('HIDDEN')}
                   >
                     Đang tạm ẩn ({summary.hidden})
                   </button>
@@ -657,7 +542,7 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
           )}
         </div>
 
-        {/* Table Content */}
+        {/* Grouped Content */}
         {loadError ? (
           <div className="adm-prd-empty">
             <p style={{ color: '#b42318', fontWeight: 700, marginBottom: 10 }}>{loadError}</p>
@@ -754,8 +639,8 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
                         <thead>
                           <tr>
                             <th>Tác phẩm thủ công</th>
-                            <th>Nghệ nhân & Danh mục</th>
-                            <th>Giá & Tồn kho</th>
+                            <th>Nghệ nhân &amp; Danh mục</th>
+                            <th>Giá &amp; Tồn kho</th>
                             <th>Trạng thái</th>
                             <th>Ngày gửi</th>
                             <th style={{ textAlign: 'right' }}>Thao tác kiểm duyệt</th>
@@ -773,7 +658,11 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
                             return (
                               <tr key={p.product_id}>
                                 <td>
-                                  <div className="adm-prd-item-cell">
+                                  <div
+                                    className="adm-prd-item-cell"
+                                    style={{ cursor: 'pointer' }}
+                                    onClick={() => setViewingProductId(p.product_id)}
+                                  >
                                     <div className="adm-prd-thumb">
                                       {p.cover_image_url && !failedImgs[p.product_id] ? (
                                         <img
@@ -835,9 +724,9 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
                                     <button
                                       type="button"
                                       className="adm-prd-btn inspect"
-                                      onClick={() => openInspectionModal(p.product_id)}
+                                      onClick={() => setViewingProductId(p.product_id)}
                                     >
-                                      {p.status === 'PENDING' ? 'Xem & Duyệt' : 'Chi tiết'}
+                                      {p.status === 'PENDING' ? 'Xem & Duyệt' : 'Xem chi tiết'}
                                     </button>
 
                                     {p.status === 'PENDING' && (
@@ -859,7 +748,7 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
                                           type="button"
                                           className="adm-prd-btn reject"
                                           disabled={isBusy}
-                                          onClick={() => openInspectionModal(p.product_id)}
+                                          onClick={() => setViewingProductId(p.product_id)}
                                         >
                                           Từ chối
                                         </button>
@@ -902,284 +791,6 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
           </div>
         )}
       </section>
-
-      {/* 3. Full Product Inspection & Moderation Modal */}
-      {inspectingId !== null && (
-        <div
-          className="adm-prd-modal-overlay"
-          onClick={closeInspectionModal}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Kiểm duyệt chi tiết tác phẩm"
-        >
-          <div className="adm-prd-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="adm-prd-modal-header">
-              <div>
-                <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.08em', color: '#984628' }}>
-                  KIỂM DUYỆT TÁC PHẨM THỦ CÔNG #{inspectingId}
-                </div>
-                <h3 style={{ margin: '4px 0 0', fontSize: 18, fontWeight: 800, color: '#002720' }}>
-                  {detailData?.product_name || 'Đang tải thông tin tác phẩm...'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="adm-prd-btn hide"
-                onClick={closeInspectionModal}
-                disabled={isSubmittingAction}
-              >
-                Đóng (ESC)
-              </button>
-            </div>
-
-            {isLoadingDetail ? (
-              <div className="adm-prd-empty">Đang tải toàn bộ ảnh, mô tả và biến thể từ hệ thống...</div>
-            ) : detailError || !detailData ? (
-              <div className="adm-prd-empty">
-                <p style={{ color: '#b42318', fontWeight: 700 }}>
-                  {detailError || 'Không thể tải chi tiết sản phẩm.'}
-                </p>
-              </div>
-            ) : (
-              <div className="adm-prd-modal-body">
-                {/* Left Column: Gallery + Description + Origin */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  <div>
-                    <div className="adm-prd-gallery-main">
-                      {activeGalleryUrl ? (
-                        <img src={activeGalleryUrl} alt={detailData.product_name} />
-                      ) : (
-                        <span style={{ color: '#8c9692', fontWeight: 600 }}>Sản phẩm chưa có hình ảnh</span>
-                      )}
-                    </div>
-                    {galleryImages.length > 1 && (
-                      <div className="adm-prd-gallery-thumbs">
-                        {galleryImages.map((url, i) => (
-                          <button
-                            key={url}
-                            type="button"
-                            className={`adm-prd-gallery-thumb ${activeGalleryUrl === url ? 'active' : ''}`}
-                            onClick={() => setActiveGalleryUrl(url)}
-                          >
-                            <img src={url} alt={`Ảnh ${i + 1}`} />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="adm-prd-info-card">
-                    <div style={{ fontSize: 12, fontWeight: 800, color: '#6b7672', marginBottom: 8 }}>
-                      NGUỒN GỐC CHẾ TÁC
-                    </div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#002720' }}>
-                      {detailData.village_name}
-                      {detailData.village_province ? ` · ${detailData.village_province}` : ''}
-                    </div>
-                    <div style={{ fontSize: 13, color: '#525f5b', marginTop: 4 }}>
-                      Nghệ nhân: <strong>{detailData.artisan_name || 'Chưa gán'}</strong>
-                    </div>
-                    <div style={{ fontSize: 13, color: '#525f5b', marginTop: 4 }}>
-                      Danh mục: <strong>{detailData.category_name}</strong> · Giá gốc:{' '}
-                      <strong style={{ color: '#984628' }}>{formatVND(detailData.base_price)}</strong>
-                    </div>
-                  </div>
-
-                  <div className="adm-prd-info-card">
-                    <div style={{ fontSize: 12, fontWeight: 800, color: '#6b7672', marginBottom: 6 }}>
-                      MÔ TẢ CHI TIẾT TÁC PHẨM
-                    </div>
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: 13.5,
-                        lineHeight: 1.6,
-                        color: '#2c3834',
-                        whiteSpace: 'pre-line',
-                      }}
-                    >
-                      {detailData.description || 'Chưa có mô tả chi tiết.'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Column: Status, Variants Table, Moderation Decision */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  <div
-                    className="adm-prd-info-card"
-                    style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}
-                  >
-                    <div>
-                      <div style={{ fontSize: 11.5, fontWeight: 700, color: '#6b7672' }}>TRẠNG THÁI HIỆN TẠI</div>
-                      <div style={{ marginTop: 6 }}>
-                        <span className={`adm-prd-status-pill ${STATUS_META[detailData.status]?.cls || 'draft'}`}>
-                          <span className="dot" />
-                          {STATUS_META[detailData.status]?.label || detailData.status}
-                        </span>
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right', fontSize: 12.5, color: '#5c6763' }}>
-                      <div>Ngày tạo: {formatDateVN(detailData.created_at)}</div>
-                      <div>Đã bán: <strong>{detailData.sold_count}</strong> · Đánh giá: <strong>{detailData.reviews_count > 0 ? `${detailData.average_rating} ★ (${detailData.reviews_count})` : 'Chưa có'}</strong></div>
-                    </div>
-                  </div>
-
-                  {detailData.village_status !== 'ACTIVE' && (
-                    <div
-                      style={{
-                        padding: '12px 14px',
-                        borderRadius: 12,
-                        background: '#fff7ed',
-                        border: '1px solid #fed7aa',
-                        color: '#9a3412',
-                        fontSize: 13,
-                        fontWeight: 600,
-                      }}
-                    >
-                      ⚠ Làng nghề "{detailData.village_name}" hiện đang ở trạng thái{' '}
-                      <strong>{detailData.village_status}</strong>. Chỉ có thể phê duyệt hiển thị công khai khi làng nghề đang hoạt động (ACTIVE).
-                    </div>
-                  )}
-
-                  {/* Variants & Stock */}
-                  <div className="adm-prd-info-card" style={{ padding: 0, overflow: 'hidden' }}>
-                    <div style={{ padding: '12px 16px', borderBottom: '1px solid #ece5d8', fontSize: 12, fontWeight: 800, color: '#6b7672' }}>
-                      BIẾN THỂ & TỒN KHO ({detailData.variants?.length || 0})
-                    </div>
-                    {!detailData.variants || detailData.variants.length === 0 ? (
-                      <div style={{ padding: 16, fontSize: 13, color: '#6b7672' }}>
-                        Chưa có biến thể nào được cấu hình cho sản phẩm này.
-                      </div>
-                    ) : (
-                      <div style={{ overflowX: 'auto' }}>
-                        <table className="adm-prd-table" style={{ minWidth: 460 }}>
-                          <thead>
-                            <tr>
-                              <th>SKU / Biến thể</th>
-                              <th>Thuộc tính</th>
-                              <th>Giá bán</th>
-                              <th>Tồn khả dụng</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {detailData.variants.map((v) => (
-                              <tr key={v.variant_id}>
-                                <td>
-                                  <div style={{ fontWeight: 700, color: '#002720' }}>{v.variant_name}</div>
-                                  <div style={{ fontSize: 11.5, color: '#6b7672' }}>{v.sku}</div>
-                                </td>
-                                <td style={{ fontSize: 12.5, color: '#525f5b' }}>
-                                  {[v.color, v.size].filter(Boolean).join(' · ') || 'Tiêu chuẩn'}
-                                </td>
-                                <td style={{ fontWeight: 700, color: '#984628' }}>{formatVND(v.price)}</td>
-                                <td>
-                                  <strong>{v.available_quantity}</strong> / {v.stock_quantity}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Moderation Decision Box */}
-                  {detailData.status !== 'DRAFT' && (
-                    <div className="adm-prd-decision-box">
-                      <div>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: '#002720' }}>
-                          Quyết định kiểm duyệt của Quản trị viên
-                        </div>
-                        <div style={{ fontSize: 12.5, color: '#64706c', marginTop: 2 }}>
-                          Ghi chú kiểm duyệt sẽ được gửi trực tiếp trong thông báo tới Làng nghề (bắt buộc khi Từ chối).
-                        </div>
-                      </div>
-
-                      <div className="adm-prd-reason-chips">
-                        {QUICK_REJECTION_REASONS.map((preset) => (
-                          <button
-                            key={preset}
-                            type="button"
-                            className="adm-prd-reason-chip"
-                            onClick={() => {
-                              setModerationNote(preset);
-                              setActionError(null);
-                            }}
-                          >
-                            + {preset}
-                          </button>
-                        ))}
-                      </div>
-
-                      <textarea
-                        className="adm-prd-note-textarea"
-                        placeholder="Nhập ghi chú kiểm duyệt hoặc lý do từ chối cụ thể..."
-                        value={moderationNote}
-                        onChange={(e) => {
-                          setModerationNote(e.target.value);
-                          if (actionError) setActionError(null);
-                        }}
-                      />
-
-                      {actionError && (
-                        <div style={{ fontSize: 12.5, fontWeight: 700, color: '#b42318' }}>
-                          {actionError}
-                        </div>
-                      )}
-
-                      <div className="adm-prd-decision-actions">
-                        {(detailData.status === 'PENDING' || detailData.status === 'APPROVED') && (
-                          <button
-                            type="button"
-                            className="adm-prd-btn reject"
-                            disabled={isSubmittingAction}
-                            onClick={() => handleModerationAction(detailData.product_id, 'REJECT')}
-                          >
-                            {isSubmittingAction ? 'Đang xử lý...' : 'Từ chối & Gửi ghi chú'}
-                          </button>
-                        )}
-
-                        {detailData.status === 'APPROVED' && (
-                          <button
-                            type="button"
-                            className="adm-prd-btn hide"
-                            disabled={isSubmittingAction}
-                            onClick={() => handleModerationAction(detailData.product_id, 'HIDE')}
-                          >
-                            {isSubmittingAction ? 'Đang xử lý...' : 'Tạm ẩn khỏi sàn'}
-                          </button>
-                        )}
-
-                        {detailData.status === 'HIDDEN' && (
-                          <button
-                            type="button"
-                            className="adm-prd-btn approve"
-                            disabled={isSubmittingAction || detailData.village_status !== 'ACTIVE'}
-                            onClick={() => handleModerationAction(detailData.product_id, 'UNHIDE')}
-                          >
-                            {isSubmittingAction ? 'Đang xử lý...' : 'Khôi phục hiển thị công khai'}
-                          </button>
-                        )}
-
-                        {(detailData.status === 'PENDING' || detailData.status === 'REJECTED') && (
-                          <button
-                            type="button"
-                            className="adm-prd-btn approve"
-                            disabled={isSubmittingAction || detailData.village_status !== 'ACTIVE'}
-                            onClick={() => handleModerationAction(detailData.product_id, 'APPROVE')}
-                          >
-                            {isSubmittingAction ? 'Đang xử lý...' : 'Phê duyệt hiển thị công khai'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

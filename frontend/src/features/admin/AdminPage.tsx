@@ -16,6 +16,7 @@ import AdminSupportScreen from './AdminSupportScreen';
 import AdminVillagesScreen from './AdminVillagesScreen';
 import AdminProductsScreen from './AdminProductsScreen';
 import AdminWorkshopsScreen from './AdminWorkshopsScreen';
+import AdminTransactionsScreen from './AdminTransactionsScreen';
 import pavilionEmblem from '@/assets/Logo/LocalCraft Pavilion Emblem.png';
 import { AdminSectionKey } from './types';
 
@@ -273,6 +274,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             />
           ) : activeSection === 'workshops' ? (
             <AdminWorkshopsScreen
+              onDataChanged={() => fetchDashboard(activeRange)}
+              onShowToast={showToast}
+            />
+          ) : activeSection === 'transactions' ? (
+            <AdminTransactionsScreen
               onDataChanged={() => fetchDashboard(activeRange)}
               onShowToast={showToast}
             />

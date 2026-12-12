@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AdminProductModerationAction,
-  AdminWorkshopDetailDto,
   AdminWorkshopDto,
   AdminWorkshopStatusCode,
   AdminWorkshopsSummaryDto,
   adminApi,
 } from '@/services/api';
+import AdminWorkshopDetailScreen from './AdminWorkshopDetailScreen';
 
 interface AdminWorkshopsScreenProps {
   onDataChanged: () => void;
@@ -38,20 +37,6 @@ const STATUS_META: Record<AdminWorkshopStatusCode, { label: string; cls: string 
   DRAFT: { label: 'Bản nháp', cls: 'draft' },
 };
 
-const SESSION_STATUS_LABEL: Record<string, { label: string; color: string; bg: string }> = {
-  OPEN: { label: 'Mở đăng ký', color: '#0f6b47', bg: '#e7f6ef' },
-  FULL: { label: 'Đã kín chỗ', color: '#9a3412', bg: '#fff7ed' },
-  COMPLETED: { label: 'Đã kết thúc', color: '#4b5653', bg: '#f1f3f2' },
-  CANCELLED: { label: 'Đã hủy', color: '#b42318', bg: '#feecec' },
-};
-
-const QUICK_REJECTION_REASONS = [
-  'Ảnh bìa workshop mờ, chưa thể hiện rõ không gian trải nghiệm thực tế.',
-  'Mô tả chương trình trải nghiệm, thời lượng và sản phẩm mang về chưa rõ ràng.',
-  'Địa điểm tổ chức hoặc giá vé/người chưa hợp lý, cần bổ sung chi tiết.',
-  'Nội dung workshop chưa phù hợp tiêu chuẩn trải nghiệm di sản LocalCraft.',
-];
-
 const formatVND = (val?: number | null): string =>
   `${Math.round(Number(val || 0)).toLocaleString('vi-VN')} ₫`;
 
@@ -63,19 +48,6 @@ const formatDateVN = (iso?: string | null): string => {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
-  });
-};
-
-const formatDateTimeVN = (iso?: string | null): string => {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
   });
 };
 
@@ -126,15 +98,8 @@ export const AdminWorkshopsScreen: React.FC<AdminWorkshopsScreenProps> = ({
   const [ordering, setOrdering] = useState<SortKey>('newest');
   const [collapsedVillages, setCollapsedVillages] = useState<Record<number, boolean>>({});
 
-  // Inspection & Moderation Modal state
-  const [inspectingId, setInspectingId] = useState<number | null>(null);
-  const [detailData, setDetailData] = useState<AdminWorkshopDetailDto | null>(null);
-  const [isLoadingDetail, setIsLoadingDetail] = useState<boolean>(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
-  const [activeGalleryUrl, setActiveGalleryUrl] = useState<string | null>(null);
-  const [moderationNote, setModerationNote] = useState<string>('');
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [isSubmittingAction, setIsSubmittingAction] = useState<boolean>(false);
+  // Full-page Workshop Detail view
+  const [viewingWorkshopId, setViewingWorkshopId] = useState<number | null>(null);
   const [quickActionId, setQuickActionId] = useState<number | null>(null);
 
   const latestListReqRef = useRef<number>(0);
@@ -184,80 +149,6 @@ export const AdminWorkshopsScreen: React.FC<AdminWorkshopsScreenProps> = ({
   useEffect(() => {
     fetchWorkshops();
   }, [fetchWorkshops]);
-
-  // Open detail modal & fetch full backend data
-  const openInspectionModal = useCallback(async (workshopId: number) => {
-    setInspectingId(workshopId);
-    setDetailData(null);
-    setDetailError(null);
-    setActionError(null);
-    setModerationNote('');
-    setIsLoadingDetail(true);
-    try {
-      const res = await adminApi.getWorkshopDetail(workshopId);
-      if (res.success && res.data) {
-        setDetailData(res.data);
-        const firstImg =
-          res.data.cover_image_url || res.data.gallery_images?.[0] || null;
-        setActiveGalleryUrl(firstImg);
-      } else {
-        setDetailError(res.message || 'Không thể tải chi tiết workshop.');
-      }
-    } catch (err: any) {
-      setDetailError(err?.message || 'Lỗi kết nối khi tải chi tiết workshop.');
-    } finally {
-      setIsLoadingDetail(false);
-    }
-  }, []);
-
-  const closeInspectionModal = useCallback(() => {
-    if (isSubmittingAction) return;
-    setInspectingId(null);
-    setDetailData(null);
-    setDetailError(null);
-    setActionError(null);
-    setModerationNote('');
-    setActiveGalleryUrl(null);
-  }, [isSubmittingAction]);
-
-  useEffect(() => {
-    if (inspectingId === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeInspectionModal();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [inspectingId, closeInspectionModal]);
-
-  const handleModerationAction = async (
-    workshopId: number,
-    action: AdminProductModerationAction
-  ) => {
-    const noteToSend = moderationNote.trim();
-    if (action === 'REJECT' && noteToSend.length < 5) {
-      setActionError('Vui lòng nhập lý do từ chối cụ thể (tối thiểu 5 ký tự) để làng nghề chỉnh sửa.');
-      return;
-    }
-
-    setActionError(null);
-    setIsSubmittingAction(true);
-    try {
-      const res = await adminApi.moderateWorkshop(workshopId, action, noteToSend || undefined);
-      if (res.success && res.data) {
-        setDetailData(res.data);
-        onShowToast(res.message || 'Đã cập nhật trạng thái kiểm duyệt workshop.');
-        fetchWorkshops();
-        onDataChanged();
-        closeInspectionModal();
-      } else {
-        setActionError(res.message || 'Không thể cập nhật trạng thái kiểm duyệt.');
-      }
-    } catch (err: any) {
-      setActionError(err?.message || 'Đã xảy ra lỗi khi cập nhật trạng thái kiểm duyệt.');
-    } finally {
-      setIsSubmittingAction(false);
-    }
-  };
 
   const handleQuickRowAction = async (
     workshop: AdminWorkshopDto,
@@ -356,15 +247,19 @@ export const AdminWorkshopsScreen: React.FC<AdminWorkshopsScreenProps> = ({
     setOrdering('newest');
   };
 
-  const galleryImages = useMemo(() => {
-    if (!detailData) return [];
-    const urls: string[] = [];
-    if (detailData.cover_image_url) urls.push(detailData.cover_image_url);
-    for (const url of detailData.gallery_images || []) {
-      if (url && !urls.includes(url)) urls.push(url);
-    }
-    return urls;
-  }, [detailData]);
+  if (viewingWorkshopId !== null) {
+    return (
+      <AdminWorkshopDetailScreen
+        workshopId={viewingWorkshopId}
+        onBack={() => setViewingWorkshopId(null)}
+        onDataChanged={() => {
+          fetchWorkshops();
+          onDataChanged();
+        }}
+        onShowToast={onShowToast}
+      />
+    );
+  }
 
   return (
     <div className="adm-prd-page">
@@ -509,11 +404,7 @@ export const AdminWorkshopsScreen: React.FC<AdminWorkshopsScreenProps> = ({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {villageGroups.length > 1 && (
-              <button
-                type="button"
-                className="adm-prd-btn hide"
-                onClick={toggleAllGroups}
-              >
+              <button type="button" className="adm-prd-btn hide" onClick={toggleAllGroups}>
                 {allCollapsed ? 'Mở rộng tất cả làng' : 'Thu gọn tất cả làng'}
               </button>
             )}
@@ -757,8 +648,8 @@ export const AdminWorkshopsScreen: React.FC<AdminWorkshopsScreenProps> = ({
                         <thead>
                           <tr>
                             <th>Workshop trải nghiệm</th>
-                            <th>Nghệ nhân & Thời lượng</th>
-                            <th>Giá vé & Lịch buổi</th>
+                            <th>Nghệ nhân &amp; Thời lượng</th>
+                            <th>Giá vé &amp; Lịch buổi</th>
                             <th>Trạng thái</th>
                             <th>Ngày tạo</th>
                             <th style={{ textAlign: 'right' }}>Thao tác kiểm duyệt</th>
@@ -772,7 +663,11 @@ export const AdminWorkshopsScreen: React.FC<AdminWorkshopsScreenProps> = ({
                             return (
                               <tr key={w.workshop_id}>
                                 <td>
-                                  <div className="adm-prd-item-cell">
+                                  <div
+                                    className="adm-prd-item-cell"
+                                    style={{ cursor: 'pointer' }}
+                                    onClick={() => setViewingWorkshopId(w.workshop_id)}
+                                  >
                                     <div className="adm-prd-thumb">
                                       {w.cover_image_url && !failedImgs[w.workshop_id] ? (
                                         <img
@@ -833,9 +728,9 @@ export const AdminWorkshopsScreen: React.FC<AdminWorkshopsScreenProps> = ({
                                     <button
                                       type="button"
                                       className="adm-prd-btn inspect"
-                                      onClick={() => openInspectionModal(w.workshop_id)}
+                                      onClick={() => setViewingWorkshopId(w.workshop_id)}
                                     >
-                                      {w.status === 'PENDING' ? 'Xem & Duyệt' : 'Chi tiết'}
+                                      {w.status === 'PENDING' ? 'Xem & Duyệt' : 'Xem chi tiết'}
                                     </button>
 
                                     {w.status === 'PENDING' && (
@@ -857,7 +752,7 @@ export const AdminWorkshopsScreen: React.FC<AdminWorkshopsScreenProps> = ({
                                           type="button"
                                           className="adm-prd-btn reject"
                                           disabled={isBusy}
-                                          onClick={() => openInspectionModal(w.workshop_id)}
+                                          onClick={() => setViewingWorkshopId(w.workshop_id)}
                                         >
                                           Từ chối
                                         </button>
@@ -900,324 +795,6 @@ export const AdminWorkshopsScreen: React.FC<AdminWorkshopsScreenProps> = ({
           </div>
         )}
       </section>
-
-      {/* 3. Full Workshop Inspection & Moderation Modal */}
-      {inspectingId !== null && (
-        <div
-          className="adm-prd-modal-overlay"
-          onClick={closeInspectionModal}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Kiểm duyệt chi tiết workshop"
-        >
-          <div className="adm-prd-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="adm-prd-modal-header">
-              <div>
-                <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.08em', color: '#984628' }}>
-                  KIỂM DUYỆT WORKSHOP TRẢI NGHIỆM #{inspectingId}
-                </div>
-                <h3 style={{ margin: '4px 0 0', fontSize: 18, fontWeight: 800, color: '#002720' }}>
-                  {detailData?.workshop_name || 'Đang tải thông tin workshop...'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="adm-prd-btn hide"
-                onClick={closeInspectionModal}
-                disabled={isSubmittingAction}
-              >
-                Đóng (ESC)
-              </button>
-            </div>
-
-            {isLoadingDetail ? (
-              <div className="adm-prd-empty">Đang tải toàn bộ thông tin workshop & lịch tổ chức...</div>
-            ) : detailError || !detailData ? (
-              <div className="adm-prd-empty">
-                <p style={{ color: '#b42318', fontWeight: 700 }}>
-                  {detailError || 'Không thể tải chi tiết workshop.'}
-                </p>
-              </div>
-            ) : (
-              <div className="adm-prd-modal-body">
-                {/* Left Column: Cover/Gallery + Origin + Description */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  <div>
-                    <div className="adm-prd-gallery-main">
-                      {activeGalleryUrl ? (
-                        <img src={activeGalleryUrl} alt={detailData.workshop_name} />
-                      ) : (
-                        <span style={{ color: '#8c9692', fontWeight: 600 }}>Workshop chưa có ảnh bìa</span>
-                      )}
-                    </div>
-                    {galleryImages.length > 1 && (
-                      <div className="adm-prd-gallery-thumbs">
-                        {galleryImages.map((url, i) => (
-                          <button
-                            key={url}
-                            type="button"
-                            className={`adm-prd-gallery-thumb ${activeGalleryUrl === url ? 'active' : ''}`}
-                            onClick={() => setActiveGalleryUrl(url)}
-                          >
-                            <img src={url} alt={`Ảnh ${i + 1}`} />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="adm-prd-info-card">
-                    <div style={{ fontSize: 12, fontWeight: 800, color: '#6b7672', marginBottom: 8 }}>
-                      THÔNG TIN TỔ CHỨC
-                    </div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#002720' }}>
-                      {detailData.village_name}
-                      {detailData.village_province ? ` · ${detailData.village_province}` : ''}
-                    </div>
-                    <div style={{ fontSize: 13, color: '#525f5b', marginTop: 4 }}>
-                      Nghệ nhân hướng dẫn: <strong>{detailData.artisan_name || 'Chưa gán'}</strong>
-                    </div>
-                    <div style={{ fontSize: 13, color: '#525f5b', marginTop: 4 }}>
-                      Địa điểm: <strong>{detailData.location_address || '—'}</strong>
-                    </div>
-                    <div style={{ fontSize: 13, color: '#525f5b', marginTop: 4 }}>
-                      Giá vé: <strong style={{ color: '#984628' }}>{formatVND(detailData.price_per_person)} / người</strong> · Thời lượng:{' '}
-                      <strong>{formatDuration(detailData.duration_minutes)}</strong>
-                    </div>
-                    {detailData.takeaway_summary && (
-                      <div style={{ fontSize: 12.5, color: '#0f6b47', marginTop: 6, fontWeight: 600 }}>
-                        Sản phẩm mang về: {detailData.takeaway_summary}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="adm-prd-info-card">
-                    <div style={{ fontSize: 12, fontWeight: 800, color: '#6b7672', marginBottom: 6 }}>
-                      MÔ TẢ CHƯƠNG TRÌNH TRẢI NGHIỆM
-                    </div>
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: 13.5,
-                        lineHeight: 1.6,
-                        color: '#2c3834',
-                        whiteSpace: 'pre-line',
-                      }}
-                    >
-                      {detailData.description || 'Chưa có mô tả chi tiết.'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Column: Status + Sessions Table + Moderation Decision */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  <div
-                    className="adm-prd-info-card"
-                    style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}
-                  >
-                    <div>
-                      <div style={{ fontSize: 11.5, fontWeight: 700, color: '#6b7672' }}>TRẠNG THÁI HIỆN TẠI</div>
-                      <div style={{ marginTop: 6 }}>
-                        <span className={`adm-prd-status-pill ${STATUS_META[detailData.status]?.cls || 'draft'}`}>
-                          <span className="dot" />
-                          {STATUS_META[detailData.status]?.label || detailData.status}
-                        </span>
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right', fontSize: 12.5, color: '#5c6763' }}>
-                      <div>Ngày tạo: {formatDateVN(detailData.created_at)}</div>
-                      <div>
-                        Lượt đặt: <strong>{detailData.total_bookings}</strong> ({detailData.total_participants} khách) · Đánh giá:{' '}
-                        <strong>
-                          {detailData.reviews_count > 0
-                            ? `${detailData.average_rating} ★ (${detailData.reviews_count})`
-                            : 'Chưa có'}
-                        </strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  {detailData.village_status !== 'ACTIVE' && (
-                    <div
-                      style={{
-                        padding: '12px 14px',
-                        borderRadius: 12,
-                        background: '#fff7ed',
-                        border: '1px solid #fed7aa',
-                        color: '#9a3412',
-                        fontSize: 13,
-                        fontWeight: 600,
-                      }}
-                    >
-                      ⚠ Làng nghề "{detailData.village_name}" hiện đang ở trạng thái{' '}
-                      <strong>{detailData.village_status}</strong>. Chỉ có thể phê duyệt hiển thị công khai khi làng nghề đang hoạt động (ACTIVE).
-                    </div>
-                  )}
-
-                  {/* Sessions Schedule Table */}
-                  <div className="adm-prd-info-card" style={{ padding: 0, overflow: 'hidden' }}>
-                    <div style={{ padding: '12px 16px', borderBottom: '1px solid #ece5d8', fontSize: 12, fontWeight: 800, color: '#6b7672' }}>
-                      LỊCH CÁC BUỔI TỔ CHỨC ({detailData.sessions?.length || 0})
-                    </div>
-                    {!detailData.sessions || detailData.sessions.length === 0 ? (
-                      <div style={{ padding: 16, fontSize: 13, color: '#6b7672' }}>
-                        Làng nghề chưa lên lịch buổi học nào cho workshop này.
-                      </div>
-                    ) : (
-                      <div style={{ overflowX: 'auto' }}>
-                        <table className="adm-prd-table" style={{ minWidth: 460 }}>
-                          <thead>
-                            <tr>
-                              <th>Thời gian bắt đầu</th>
-                              <th>Sức chứa</th>
-                              <th>Giá buổi</th>
-                              <th>Trạng thái</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {detailData.sessions.slice(0, 8).map((s) => {
-                              const ss = SESSION_STATUS_LABEL[s.status] || {
-                                label: s.status,
-                                color: '#4b5653',
-                                bg: '#f1f3f2',
-                              };
-                              return (
-                                <tr key={s.session_id}>
-                                  <td>
-                                    <div style={{ fontWeight: 700, color: '#002720', fontSize: 13 }}>
-                                      {formatDateTimeVN(s.start_at)}
-                                    </div>
-                                    {s.shift_label && (
-                                      <div style={{ fontSize: 11.5, color: '#6b7672' }}>{s.shift_label}</div>
-                                    )}
-                                  </td>
-                                  <td>
-                                    <strong>{s.booked_participants}</strong> / {s.capacity} khách
-                                  </td>
-                                  <td style={{ fontWeight: 700, color: '#984628' }}>
-                                    {formatVND(s.price_per_person)}
-                                  </td>
-                                  <td>
-                                    <span
-                                      style={{
-                                        fontSize: 11.5,
-                                        fontWeight: 700,
-                                        padding: '3px 9px',
-                                        borderRadius: 999,
-                                        background: ss.bg,
-                                        color: ss.color,
-                                        whiteSpace: 'nowrap',
-                                      }}
-                                    >
-                                      {ss.label}
-                                    </span>
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Moderation Decision Box */}
-                  {detailData.status !== 'DRAFT' && (
-                    <div className="adm-prd-decision-box">
-                      <div>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: '#002720' }}>
-                          Quyết định kiểm duyệt của Quản trị viên
-                        </div>
-                        <div style={{ fontSize: 12.5, color: '#64706c', marginTop: 2 }}>
-                          Lý do từ chối (tối thiểu 5 ký tự) sẽ được gửi trực tiếp trong thông báo realtime tới Làng nghề.
-                        </div>
-                      </div>
-
-                      <div className="adm-prd-reason-chips">
-                        {QUICK_REJECTION_REASONS.map((preset) => (
-                          <button
-                            key={preset}
-                            type="button"
-                            className="adm-prd-reason-chip"
-                            onClick={() => {
-                              setModerationNote(preset);
-                              setActionError(null);
-                            }}
-                          >
-                            + {preset}
-                          </button>
-                        ))}
-                      </div>
-
-                      <textarea
-                        className="adm-prd-note-textarea"
-                        placeholder="Nhập ghi chú kiểm duyệt hoặc lý do từ chối cụ thể..."
-                        value={moderationNote}
-                        onChange={(e) => {
-                          setModerationNote(e.target.value);
-                          if (actionError) setActionError(null);
-                        }}
-                      />
-
-                      {actionError && (
-                        <div style={{ fontSize: 12.5, fontWeight: 700, color: '#b42318' }}>
-                          {actionError}
-                        </div>
-                      )}
-
-                      <div className="adm-prd-decision-actions">
-                        {(detailData.status === 'PENDING' || detailData.status === 'APPROVED') && (
-                          <button
-                            type="button"
-                            className="adm-prd-btn reject"
-                            disabled={isSubmittingAction}
-                            onClick={() => handleModerationAction(detailData.workshop_id, 'REJECT')}
-                          >
-                            {isSubmittingAction ? 'Đang xử lý...' : 'Từ chối & Gửi ghi chú'}
-                          </button>
-                        )}
-
-                        {detailData.status === 'APPROVED' && (
-                          <button
-                            type="button"
-                            className="adm-prd-btn hide"
-                            disabled={isSubmittingAction}
-                            onClick={() => handleModerationAction(detailData.workshop_id, 'HIDE')}
-                          >
-                            {isSubmittingAction ? 'Đang xử lý...' : 'Tạm ẩn khỏi sàn'}
-                          </button>
-                        )}
-
-                        {detailData.status === 'HIDDEN' && (
-                          <button
-                            type="button"
-                            className="adm-prd-btn approve"
-                            disabled={isSubmittingAction || detailData.village_status !== 'ACTIVE'}
-                            onClick={() => handleModerationAction(detailData.workshop_id, 'UNHIDE')}
-                          >
-                            {isSubmittingAction ? 'Đang xử lý...' : 'Khôi phục hiển thị công khai'}
-                          </button>
-                        )}
-
-                        {(detailData.status === 'PENDING' || detailData.status === 'REJECTED') && (
-                          <button
-                            type="button"
-                            className="adm-prd-btn approve"
-                            disabled={isSubmittingAction || detailData.village_status !== 'ACTIVE'}
-                            onClick={() => handleModerationAction(detailData.workshop_id, 'APPROVE')}
-                          >
-                            {isSubmittingAction ? 'Đang xử lý...' : 'Phê duyệt hiển thị công khai'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

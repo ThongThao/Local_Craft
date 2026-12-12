@@ -162,6 +162,7 @@ export interface VendorOrdersSummaryDto {
   total_items_quantity: number;
   pending_orders: number;
   confirmed_orders: number;
+  cancel_requested_orders?: number;
   processing_orders: number;
   shipped_orders: number;
   delivered_orders: number;
@@ -358,7 +359,7 @@ export const ordersApi = {
 
   updateVendorOrderStatus: async (
     id: number,
-    payload: { status: string; tracking_code?: string; shipping_note?: string }
+    payload: { status: string; tracking_code?: string; shipping_note?: string; reject_note?: string }
   ): Promise<ApiResponse<VendorOrderDto>> => {
     return apiClient(`/vendor-orders/${id}/status/`, {
       method: 'PATCH',

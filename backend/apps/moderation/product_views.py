@@ -89,6 +89,7 @@ def _serialize_admin_product(
     }
 
     if include_detail:
+        detail = getattr(product, 'detail', None)
         data['description'] = product.description or ''
         data['artisan_avatar_url'] = (
             product.artisan.avatar_url if product.artisan and product.artisan.avatar_url else None
@@ -96,6 +97,26 @@ def _serialize_admin_product(
         data['artisan_verification_status'] = (
             product.artisan.verification_status if product.artisan else None
         )
+        data['artisan_bio'] = (product.artisan.bio or '') if product.artisan else ''
+        data['artisan_experience_years'] = (
+            int(product.artisan.experience_years or 0) if product.artisan else 0
+        )
+        data['detail'] = {
+            'heritage_code': getattr(detail, 'heritage_code', None) or '',
+            'craft_subtitle': getattr(detail, 'craft_subtitle', None) or '',
+            'compare_at_price': (
+                float(detail.compare_at_price)
+                if detail and detail.compare_at_price is not None
+                else None
+            ),
+            'gift_packaging_note': getattr(detail, 'gift_packaging_note', None) or '',
+            'artisan_craft_note': getattr(detail, 'artisan_craft_note', None) or '',
+            'shipping_note': getattr(detail, 'shipping_note', None) or '',
+            'specifications': list(getattr(detail, 'specifications', None) or []),
+            'crafting_steps': list(getattr(detail, 'crafting_steps', None) or []),
+            'care_guides': list(getattr(detail, 'care_guides', None) or []),
+            'heritage_metrics': list(getattr(detail, 'heritage_metrics', None) or []),
+        }
         data['images'] = [
             {
                 'product_image_id': img.product_image_id,
@@ -124,6 +145,57 @@ def _serialize_admin_product(
                 ),
             }
             for v in variants
+        ]
+
+        # Recent orders containing this product + total product revenue
+        order_items = list(
+            OrderItem.objects.select_related('order', 'order__user', 'variant')
+            .filter(variant__product_id=product.product_id)
+            .order_by('-order__created_at')[:10]
+        )
+        rev_agg = (
+            OrderItem.objects.filter(variant__product_id=product.product_id)
+            .exclude(order__status=Order.OrderStatus.CANCELLED)
+            .aggregate(total=Sum('line_total'))['total']
+            or Decimal('0')
+        )
+        data['revenue_total'] = float(rev_agg)
+        data['recent_orders'] = [
+            {
+                'order_id': oi.order_id,
+                'order_code': oi.order.order_code if oi.order else f'ORD-{oi.order_id}',
+                'customer_name': (
+                    (oi.order.recipient_name or (oi.order.user.full_name if oi.order.user else ''))
+                    if oi.order
+                    else ''
+                ),
+                'variant_name': oi.variant_name_snapshot or (oi.variant.variant_name if oi.variant else ''),
+                'quantity': int(oi.quantity or 0),
+                'line_total': float(oi.line_total or 0),
+                'order_status': oi.order.status if oi.order else '',
+                'payment_status': oi.order.payment_status if oi.order else '',
+                'created_at': oi.order.created_at.isoformat() if oi.order and oi.order.created_at else None,
+            }
+            for oi in order_items
+        ]
+
+        recent_reviews = list(
+            Review.objects.select_related('user')
+            .filter(product_id=product.product_id)
+            .order_by('-created_at')[:8]
+        )
+        data['recent_reviews'] = [
+            {
+                'review_id': rv.review_id,
+                'user_name': rv.user.full_name if rv.user else 'Du khách',
+                'rating': int(rv.rating or 0),
+                'title': rv.title or '',
+                'content': rv.content or '',
+                'status': rv.status,
+                'reply_content': rv.reply_content or '',
+                'created_at': rv.created_at.isoformat() if rv.created_at else None,
+            }
+            for rv in recent_reviews
         ]
 
     return data
@@ -265,7 +337,7 @@ class AdminProductDetailModerationView(APIView):
 
     def _get_product(self, product_id: int):
         return (
-            Product.objects.select_related('village', 'artisan', 'category')
+            Product.objects.select_related('village', 'artisan', 'category', 'detail')
             .prefetch_related('images', 'variants__inventory')
             .filter(product_id=product_id)
             .first()

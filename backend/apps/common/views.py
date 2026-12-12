@@ -65,6 +65,7 @@ ALLOWED_UPLOAD_FOLDERS = {
     'localcraft/villages',
     'localcraft/workshops',
     'localcraft/stories',
+    'localcraft/refund-bills',
     'localcraft/uploads',
 }
 

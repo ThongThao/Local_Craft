@@ -216,18 +216,23 @@ def create_or_update_refund_request(
     amount_requested: Optional[Decimal] = None,
     refund_policy: Optional[RefundPolicy] = None,
     notify: bool = True,
+    initial_status: str = Refund.RefundStatus.REQUESTED,
 ) -> Refund:
     """
-    Create (or enrich with bank info if already auto-created) a Refund request
-    and broadcast realtime notifications to both the Tourist and all Admins.
+    Create (or enrich/promote from DRAFT) a Refund request
+    and broadcast realtime notifications to both the Tourist and all Admins when status is REQUESTED.
     """
     target_amount = Decimal(amount_requested if amount_requested is not None else payment.amount)
     if target_amount > payment.amount:
         target_amount = payment.amount
 
     existing = Refund.objects.filter(payment=payment).order_by('-created_at').first()
-    if existing and existing.status == Refund.RefundStatus.REQUESTED:
+    if existing and existing.status in (Refund.RefundStatus.DRAFT, Refund.RefundStatus.REQUESTED):
         updated_fields = []
+        if existing.status == Refund.RefundStatus.DRAFT and initial_status == Refund.RefundStatus.REQUESTED:
+            existing.status = Refund.RefundStatus.REQUESTED
+            existing.requested_at = timezone.now()
+            updated_fields.extend(['status', 'requested_at'])
         if reason and reason.strip():
             existing.reason = reason.strip()
             updated_fields.append('reason')
@@ -243,6 +248,9 @@ def create_or_update_refund_request(
         if refund_policy and not existing.refund_policy_id:
             existing.refund_policy = refund_policy
             updated_fields.append('refund_policy')
+        if amount_requested is not None and existing.amount_requested != target_amount:
+            existing.amount_requested = target_amount
+            updated_fields.append('amount_requested')
         if updated_fields:
             updated_fields.append('updated_at')
             existing.save(update_fields=updated_fields)
@@ -258,10 +266,10 @@ def create_or_update_refund_request(
             bank_name=bank_name.strip(),
             bank_account_number=bank_account_number.strip(),
             bank_account_holder=bank_account_holder.strip(),
-            status=Refund.RefundStatus.REQUESTED,
+            status=initial_status,
         )
 
-    if notify:
+    if notify and refund.status == Refund.RefundStatus.REQUESTED:
         if payment.order_id:
             target_label = f"đơn hàng {payment.order.order_code}"
             target_type = 'ORDER'

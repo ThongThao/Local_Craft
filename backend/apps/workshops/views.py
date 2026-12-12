@@ -143,7 +143,9 @@ class WorkshopListView(generics.ListCreateAPIView):
 
     def list(self, request, *args, **kwargs):
         from apps.bookings.views import expire_unpaid_bookings
+        from apps.workshops.services import sync_workshop_session_statuses
         expire_unpaid_bookings()
+        sync_workshop_session_statuses()
         serializer = self.get_serializer(self.get_queryset(), many=True)
         return api_success(data=serializer.data, message="Lấy danh sách workshop thành công")
 
@@ -191,8 +193,11 @@ class WorkshopDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def retrieve(self, request, *args, **kwargs):
         from apps.bookings.views import expire_unpaid_bookings
+        from apps.workshops.services import sync_workshop_session_statuses
         expire_unpaid_bookings()
         instance = self.get_object()
+        sync_workshop_session_statuses(workshop_id=instance.workshop_id)
+        instance.refresh_from_db()
         user = request.user
         is_admin = user and user.is_authenticated and user_has_role(user, 'ADMIN')
         is_village_manager = user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE')
@@ -283,10 +288,14 @@ class WorkshopSessionsListCreateView(generics.GenericAPIView):
         return False
 
     def get(self, request, pk):
+        from apps.bookings.views import expire_unpaid_bookings
+        from apps.workshops.services import sync_workshop_session_statuses
+        expire_unpaid_bookings()
         try:
             workshop = Workshop.objects.select_related('village', 'artisan').get(pk=pk)
         except Workshop.DoesNotExist:
             return api_error(message="Không tìm thấy workshop tương ứng.", status_code=status.HTTP_404_NOT_FOUND)
+        sync_workshop_session_statuses(workshop_id=workshop.workshop_id)
 
         is_mgr = self._check_manager_permission(request.user, workshop)
 

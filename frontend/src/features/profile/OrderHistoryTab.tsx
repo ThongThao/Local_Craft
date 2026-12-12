@@ -59,6 +59,9 @@ const classifyOrder = (order: OrderDto): Exclude<OrderFilterKey, 'ALL'> => {
 const getOrderStatusMeta = (
   order: OrderDto
 ): { label: string; tone: 'unpaid' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' } => {
+  if ((order.status || '').toUpperCase() === 'CANCEL_REQUESTED') {
+    return { label: 'Chờ xác nhận hủy', tone: 'unpaid' };
+  }
   const bucket = classifyOrder(order);
   switch (bucket) {
     case 'UNPAID':
@@ -767,7 +770,11 @@ export const OrderHistoryTab: React.FC<OrderHistoryTabProps> = ({
                             setCancelTargetOrder(order);
                           }}
                         >
-                          {cancellingOrderId === order.order_id ? 'Đang hủy...' : 'Hủy đơn'}
+                          {cancellingOrderId === order.order_id
+                            ? 'Đang xử lý...'
+                            : (order.status || '').toUpperCase() === 'CONFIRMED'
+                              ? 'Yêu cầu hủy đơn'
+                              : 'Hủy đơn'}
                         </button>
                       )}
 
@@ -886,14 +893,22 @@ export const OrderHistoryTab: React.FC<OrderHistoryTabProps> = ({
         isOpen={Boolean(cancelTargetOrder)}
         onClose={() => cancellingOrderId === null && setCancelTargetOrder(null)}
         title={
-          cancelTargetOrder?.payment_status === 'PAID'
-            ? 'Hủy đơn & Gửi yêu cầu hoàn tiền'
-            : 'Xác nhận hủy đơn hàng'
+          (cancelTargetOrder?.status || '').toUpperCase() === 'CONFIRMED'
+            ? 'Gửi yêu cầu hủy đơn tới làng nghề'
+            : cancelTargetOrder?.payment_status === 'PAID'
+              ? 'Hủy đơn & Gửi yêu cầu hoàn tiền'
+              : 'Xác nhận hủy đơn hàng'
         }
-        maxWidth={cancelTargetOrder?.payment_status === 'PAID' ? '560px' : '460px'}
+        maxWidth={
+          cancelTargetOrder?.payment_status === 'PAID' ||
+          (cancelTargetOrder?.status || '').toUpperCase() === 'CONFIRMED'
+            ? '560px'
+            : '460px'
+        }
       >
         {cancelTargetOrder && (() => {
           const isPaidOrder = (cancelTargetOrder.payment_status || '').toUpperCase() === 'PAID';
+          const isConfirmedOrder = (cancelTargetOrder.status || '').toUpperCase() === 'CONFIRMED';
           return (
             <form
               onSubmit={async (e) => {
@@ -904,6 +919,9 @@ export const OrderHistoryTab: React.FC<OrderHistoryTabProps> = ({
                     onShowToast(errMsg);
                     return;
                   }
+                } else if (isConfirmedOrder && cancelRefundForm.reason.trim().length < 5) {
+                  onShowToast('Vui lòng nhập lý do yêu cầu hủy đơn (tối thiểu 5 ký tự) để gửi tới làng nghề.');
+                  return;
                 }
                 const id = cancelTargetOrder.order_id;
                 await onCancelOrder(
@@ -915,19 +933,34 @@ export const OrderHistoryTab: React.FC<OrderHistoryTabProps> = ({
                         bank_account_number: cancelRefundForm.bank_account_number.trim().replace(/\s+/g, ''),
                         bank_account_holder: cancelRefundForm.bank_account_holder.trim(),
                       }
-                    : undefined
+                    : isConfirmedOrder
+                      ? { reason: cancelRefundForm.reason.trim() }
+                      : undefined
                 );
                 setCancelTargetOrder(null);
               }}
               style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
             >
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: '#414846' }}>
-                Bạn có chắc muốn hủy đơn hàng <strong>{cancelTargetOrder.order_code}</strong> với tổng
-                giá trị <strong>{formatVND(cancelTargetOrder.total_amount)}</strong> không? Tồn kho
-                sản phẩm sẽ được hoàn trả lại cho làng nghề.
+                {isConfirmedOrder ? (
+                  <>
+                    Đơn hàng <strong>{cancelTargetOrder.order_code}</strong> đã được{' '}
+                    <strong>{cancelTargetOrder.village_name || 'làng nghề'}</strong> xác nhận. Yêu cầu hủy sẽ được
+                    gửi tới làng nghề chờ xác nhận
+                    {isPaidOrder
+                      ? '; khi làng nghề chấp nhận hủy, yêu cầu hoàn tiền sẽ tự động được tạo và gửi Quản trị viên.'
+                      : '.'}
+                  </>
+                ) : (
+                  <>
+                    Bạn có chắc muốn hủy đơn hàng <strong>{cancelTargetOrder.order_code}</strong> với tổng
+                    giá trị <strong>{formatVND(cancelTargetOrder.total_amount)}</strong> không? Tồn kho
+                    sản phẩm sẽ được hoàn trả lại cho làng nghề.
+                  </>
+                )}
               </p>
 
-              {isPaidOrder && (
+              {isPaidOrder ? (
                 <RefundRequestFormFields
                   value={cancelRefundForm}
                   onChange={setCancelRefundForm}
@@ -936,12 +969,30 @@ export const OrderHistoryTab: React.FC<OrderHistoryTabProps> = ({
                     cancelTargetOrder.total_amount
                   }
                   policyNote={
-                    cancelTargetOrder.refund_policy_preview?.summary
-                      ? `Chính sách hoàn tiền: ${cancelTargetOrder.refund_policy_preview.summary}`
-                      : 'Đơn hàng đã thanh toán trực tuyến. Yêu cầu hoàn tiền kèm lý do & tài khoản ngân hàng của bạn sẽ được gửi ngay tới Quản trị viên xét duyệt.'
+                    isConfirmedOrder
+                      ? 'Vui lòng cung cấp lý do hủy và tài khoản ngân hàng nhận hoàn tiền. Khi làng nghề chấp nhận hủy, yêu cầu hoàn tiền sẽ tự động được tạo.'
+                      : cancelTargetOrder.refund_policy_preview?.summary
+                        ? `Chính sách hoàn tiền: ${cancelTargetOrder.refund_policy_preview.summary}`
+                        : 'Đơn hàng đã thanh toán trực tuyến. Yêu cầu hoàn tiền kèm lý do & tài khoản ngân hàng của bạn sẽ được gửi ngay tới Quản trị viên xét duyệt.'
                   }
                 />
-              )}
+              ) : isConfirmedOrder ? (
+                <div>
+                  <label className="profile-input-label" style={{ display: 'block', marginBottom: 4 }}>
+                    Lý do yêu cầu hủy đơn (bắt buộc ≥ 5 ký tự)
+                  </label>
+                  <textarea
+                    className="profile-input-field"
+                    rows={3}
+                    value={cancelRefundForm.reason}
+                    onChange={(e) =>
+                      setCancelRefundForm((prev) => ({ ...prev, reason: e.target.value }))
+                    }
+                    placeholder="Nhập lý do gửi tới làng nghề để xét duyệt hủy đơn..."
+                    style={{ width: '100%', resize: 'vertical' }}
+                  />
+                </div>
+              ) : null}
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button
@@ -959,9 +1010,11 @@ export const OrderHistoryTab: React.FC<OrderHistoryTabProps> = ({
                 >
                   {cancellingOrderId === cancelTargetOrder.order_id
                     ? 'Đang xử lý...'
-                    : isPaidOrder
-                      ? 'Hủy đơn & Gửi yêu cầu hoàn tiền'
-                      : 'Xác nhận hủy đơn'}
+                    : isConfirmedOrder
+                      ? 'Gửi yêu cầu hủy tới làng nghề'
+                      : isPaidOrder
+                        ? 'Hủy đơn & Gửi yêu cầu hoàn tiền'
+                        : 'Xác nhận hủy đơn'}
                 </button>
               </div>
             </form>
