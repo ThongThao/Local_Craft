@@ -397,14 +397,17 @@ class CreateOrderSerializer(serializers.Serializer):
             qty = attrs.get('quantity', 1)
             try:
                 variant = ProductVariant.objects.select_related(
-                    'product__village', 'product__category', 'inventory'
+                    'product__village', 'product__artisan', 'product__category', 'inventory'
                 ).get(
                     pk=variant_id,
                     is_active=True,
                     product__status=Product.ProductStatus.APPROVED,
+                    product__village__status='ACTIVE',
                 )
             except ProductVariant.DoesNotExist:
                 raise serializers.ValidationError({'variant_id': 'Biến thể sản phẩm không tồn tại hoặc không khả dụng.'})
+            if variant.product.artisan_id and variant.product.artisan.verification_status != 'APPROVED':
+                raise serializers.ValidationError({'variant_id': 'Nghệ nhân của sản phẩm này chưa được xác minh.'})
             inv = getattr(variant, 'inventory', None)
             if not inv or inv.sellable_quantity < qty:
                 raise serializers.ValidationError(
@@ -416,7 +419,7 @@ class CreateOrderSerializer(serializers.Serializer):
             return attrs
 
         cart = Cart.objects.filter(user=user).prefetch_related(
-            'items__variant__inventory', 'items__variant__product__village'
+            'items__variant__inventory', 'items__variant__product__village', 'items__variant__product__artisan'
         ).first()
         if not cart or not cart.items.exists():
             raise serializers.ValidationError("Giỏ hàng của bạn đang trống.")
@@ -428,9 +431,16 @@ class CreateOrderSerializer(serializers.Serializer):
                 raise serializers.ValidationError("Không tìm thấy sản phẩm đã chọn trong giỏ hàng.")
 
         for item in items_qs:
-            if not item.variant.is_active or item.variant.product.status != Product.ProductStatus.APPROVED:
+            prod = item.variant.product
+            if (
+                not item.variant.is_active
+                or prod.status != Product.ProductStatus.APPROVED
+                or not prod.village_id
+                or prod.village.status != 'ACTIVE'
+                or (prod.artisan_id and prod.artisan.verification_status != 'APPROVED')
+            ):
                 raise serializers.ValidationError(
-                    f"Sản phẩm {item.variant.product.product_name} hiện không khả dụng."
+                    f"Sản phẩm {prod.product_name} hiện không khả dụng."
                 )
             inv = getattr(item.variant, 'inventory', None)
             if not inv or inv.sellable_quantity < item.quantity:

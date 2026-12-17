@@ -94,7 +94,7 @@ const getPaymentPill = (
   if (ps === 'REFUNDED' || refundStatus === 'COMPLETED') {
     return { label: '✓ Đã hoàn tiền', tone: 'refunded' };
   }
-  if (refundStatus === 'REJECTED') {
+  if (refundStatus === 'REJECTED' && (order.status || '').toUpperCase() === 'CANCELLED') {
     return { label: 'Hoàn tiền bị từ chối', tone: 'rejected' };
   }
   if (refundStatus === 'PROCESSING') {

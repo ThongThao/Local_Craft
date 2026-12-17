@@ -204,7 +204,7 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
     if (rawPayStatus === 'REFUNDED' || rawRefundStatus === 'COMPLETED') {
       return { label: '✓ Đã hoàn tiền', cls: 'paid' };
     }
-    if (rawRefundStatus === 'REJECTED') {
+    if (rawRefundStatus === 'REJECTED' && rawStatus === 'CANCELLED') {
       return { label: 'Hoàn tiền bị từ chối', cls: 'cancelled' };
     }
     if (rawRefundStatus === 'PROCESSING') {
@@ -1209,14 +1209,16 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
                       </div>
                     )}
 
-                    {order.refund && rawRefundStatus !== 'DRAFT' && (
-                      <div style={{ marginBottom: 14 }}>
-                        <RefundStatusBanner
-                          refund={order.refund}
-                          onUpdateBankInfo={handleOpenRefundModal}
-                        />
-                      </div>
-                    )}
+                    {order.refund &&
+                      rawRefundStatus !== 'DRAFT' &&
+                      !(rawRefundStatus === 'REJECTED' && rawStatus !== 'CANCELLED') && (
+                        <div style={{ marginBottom: 14 }}>
+                          <RefundStatusBanner
+                            refund={order.refund}
+                            onUpdateBankInfo={handleOpenRefundModal}
+                          />
+                        </div>
+                      )}
 
                     <div className="bd-action-stack">
                       {isUnpaidOnline && !holdInfo?.expired && (
@@ -1270,7 +1272,7 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
                       {rawStatus === 'CANCELLED' &&
                         rawPayStatus === 'PAID' &&
                         (!order.refund ||
-                          !order.refund.bank_account_number ||
+                          (rawRefundStatus === 'REQUESTED' && !order.refund.bank_account_number) ||
                           rawRefundStatus === 'REJECTED') && (
                           <button
                             type="button"

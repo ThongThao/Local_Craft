@@ -34,6 +34,7 @@ import HeritageStoriesTab from './components/tabs/HeritageStoriesTab';
 import VillageProfileTab from './components/tabs/VillageProfileTab';
 import ReviewsManagerTab from './components/tabs/ReviewsManagerTab';
 import ActivityStatisticsTab from './components/tabs/ActivityStatisticsTab';
+import VillageSettlementsTab from './components/tabs/VillageSettlementsTab';
 import VillageAccountTab from './components/tabs/VillageAccountTab';
 import VillageNotificationsTab from './components/tabs/VillageNotificationsTab';
 
@@ -74,6 +75,7 @@ export type DashboardTabKey =
   | 'bookings'
   | 'orders'
   | 'revenue'
+  | 'settlements'
   | 'reviews'
   | 'settings'
   | 'artisans'
@@ -90,6 +92,7 @@ const VALID_DASHBOARD_TABS: DashboardTabKey[] = [
   'bookings',
   'orders',
   'revenue',
+  'settlements',
   'reviews',
   'settings',
   'artisans',
@@ -967,6 +970,14 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
               onNavigateToWorkshops={() => setActiveTab('workshops')}
               onNavigateToProducts={() => setActiveTab('products')}
               onNavigateToBookings={() => setActiveTab('bookings')}
+            />
+          )}
+
+          {/* View 5.5: TẤT TOÁN DOANH THU LÀNG NGHỀ */}
+          {activeTab === 'settlements' && (
+            <VillageSettlementsTab
+              villageName={selectedVillage.name}
+              showToast={showToast}
             />
           )}
 

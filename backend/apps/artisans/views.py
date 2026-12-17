@@ -40,8 +40,11 @@ class ArtisanListView(generics.ListCreateAPIView):
             else:
                 qs = qs.none()
         else:
-            # Tourist or anonymous: only show APPROVED artisans
-            qs = qs.filter(verification_status=ArtisanProfile.VerificationStatus.APPROVED)
+            # Tourist or anonymous: only show APPROVED artisans of ACTIVE villages
+            qs = qs.filter(
+                verification_status=ArtisanProfile.VerificationStatus.APPROVED,
+                village__status='ACTIVE',
+            )
             if village_id and str(village_id).isdigit():
                 qs = qs.filter(village_id=int(village_id))
 

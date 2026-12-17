@@ -53,8 +53,13 @@ class WorkshopListView(generics.ListCreateAPIView):
             else:
                 qs = qs.none()
         else:
-            # Public / Tourist: Only APPROVED workshops
-            qs = qs.filter(status=Workshop.WorkshopStatus.APPROVED)
+            # Public / Tourist: Only APPROVED workshops of ACTIVE villages & approved/unassigned artisans
+            qs = qs.filter(
+                status=Workshop.WorkshopStatus.APPROVED,
+                village__status='ACTIVE',
+            ).filter(
+                Q(artisan__isnull=True) | Q(artisan__verification_status='APPROVED')
+            )
             village_id = self.request.query_params.get('village_id')
             if village_id:
                 qs = qs.filter(village_id=village_id)
@@ -202,13 +207,20 @@ class WorkshopDetailView(generics.RetrieveUpdateDestroyAPIView):
         is_admin = user and user.is_authenticated and user_has_role(user, 'ADMIN')
         is_village_manager = user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE')
 
+        is_publicly_visible = (
+            instance.status == Workshop.WorkshopStatus.APPROVED
+            and instance.village_id
+            and instance.village.status == 'ACTIVE'
+            and (not instance.artisan_id or instance.artisan.verification_status == 'APPROVED')
+        )
         if not (is_admin or is_village_manager):
-            if instance.status != Workshop.WorkshopStatus.APPROVED:
+            if not is_publicly_visible:
                 return api_error(message="Không có quyền truy cập workshop này.", status_code=403)
         elif is_village_manager and not is_admin:
-            if hasattr(user, 'managed_village') and user.managed_village:
-                if instance.village_id != user.managed_village.village_id and instance.status != Workshop.WorkshopStatus.APPROVED:
-                    return api_error(message="Không có quyền truy cập workshop của làng nghề khác.", status_code=403)
+            mv = getattr(user, 'managed_village', None)
+            owns_workshop = bool(mv and instance.village_id == mv.village_id)
+            if not owns_workshop and not is_publicly_visible:
+                return api_error(message="Không có quyền truy cập workshop của làng nghề khác.", status_code=403)
 
         serializer = self.get_serializer(instance)
         return api_success(data=serializer.data, message="Lấy chi tiết workshop thành công")
@@ -218,10 +230,23 @@ class WorkshopDetailView(generics.RetrieveUpdateDestroyAPIView):
         instance = self.get_object()
         self.check_object_permissions(request, instance)
 
-        # Prevent changing village for village managers
+        # Prevent changing village or self-approving for village managers;
+        # editing content on an APPROVED workshop resets status to PENDING for re-moderation.
         data = request.data.copy()
-        if not user_has_role(request.user, 'ADMIN') and 'village' in data:
-            data['village'] = instance.village_id
+        is_admin = user_has_role(request.user, 'ADMIN')
+        if not is_admin:
+            if 'village' in data:
+                data['village'] = instance.village_id
+            req_st = str(data.get('status') or '').upper().strip()
+            if req_st in (Workshop.WorkshopStatus.APPROVED, Workshop.WorkshopStatus.REJECTED):
+                return api_error(
+                    message="Làng nghề không thể tự đặt trạng thái Đã duyệt hoặc Từ chối cho workshop.",
+                    status_code=status.HTTP_403_FORBIDDEN,
+                )
+            content_fields = {'workshop_name', 'description', 'price_per_person', 'location_address', 'cover_image_url', 'duration_minutes', 'artisan', 'category'}
+            if instance.status == Workshop.WorkshopStatus.APPROVED and any(f in data for f in content_fields):
+                if req_st != Workshop.WorkshopStatus.HIDDEN:
+                    data['status'] = Workshop.WorkshopStatus.PENDING
 
         old_status = instance.status
         serializer = WorkshopSerializer(instance, data=data, partial=partial, context=self.get_serializer_context())
@@ -306,9 +331,16 @@ class WorkshopSessionsListCreateView(generics.GenericAPIView):
                 qs = qs.filter(status=status_param)
             qs = qs.order_by('start_at')
         else:
+            if (
+                workshop.status != Workshop.WorkshopStatus.APPROVED
+                or not workshop.village_id
+                or workshop.village.status != 'ACTIVE'
+            ):
+                return api_error(message="Workshop này hiện không khả dụng.", status_code=status.HTTP_404_NOT_FOUND)
             qs = WorkshopSession.objects.filter(
                 workshop=workshop,
-                status=WorkshopSession.SessionStatus.OPEN
+                status=WorkshopSession.SessionStatus.OPEN,
+                start_at__gt=timezone.now(),
             ).select_related('workshop', 'workshop__artisan').order_by('start_at')
 
         serializer = WorkshopSessionSerializer(qs, many=True)
@@ -361,7 +393,7 @@ class WorkshopSessionDetailUpdateDeleteView(generics.GenericAPIView):
         if user_has_role(user, 'ADMIN'):
             is_authorized = True
         elif user_has_role(user, 'CRAFT_VILLAGE') and hasattr(user, 'managed_village') and user.managed_village:
-            if session.workshop.village_id == user.managed_village.village_id:
+            if user.managed_village.status == 'ACTIVE' and session.workshop.village_id == user.managed_village.village_id:
                 is_authorized = True
 
         if not is_authorized:
@@ -382,9 +414,15 @@ class WorkshopSessionDetailUpdateDeleteView(generics.GenericAPIView):
         if error_resp:
             return error_resp
 
-        serializer = WorkshopSessionCreateUpdateSerializer(session, data=request.data, partial=True, context={'request': request})
-        serializer.is_valid(raise_exception=True)
-        updated_session = serializer.save()
+        with transaction.atomic():
+            locked_session = WorkshopSession.objects.select_for_update().select_related(
+                'workshop', 'workshop__artisan'
+            ).get(pk=session.pk)
+            serializer = WorkshopSessionCreateUpdateSerializer(
+                locked_session, data=request.data, partial=True, context={'request': request}
+            )
+            serializer.is_valid(raise_exception=True)
+            updated_session = serializer.save()
 
         return api_success(data=WorkshopSessionSerializer(updated_session).data, message="Cập nhật buổi workshop thành công!")
 
@@ -432,7 +470,7 @@ class WorkshopSessionCancelView(generics.GenericAPIView):
         if user_has_role(user, 'ADMIN'):
             is_authorized = True
         elif user_has_role(user, 'CRAFT_VILLAGE') and hasattr(user, 'managed_village') and user.managed_village:
-            if session.workshop.village_id == user.managed_village.village_id:
+            if user.managed_village.status == 'ACTIVE' and session.workshop.village_id == user.managed_village.village_id:
                 is_authorized = True
 
         if not is_authorized:
@@ -449,9 +487,17 @@ class WorkshopSessionCancelView(generics.GenericAPIView):
                 message="Không thể hủy buổi workshop đã hoàn thành.",
                 status_code=status.HTTP_400_BAD_REQUEST
             )
-        if timezone.now() > session.end_at:
+        if timezone.now() >= session.start_at:
             return api_error(
-                message="Không thể hủy buổi workshop đã diễn ra trong quá khứ.",
+                message="Không thể hủy buổi workshop đã bắt đầu hoặc đã diễn ra trong quá khứ.",
+                status_code=status.HTTP_400_BAD_REQUEST
+            )
+        if WorkshopBooking.objects.filter(
+            session=session,
+            status__in=[WorkshopBooking.BookingStatus.CHECKED_IN, WorkshopBooking.BookingStatus.NO_SHOW],
+        ).exists():
+            return api_error(
+                message="Không thể hủy buổi workshop đã có khách check-in hoặc đã ghi nhận điểm danh.",
                 status_code=status.HTTP_400_BAD_REQUEST
             )
 
@@ -609,6 +655,7 @@ class WorkshopSessionRescheduleView(generics.GenericAPIView):
             is_village_manager and
             hasattr(user, 'managed_village') and
             user.managed_village and
+            user.managed_village.status == 'ACTIVE' and
             session.workshop.village_id == user.managed_village.village_id
         )
 
@@ -902,35 +949,21 @@ class WorkshopSummaryView(generics.GenericAPIView):
         attendance_base_b = completed_b + no_show_b
         completion_rate = round((completed_b / attendance_base_b) * 100, 2) if attendance_base_b > 0 else 0.0
 
-        # 4. Revenue KPIs (Safe, isolated Payment & Refund queries without JOIN multiplication)
-        payments_qs = Payment.objects.filter(booking__session__workshop__in=workshops_qs)
-        if start_dt:
-            payments_qs = payments_qs.filter(paid_at__gte=start_dt)
-        if end_dt:
-            payments_qs = payments_qs.filter(paid_at__lte=end_dt)
+        # 4. Revenue KPIs via unified Single Source of Truth revenue_service
+        from apps.payments.revenue_service import compute_revenue_summary
 
-        payment_agg = payments_qs.filter(
-            status=Payment.PaymentRecordStatus.SUCCESS
-        ).aggregate(
-            successful_amount=Coalesce(Sum('amount'), Decimal('0.00'))
+        ws_ids = list(workshops_qs.values_list('workshop_id', flat=True))
+        rev = compute_revenue_summary(
+            workshop_ids=ws_ids,
+            start_dt=start_dt,
+            end_dt=end_dt,
+            include_orders=False,
+            include_bookings=True,
         )
-        successful_payments = payment_agg['successful_amount']
-
-        refunds_qs = Refund.objects.filter(
-            payment__booking__session__workshop__in=workshops_qs,
-            status=Refund.RefundStatus.COMPLETED
-        )
-        if start_dt:
-            refunds_qs = refunds_qs.filter(processed_at__gte=start_dt)
-        if end_dt:
-            refunds_qs = refunds_qs.filter(processed_at__lte=end_dt)
-
-        refund_agg = refunds_qs.aggregate(
-            refunded_amount=Coalesce(Sum('amount_approved'), Decimal('0.00'))
-        )
-        successful_refunds = refund_agg['refunded_amount']
-
-        net_revenue = max(Decimal('0.00'), successful_payments - successful_refunds)
+        successful_payments = rev['gross_workshop_revenue']
+        successful_refunds = rev['refunded_workshop_amount']
+        pending_refunds_amt = rev['pending_refund_workshop_amount']
+        net_revenue = rev['net_workshop_revenue']
 
         data = {
             'overview': {
@@ -962,6 +995,7 @@ class WorkshopSummaryView(generics.GenericAPIView):
                 'total_booking_value': float(booking_agg['total_booking_value']),
                 'successful_payments_amount': float(successful_payments),
                 'successful_refunds_amount': float(successful_refunds),
+                'pending_refunds_amount': float(pending_refunds_amt),
                 'net_realized_revenue': float(net_revenue),
             },
             'filter': {

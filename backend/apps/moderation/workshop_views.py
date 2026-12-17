@@ -420,6 +420,22 @@ class AdminWorkshopDetailModerationView(APIView):
                 )
             workshop.status = Workshop.WorkshopStatus.HIDDEN
             workshop.save(update_fields=['status', 'updated_at'])
+            if workshop.village and workshop.village.manager_user_id:
+                try:
+                    from apps.notifications.services import notify_user
+                    notify_user(
+                        workshop.village.manager_user,
+                        notification_type='WORKSHOP_HIDDEN',
+                        title=f'Workshop "{workshop.workshop_name}" đã bị tạm ẩn',
+                        message=(
+                            f'Quản trị viên đã tạm ẩn workshop "{workshop.workshop_name}" khỏi danh mục công khai.'
+                            + (f' Ghi chú: {note}' if note else '')
+                        ),
+                        target_type='WORKSHOP',
+                        target_id=workshop.workshop_id,
+                    )
+                except Exception:
+                    pass
             success_msg = f'Đã tạm ẩn workshop "{workshop.workshop_name}" khỏi danh mục công khai.'
 
         else:  # UNHIDE
@@ -435,6 +451,22 @@ class AdminWorkshopDetailModerationView(APIView):
                 )
             workshop.status = Workshop.WorkshopStatus.APPROVED
             workshop.save(update_fields=['status', 'updated_at'])
+            if workshop.village and workshop.village.manager_user_id:
+                try:
+                    from apps.notifications.services import notify_user
+                    notify_user(
+                        workshop.village.manager_user,
+                        notification_type='WORKSHOP_UNHIDDEN',
+                        title=f'Workshop "{workshop.workshop_name}" đã được khôi phục hiển thị',
+                        message=(
+                            f'Quản trị viên đã mở lại hiển thị công khai cho workshop "{workshop.workshop_name}".'
+                            + (f' Ghi chú: {note}' if note else '')
+                        ),
+                        target_type='WORKSHOP',
+                        target_id=workshop.workshop_id,
+                    )
+                except Exception:
+                    pass
             success_msg = f'Đã khôi phục hiển thị công khai workshop "{workshop.workshop_name}".'
 
         bookings_map, rating_map = _build_bookings_and_rating_maps([workshop.workshop_id])

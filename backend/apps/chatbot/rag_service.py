@@ -37,9 +37,13 @@ from apps.villages.models import CraftVillage
 # pyrefly: ignore [missing-import]
 from apps.workshops.models import Workshop, WorkshopSession
 from .models import KnowledgeChunk, KnowledgeSource
-
-
-DEFAULT_CHATBOT_EMBEDDING_MODEL = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+from .vector_store import (
+    DEFAULT_CHATBOT_EMBEDDING_MODEL,
+    QdrantVectorStore,
+    chunk_text_smart,
+    format_text_for_embedding,
+    load_rag_config,
+)
 
 _CHATBOT_ST_CACHE: dict[str, object] = {}
 _CHATBOT_RAG_INDEX_CACHE: dict[str, tuple[float, 'RagIndex']] = {}
@@ -210,20 +214,46 @@ def _collect_live_approved_documents() -> list[RetrievedDoc]:
     docs: list[RetrievedDoc] = []
     now = timezone.now()
 
-    # 1. Approved KnowledgeChunks (manual or synced cultural knowledge)
+    # 1. Approved & currently effective KnowledgeChunks (excludes expired/disabled/unapproved)
+    cfg = load_rag_config()
+    toggles = cfg.get('source_toggles') or {}
     chunks = (
         KnowledgeChunk.objects.filter(
             knowledge_source__status=KnowledgeSource.KnowledgeStatus.APPROVED,
         )
+        .exclude(
+            knowledge_source__index_status__in=[
+                KnowledgeSource.IndexStatus.DISABLED,
+                KnowledgeSource.IndexStatus.FAILED,
+            ]
+        )
+        .filter(
+            Q(knowledge_source__effective_from__isnull=True)
+            | Q(knowledge_source__effective_from__lte=now)
+        )
+        .filter(
+            Q(knowledge_source__effective_until__isnull=True)
+            | Q(knowledge_source__effective_until__gte=now)
+        )
+        .filter(
+            Q(knowledge_source__related_village__isnull=True)
+            | Q(knowledge_source__related_village__status=CraftVillage.VillageStatus.ACTIVE)
+        )
         .filter(
             Q(knowledge_source__related_story__isnull=True)
-            | Q(knowledge_source__related_story__status=CraftStory.StoryStatus.APPROVED)
+            | Q(
+                knowledge_source__related_story__status=CraftStory.StoryStatus.APPROVED,
+                knowledge_source__related_story__village__status=CraftVillage.VillageStatus.ACTIVE,
+            )
         )
         .select_related('knowledge_source', 'knowledge_source__related_village', 'knowledge_source__related_story')
         .order_by('knowledge_source_id', 'chunk_index')[:300]
     )
     for ch in chunks:
         src = ch.knowledge_source
+        src_cat = (src.source_type or '').upper()
+        if src_cat in toggles and not toggles[src_cat]:
+            continue
         url = src.source_url or ''
         if url.startswith('/stories/'):
             url = f'/villages/{src.related_village.slug}' if (src.related_village_id and src.related_village) else '/explore'
@@ -231,20 +261,24 @@ def _collect_live_approved_documents() -> list[RetrievedDoc]:
             url = f'/villages/{src.related_village.slug}'
         elif not url and src.related_story_id and src.related_story and src.related_story.village_id:
             url = f'/villages/{src.related_story.village.slug}'
+        doc_type = 'SUPPORT' if src_cat in ('ACCOUNT_AUTH', 'USER_GUIDE', 'ORDER_PAYMENT', 'CANCELLATION_REFUND', 'BOOKING_POLICY', 'FAQ') else 'KNOWLEDGE'
         docs.append(
             RetrievedDoc(
                 doc_id=f'chunk:{ch.knowledge_chunk_id}',
-                source_type='KNOWLEDGE',
+                source_type=doc_type,
                 title=src.source_title,
                 content=ch.chunk_content.strip(),
                 url=url,
-                metadata={'source_type': src.source_type},
+                metadata={'source_type': src.source_type, 'version': src.version},
             )
         )
 
-    # 2. Approved CraftStories
+    # 2. Approved CraftStories of ACTIVE villages only
     stories = (
-        CraftStory.objects.filter(status=CraftStory.StoryStatus.APPROVED)
+        CraftStory.objects.filter(
+            status=CraftStory.StoryStatus.APPROVED,
+            village__status=CraftVillage.VillageStatus.ACTIVE,
+        )
         .select_related('village', 'artisan')
         .order_by('-story_id')[:120]
     )
@@ -399,7 +433,8 @@ def _collect_live_approved_documents() -> list[RetrievedDoc]:
 
 
 def _build_or_get_rag_index(use_cache: bool = True) -> RagIndex:
-    model_name = getattr(settings, 'CHATBOT_EMBEDDING_MODEL', DEFAULT_CHATBOT_EMBEDDING_MODEL)
+    cfg = load_rag_config()
+    model_name = cfg.get('embedding_model') or getattr(settings, 'CHATBOT_EMBEDDING_MODEL', DEFAULT_CHATBOT_EMBEDDING_MODEL)
     docs = _collect_live_approved_documents()
     if not docs:
         return RagIndex(
@@ -441,7 +476,10 @@ def _build_or_get_rag_index(use_cache: bool = True) -> RagIndex:
     embedding_matrix: Optional[np.ndarray] = None
     semantic_active = False
     if embedder is not None:
-        raw_corpus = [f'{d.title}. {d.content}' for d in docs]
+        raw_corpus = [
+            format_text_for_embedding(f'{d.title}. {d.content}', model_name, is_query=False)
+            for d in docs
+        ]
         try:
             mat = embedder.encode(
                 raw_corpus,
@@ -526,17 +564,21 @@ def _detect_query_intents(norm_query: str) -> set[str]:
 def retrieve_rag_context(
     query: str,
     *,
-    top_k: int = 6,
-    min_score: float = 0.16,
+    top_k: Optional[int] = None,
+    min_score: Optional[float] = None,
     use_cache: bool = True,
 ) -> tuple[list[RetrievedDoc], dict[str, Any]]:
     """
     Hybrid Semantic (70%) + Lexical TF-IDF (30%) + Intent-Aware Boosting retrieval over approved LocalCraft corpus.
-    Deduplicates by (source_type, title) and filters low-relevance tail items so every link matches the query.
+    Reads runtime top_k & similarity_threshold from Admin RAG Config when not overridden.
     """
     cleaned = (query or '').strip()
     if not cleaned:
         return [], {'semantic_active': False, 'corpus_size': 0}
+
+    cfg = load_rag_config()
+    top_k = int(top_k if top_k is not None else cfg.get('top_k', 6))
+    min_score = float(min_score if min_score is not None else cfg.get('similarity_threshold', 0.16))
 
     rag_idx = _build_or_get_rag_index(use_cache=use_cache)
     n_docs = len(rag_idx.docs)
@@ -552,7 +594,7 @@ def retrieve_rag_context(
         if embedder is not None:
             try:
                 q_emb = embedder.encode(
-                    [cleaned],
+                    [format_text_for_embedding(cleaned, rag_idx.embedding_model_name, is_query=True)],
                     normalize_embeddings=True,
                     show_progress_bar=False,
                     convert_to_numpy=True,
@@ -720,21 +762,115 @@ def sync_knowledge_base() -> dict[str, int]:
     return {'sources_synced': sources_synced, 'chunks_upserted': chunks_created}
 
 
-def _upsert_source_chunks(source: KnowledgeSource, full_text: str) -> int:
-    pieces = _chunk_text(full_text)
-    count = 0
-    for idx, piece in enumerate(pieces):
-        digest = hashlib.sha256(piece.encode('utf-8')).hexdigest()
-        KnowledgeChunk.objects.update_or_create(
-            knowledge_source=source,
-            chunk_index=idx,
-            defaults={
-                'chunk_content': piece,
-                'content_hash': digest,
-                'token_count': len(piece.split()),
-                'embedding_ref': f'st-minilm-384:{digest[:12]}',
-            },
+def index_knowledge_source(
+    source: KnowledgeSource,
+    *,
+    full_text: Optional[str] = None,
+    chunk_size: Optional[int] = None,
+    chunk_overlap: Optional[int] = None,
+    sync_qdrant: bool = True,
+) -> dict[str, Any]:
+    """
+    Production Document Indexing Pipeline:
+    PROCESSING -> Heading/Paragraph Chunking -> SHA-256 Dedupe -> Metadata ->
+    Dense Embedding -> Qdrant Upsert (if connected) -> INDEXED + processing_log.
+    """
+    cfg = load_rag_config()
+    text_body = (full_text if full_text is not None else (source.source_content or '')).strip()
+    c_size = int(chunk_size or cfg.get('chunk_size', 650))
+    c_overlap = int(chunk_overlap if chunk_overlap is not None else cfg.get('chunk_overlap', 100))
+    strategy = str(cfg.get('chunking_strategy', 'heading_paragraph'))
+    model_name = cfg.get('embedding_model') or getattr(settings, 'CHATBOT_EMBEDDING_MODEL', DEFAULT_CHATBOT_EMBEDDING_MODEL)
+    now = timezone.now()
+    log_lines: list[str] = [f'[{now.strftime("%H:%M:%S")}] Bắt đầu xử lý tài liệu v{source.version}.']
+
+    source.index_status = KnowledgeSource.IndexStatus.PROCESSING
+    source.save(update_fields=['index_status', 'updated_at'])
+
+    try:
+        pieces = chunk_text_smart(text_body, chunk_size=c_size, chunk_overlap=c_overlap, strategy=strategy)
+        if not pieces:
+            raise ValueError('Nội dung tài liệu trống sau khi làm sạch văn bản.')
+
+        log_lines.append(f'Chia thành {len(pieces)} phân đoạn (strategy={strategy}, size={c_size}, overlap={c_overlap}).')
+        base_meta = {
+            'source_id': source.knowledge_source_id,
+            'source_title': source.source_title,
+            'category': source.source_type,
+            'document_version': source.version,
+            'approval_status': source.status,
+            'effective_from': source.effective_from.isoformat() if source.effective_from else None,
+            'effective_until': source.effective_until.isoformat() if source.effective_until else None,
+            'url': source.source_url or '',
+            'language': 'vi',
+        }
+
+        created_chunks: list[KnowledgeChunk] = []
+        for idx, piece in enumerate(pieces):
+            digest = hashlib.sha256(piece.encode('utf-8')).hexdigest()
+            ch_meta = {**base_meta, 'chunk_index': idx, 'embedding_model': model_name}
+            ch_obj, _ = KnowledgeChunk.objects.update_or_create(
+                knowledge_source=source,
+                chunk_index=idx,
+                defaults={
+                    'chunk_content': piece,
+                    'content_hash': digest,
+                    'token_count': len(piece.split()),
+                    'embedding_ref': f'{model_name.split("/")[-1]}:{digest[:12]}',
+                    'metadata': ch_meta,
+                },
+            )
+            created_chunks.append(ch_obj)
+
+        KnowledgeChunk.objects.filter(knowledge_source=source, chunk_index__gte=len(pieces)).delete()
+
+        # Optional Qdrant Vector Store upsert when vector_db == 'qdrant' and endpoint is reachable
+        qdrant_synced = False
+        if sync_qdrant and cfg.get('vector_db') == 'qdrant':
+            embedder = _get_chatbot_embedder(model_name)
+            if embedder is not None:
+                passages = [
+                    format_text_for_embedding(f'{source.source_title}. {ch.chunk_content}', model_name, is_query=False)
+                    for ch in created_chunks
+                ]
+                vecs = embedder.encode(passages, normalize_embeddings=True, show_progress_bar=False, convert_to_numpy=True)
+                vecs_arr = np.asarray(vecs, dtype=np.float32)
+                if vecs_arr.ndim == 2 and vecs_arr.shape[0] == len(created_chunks):
+                    store = QdrantVectorStore()
+                    store.delete_by_source(source.knowledge_source_id)
+                    points = [
+                        {
+                            'id': int(ch.knowledge_chunk_id),
+                            'vector': vecs_arr[i].tolist(),
+                            'payload': {**(ch.metadata or {}), 'chunk_content': ch.chunk_content},
+                        }
+                        for i, ch in enumerate(created_chunks)
+                    ]
+                    qdrant_synced = store.upsert_points(points, vector_size=int(vecs_arr.shape[1]))
+                    log_lines.append(
+                        f'Qdrant upsert: {"Thành công" if qdrant_synced else "Standby (dùng Hybrid Index nội bộ)"} (dim={vecs_arr.shape[1]}).'
+                    )
+
+        source.index_status = (
+            KnowledgeSource.IndexStatus.DISABLED
+            if source.status == KnowledgeSource.KnowledgeStatus.ARCHIVED
+            else KnowledgeSource.IndexStatus.INDEXED
         )
-        count += 1
-    KnowledgeChunk.objects.filter(knowledge_source=source, chunk_index__gte=len(pieces)).delete()
-    return count
+        source.last_indexed_at = timezone.now()
+        log_lines.append(f'Hoàn tất lập chỉ mục ({len(created_chunks)} chunks).')
+        source.processing_log = '\n'.join(log_lines)
+        source.save(update_fields=['index_status', 'last_indexed_at', 'processing_log', 'updated_at'])
+        clear_chatbot_rag_cache()
+        return {'chunks_count': len(created_chunks), 'qdrant_synced': qdrant_synced, 'status': source.index_status}
+    except Exception as exc:
+        source.index_status = KnowledgeSource.IndexStatus.FAILED
+        log_lines.append(f'LỖI xử lý: {exc}')
+        source.processing_log = '\n'.join(log_lines)
+        source.save(update_fields=['index_status', 'processing_log', 'updated_at'])
+        clear_chatbot_rag_cache()
+        raise
+
+
+def _upsert_source_chunks(source: KnowledgeSource, full_text: str) -> int:
+    res = index_knowledge_source(source, full_text=full_text, sync_qdrant=False)
+    return int(res.get('chunks_count', 0))

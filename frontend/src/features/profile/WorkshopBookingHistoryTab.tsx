@@ -731,13 +731,35 @@ export const WorkshopBookingHistoryTab: React.FC<WorkshopBookingHistoryTabProps>
                     )}
 
                     {(state === 'CANCELLED' || state === 'NO_SHOW') && (
-                      <button
-                        type="button"
-                        className="pbh-btn white-outline"
-                        onClick={() => handleOpenDetail(booking)}
-                      >
-                        Xem chi tiết
-                      </button>
+                      <>
+                        {state === 'CANCELLED' &&
+                          booking.refund &&
+                          ((booking.refund.status === 'REQUESTED' && !booking.refund.bank_account_number) ||
+                            booking.refund.status === 'REJECTED') && (
+                            <button
+                              type="button"
+                              className="pbh-btn primary"
+                              onClick={() => {
+                                setRefundBankForm({
+                                  reason: booking.refund?.reason || 'Bổ sung thông tin tài khoản nhận hoàn tiền',
+                                  bank_name: booking.refund?.bank_name || '',
+                                  bank_account_number: booking.refund?.bank_account_number || '',
+                                  bank_account_holder: booking.refund?.bank_account_holder || '',
+                                });
+                                setRefundBankModalBooking(booking);
+                              }}
+                            >
+                              Bổ sung TK hoàn tiền
+                            </button>
+                          )}
+                        <button
+                          type="button"
+                          className="pbh-btn white-outline"
+                          onClick={() => handleOpenDetail(booking)}
+                        >
+                          Xem chi tiết
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>

@@ -730,29 +730,19 @@ export const AdminProductsScreen: React.FC<AdminProductsScreenProps> = ({
                                     </button>
 
                                     {p.status === 'PENDING' && (
-                                      <>
-                                        <button
-                                          type="button"
-                                          className="adm-prd-btn approve"
-                                          disabled={isBusy || p.village_status !== 'ACTIVE'}
-                                          title={
-                                            p.village_status !== 'ACTIVE'
-                                              ? 'Làng nghề sở hữu chưa ở trạng thái ACTIVE'
-                                              : 'Phê duyệt hiển thị công khai ngay'
-                                          }
-                                          onClick={() => handleQuickRowAction(p, 'APPROVE')}
-                                        >
-                                          {isBusy ? '...' : 'Duyệt'}
-                                        </button>
-                                        <button
-                                          type="button"
-                                          className="adm-prd-btn reject"
-                                          disabled={isBusy}
-                                          onClick={() => setViewingProductId(p.product_id)}
-                                        >
-                                          Từ chối
-                                        </button>
-                                      </>
+                                      <button
+                                        type="button"
+                                        className="adm-prd-btn approve"
+                                        disabled={isBusy || p.village_status !== 'ACTIVE'}
+                                        title={
+                                          p.village_status !== 'ACTIVE'
+                                            ? 'Làng nghề sở hữu chưa ở trạng thái Hoạt động'
+                                            : 'Phê duyệt hiển thị công khai ngay'
+                                        }
+                                        onClick={() => handleQuickRowAction(p, 'APPROVE')}
+                                      >
+                                        {isBusy ? '...' : 'Duyệt nhanh'}
+                                      </button>
                                     )}
 
                                     {p.status === 'APPROVED' && (

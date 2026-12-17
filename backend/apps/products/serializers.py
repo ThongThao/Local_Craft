@@ -174,7 +174,7 @@ class ProductSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         ]
-        read_only_fields = ['created_at', 'updated_at', 'business_state']
+        read_only_fields = ['created_at', 'updated_at', 'business_state', 'moderation_note', 'published_at']
         extra_kwargs = {
             'slug': {'required': False, 'allow_blank': True},
         }

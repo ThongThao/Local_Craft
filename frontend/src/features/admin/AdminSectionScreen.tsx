@@ -250,9 +250,6 @@ export const AdminSectionScreen: React.FC<AdminSectionScreenProps> = ({
     if (section === 'workshops') {
       return `Hiện có ${dashboardData.content_stats.workshops_active} workshop đang hoạt động (${dashboardData.content_stats.workshops_pending} chờ kiểm duyệt).`;
     }
-    if (section === 'reviews') {
-      return `Hiện có ${dashboardData.content_stats.total_reviews} đánh giá đã xác thực trên toàn hệ thống.`;
-    }
     return `Tổng doanh thu ghi nhận: ${formatVND(dashboardData.kpis.total_revenue)} từ ${dashboardData.kpis.total_transactions} giao dịch.`;
   })();
 

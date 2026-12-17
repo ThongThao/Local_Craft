@@ -161,23 +161,32 @@ class CartItemAddView(generics.GenericAPIView):
         variant = None
         if variant_id:
             try:
-                variant = ProductVariant.objects.select_related('product', 'inventory').get(
+                variant = ProductVariant.objects.select_related(
+                    'product', 'product__village', 'product__artisan', 'inventory'
+                ).get(
                     pk=variant_id,
                     is_active=True,
                     product__status=Product.ProductStatus.APPROVED,
+                    product__village__status='ACTIVE',
                 )
             except ProductVariant.DoesNotExist:
-                return api_error(message="Biến thể không tồn tại hoặc sản phẩm chưa được duyệt.", status_code=404)
+                return api_error(message="Biến thể không tồn tại hoặc sản phẩm hiện không khả dụng.", status_code=404)
         elif product_id:
-            variant = ProductVariant.objects.select_related('product', 'inventory').filter(
+            variant = ProductVariant.objects.select_related(
+                'product', 'product__village', 'product__artisan', 'inventory'
+            ).filter(
                 product_id=product_id,
                 is_active=True,
                 product__status=Product.ProductStatus.APPROVED,
+                product__village__status='ACTIVE',
             ).first()
             if not variant:
-                return api_error(message="Sản phẩm chưa có biến thể hoạt động.", status_code=404)
+                return api_error(message="Sản phẩm chưa có biến thể hoạt động hoặc làng nghề đang tạm dừng.", status_code=404)
         else:
             return api_error(message="Cần cung cấp variant_id hoặc product_id")
+
+        if variant.product.artisan_id and variant.product.artisan.verification_status != 'APPROVED':
+            return api_error(message="Nghệ nhân của sản phẩm này chưa được xác minh.", status_code=400)
 
         inv = getattr(variant, 'inventory', None)
         if not inv:
@@ -544,17 +553,26 @@ class OrderConfirmReceivedView(generics.GenericAPIView):
             if (order.payment_method or '').upper() == 'COD' and order.payment_status != Order.PaymentStatus.PAID:
                 order.payment_status = Order.PaymentStatus.PAID
                 update_fields.append('payment_status')
-                Payment.objects.get_or_create(
-                    order=order,
-                    payment_method='COD',
-                    defaults={
-                        'payment_code': f"PAY-COD-{uuid.uuid4().hex[:8].upper()}",
-                        'amount': order.total_amount,
-                        'currency': 'VND',
-                        'status': Payment.PaymentRecordStatus.SUCCESS,
-                        'paid_at': now,
-                    },
+                cod_pay = (
+                    Payment.objects.filter(order=order, payment_method__iexact='COD')
+                    .order_by('-created_at')
+                    .first()
                 )
+                if cod_pay:
+                    if cod_pay.status != Payment.PaymentRecordStatus.SUCCESS:
+                        cod_pay.status = Payment.PaymentRecordStatus.SUCCESS
+                        cod_pay.paid_at = cod_pay.paid_at or now
+                        cod_pay.save(update_fields=['status', 'paid_at', 'updated_at'])
+                else:
+                    Payment.objects.create(
+                        order=order,
+                        payment_method='COD',
+                        payment_code=f"PAY-COD-{uuid.uuid4().hex[:8].upper()}",
+                        amount=order.total_amount,
+                        currency='VND',
+                        status=Payment.PaymentRecordStatus.SUCCESS,
+                        paid_at=now,
+                    )
             order.save(update_fields=update_fields)
 
             notify_user(
@@ -727,21 +745,30 @@ class OrderStatusUpdateView(generics.GenericAPIView):
             elif new_status == Order.OrderStatus.COMPLETED:
                 if not order.delivered_at:
                     order.delivered_at = now
-                # COD orders are collected upon delivery -> mark PAID and log COD payment record
+                # COD orders are collected upon delivery -> mark PAID and safely upsert COD payment record
                 if (order.payment_method or '').upper() == 'COD' and order.payment_status != Order.PaymentStatus.PAID:
                     order.payment_status = Order.PaymentStatus.PAID
                     update_fields.append('payment_status')
-                    Payment.objects.get_or_create(
-                        order=order,
-                        payment_method='COD',
-                        defaults={
-                            'payment_code': f"PAY-COD-{uuid.uuid4().hex[:8].upper()}",
-                            'amount': order.total_amount,
-                            'currency': 'VND',
-                            'status': Payment.PaymentRecordStatus.SUCCESS,
-                            'paid_at': now,
-                        },
+                    cod_pay = (
+                        Payment.objects.filter(order=order, payment_method__iexact='COD')
+                        .order_by('-created_at')
+                        .first()
                     )
+                    if cod_pay:
+                        if cod_pay.status != Payment.PaymentRecordStatus.SUCCESS:
+                            cod_pay.status = Payment.PaymentRecordStatus.SUCCESS
+                            cod_pay.paid_at = cod_pay.paid_at or now
+                            cod_pay.save(update_fields=['status', 'paid_at', 'updated_at'])
+                    else:
+                        Payment.objects.create(
+                            order=order,
+                            payment_method='COD',
+                            payment_code=f"PAY-COD-{uuid.uuid4().hex[:8].upper()}",
+                            amount=order.total_amount,
+                            currency='VND',
+                            status=Payment.PaymentRecordStatus.SUCCESS,
+                            paid_at=now,
+                        )
             elif new_status == Order.OrderStatus.CANCELLED:
                 order.expires_at = None
 
@@ -999,23 +1026,21 @@ class VendorOrderSummaryView(generics.GenericAPIView):
             OrderItem.objects.filter(order__in=base_qs).aggregate(total_qty=Sum('quantity'))['total_qty'] or 0
         )
 
+        from apps.payments.revenue_service import compute_revenue_summary
+
         active_orders = base_qs.exclude(status=Order.OrderStatus.CANCELLED)
         total_subtotal = float(active_orders.aggregate(t=Sum('subtotal'))['t'] or 0)
         total_shipping_fee = float(active_orders.aggregate(t=Sum('shipping_fee'))['t'] or 0)
         total_discount_amount = 0.0
         total_order_amount = float(active_orders.aggregate(t=Sum('total_amount'))['t'] or 0)
 
-        paid_orders = active_orders.filter(payment_status=Order.PaymentStatus.PAID)
-        total_paid_amount = float(paid_orders.aggregate(t=Sum('total_amount'))['t'] or 0)
-
-        refunds_agg = (
-            Refund.objects.filter(
-                payment__order__in=base_qs,
-                status=Refund.RefundStatus.COMPLETED,
-            ).aggregate(t=Sum('amount_approved'))['t'] or 0
+        rev = compute_revenue_summary(
+            prefetched_orders=list(base_qs.prefetch_related('payments__refunds')),
+            include_bookings=False,
         )
-        total_refunded_amount = float(refunds_agg)
-        net_realized_revenue = max(0.0, total_paid_amount - total_refunded_amount)
+        total_paid_amount = float(rev['gross_order_revenue'])
+        total_refunded_amount = float(rev['refunded_order_amount'])
+        net_realized_revenue = float(rev['net_order_revenue'])
 
         data = {
             'total_orders': total_orders,

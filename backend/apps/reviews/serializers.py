@@ -179,6 +179,8 @@ class CreateReviewSerializer(serializers.ModelSerializer):
                 order__user=user,
                 order__status__in=completed_statuses,
                 variant__product=product,
+            ).exclude(
+                order__payment_status=Order.PaymentStatus.REFUNDED
             ).exists()
             if not has_delivered_purchase:
                 raise serializers.ValidationError(
@@ -189,6 +191,7 @@ class CreateReviewSerializer(serializers.ModelSerializer):
             from apps.workshops.models import WorkshopSession
             from apps.workshops.services import sync_workshop_session_statuses
             sync_workshop_session_statuses(workshop_id=booking.session.workshop_id)
+            booking.refresh_from_db(fields=['status'])
             booking.session.refresh_from_db(fields=['status'])
 
             if Review.objects.filter(user=user, booking=booking).exists():

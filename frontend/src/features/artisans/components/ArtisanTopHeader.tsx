@@ -32,6 +32,7 @@ const TAB_BREADCRUMBS: Record<SidebarTabKey, { group: string; title: string }> =
   reviews: { group: 'Nội dung', title: 'Đánh giá & phản hồi' },
   stories: { group: 'Nội dung', title: 'Câu chuyện làng nghề' },
   revenue: { group: 'Báo cáo', title: 'Thống kê hoạt động' },
+  settlements: { group: 'Báo cáo', title: 'Tất toán doanh thu' },
   notifications: { group: 'Hệ thống', title: 'Thông báo làng nghề' },
   account: { group: 'Hệ thống', title: 'Tài khoản quản lý' },
 };

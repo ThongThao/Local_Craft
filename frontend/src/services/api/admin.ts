@@ -89,6 +89,7 @@ export interface AdminSidebarBadges {
   products: number;
   workshops: number;
   transactions: number;
+  settlements?: number;
   support_requests?: number;
   total_pending: number;
 }

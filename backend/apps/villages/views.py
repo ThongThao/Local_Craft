@@ -177,10 +177,11 @@ class CraftVillageDetailView(generics.RetrieveUpdateAPIView):
         instance = self.get_object()
         self.check_object_permissions(request, instance)
 
-        # Non-admin cannot reassign manager_user
+        # Non-admin cannot reassign manager_user or self-change village status
         data = request.data.copy()
-        if not user_has_role(request.user, 'ADMIN') and 'manager_user' in data:
-            data.pop('manager_user')
+        if not user_has_role(request.user, 'ADMIN'):
+            data.pop('manager_user', None)
+            data.pop('status', None)
 
         serializer = self.get_serializer(instance, data=data, partial=partial)
         serializer.is_valid(raise_exception=True)

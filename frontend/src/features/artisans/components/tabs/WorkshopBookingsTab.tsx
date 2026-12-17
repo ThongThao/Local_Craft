@@ -702,7 +702,6 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
               <option value="CHECKED_IN">Đã check-in</option>
               <option value="CANCELLED">Đã hủy</option>
               <option value="NO_SHOW">Không tham gia</option>
-              <option value="EXPIRED">Hết hạn</option>
             </select>
           </div>
 

@@ -6,7 +6,7 @@ export type AdminSectionKey =
   | 'products'
   | 'workshops'
   | 'transactions'
-  | 'reviews'
+  | 'settlements'
   | 'reports'
   | 'settings'
   | 'profile';
@@ -88,11 +88,11 @@ export const ADMIN_SECTIONS: AdminSectionMeta[] = [
     group: 'content',
   },
   {
-    key: 'reviews',
-    label: 'Quản lý đánh giá',
-    breadcrumb: 'Quản lý đánh giá',
-    title: 'Quản lý đánh giá',
-    subtitle: 'Giám sát chất lượng phản hồi đã xác thực từ du khách và người sưu tầm',
+    key: 'settlements',
+    label: 'Tất toán làng nghề',
+    breadcrumb: 'Tất toán làng nghề',
+    title: 'Tất toán doanh thu làng nghề',
+    subtitle: 'Duyệt yêu cầu tất toán từ các làng nghề và chuyển khoản sau khi trừ phí nền tảng',
     group: 'content',
   },
   {
@@ -105,10 +105,10 @@ export const ADMIN_SECTIONS: AdminSectionMeta[] = [
   },
   {
     key: 'settings',
-    label: 'Cài đặt hệ thống',
-    breadcrumb: 'Cài đặt hệ thống',
-    title: 'Cài đặt hệ thống',
-    subtitle: 'Cấu hình chính sách nền tảng, hoàn tiền và tham số vận hành',
+    label: 'Kho tri thức AI',
+    breadcrumb: 'Kho tri thức AI',
+    title: 'Quản lý kho tri thức AI',
+    subtitle: 'Quản lý tài liệu, nguồn dữ liệu và cấu hình RAG cho LocalCraft AI Chatbot',
     group: 'system',
   },
 ];

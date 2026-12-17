@@ -202,9 +202,15 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                           setNotifOpen(false);
                           if (n.target_type === 'VILLAGE' || n.target_type === 'VILLAGE_REQUEST') {
                             onSelectSection('villages');
+                          } else if (n.target_type === 'PRODUCT') {
+                            onSelectSection('products');
+                          } else if (n.target_type === 'WORKSHOP') {
+                            onSelectSection('workshops');
+                          } else if (n.target_type === 'VILLAGE_SETTLEMENT') {
+                            onSelectSection('settlements');
                           } else if (n.target_type === 'SUPPORT_REQUEST') {
                             onSelectSection('support');
-                          } else if (n.target_type === 'REFUND') {
+                          } else if (n.target_type === 'REFUND' || n.target_type === 'ORDER') {
                             onSelectSection('transactions');
                           } else {
                             onOpenNotificationsPage();

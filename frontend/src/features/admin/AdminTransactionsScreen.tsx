@@ -998,85 +998,23 @@ export const AdminTransactionsScreen: React.FC<AdminTransactionsScreenProps> = (
 
                       <td style={{ textAlign: 'center' }}>
                         {isProcessing ? (
-                          (() => {
-                            const qrUrl = buildVietQrUrl({
-                              bankName: rf.bank_name,
-                              accountNumber: rf.bank_account_number,
-                              accountHolder: rf.bank_account_holder,
-                              amount: rf.amount_approved ?? rf.amount_requested,
-                              addInfo: `Hoan tien ${rf.refund_code}`,
-                            });
-                            const qrKey = `row-${rf.refund_id}`;
-                            if (qrUrl && !failedQrIds[qrKey]) {
-                              return (
-                                <button
-                                  type="button"
-                                  onClick={() => openRefundModal(rf, 'COMPLETE_TRANSFER')}
-                                  title="Bấm để quét mã VietQR lớn & tải lên ảnh bill chuyển khoản"
-                                  style={{
-                                    padding: 5,
-                                    borderRadius: 10,
-                                    border: '1px solid #d5e4dc',
-                                    background: '#ffffff',
-                                    cursor: 'pointer',
-                                    display: 'inline-flex',
-                                    flexDirection: 'column',
-                                    alignItems: 'center',
-                                    gap: 3,
-                                  }}
-                                >
-                                  <img
-                                    src={qrUrl}
-                                    alt={`VietQR ${rf.refund_code}`}
-                                    style={{ width: 74, height: 74, objectFit: 'contain', display: 'block' }}
-                                    onError={() =>
-                                      setFailedQrIds((prev) => ({ ...prev, [qrKey]: true }))
-                                    }
-                                  />
-                                  <span style={{ fontSize: 10.5, fontWeight: 800, color: '#0f6b47' }}>
-                                    Quét VietQR
-                                  </span>
-                                </button>
-                              );
-                            }
-                            return (
-                              <span style={{ fontSize: 12, color: '#b45309', fontWeight: 600 }}>
-                                Thiếu thông tin QR
-                              </span>
-                            );
-                          })()
+                          <button
+                            type="button"
+                            className="adm-prd-btn approve"
+                            onClick={() => openRefundModal(rf, 'COMPLETE_TRANSFER')}
+                            title="Mở mã VietQR lớn & tải ảnh bill xác nhận chuyển khoản"
+                          >
+                            Mở VietQR
+                          </button>
                         ) : isCompleted ? (
                           rf.transfer_proof_url ? (
                             <button
                               type="button"
+                              className="adm-prd-btn inspect"
                               onClick={() => setViewingBillRefund(rf)}
-                              title="Bấm để xem ảnh bill chuyển khoản đã xác nhận"
-                              style={{
-                                padding: 4,
-                                borderRadius: 10,
-                                border: '1px solid #cfe3d8',
-                                background: '#f5fbf8',
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                flexDirection: 'column',
-                                alignItems: 'center',
-                                gap: 3,
-                              }}
+                              title="Xem ảnh bill chuyển khoản đã xác nhận"
                             >
-                              <img
-                                src={rf.transfer_proof_url}
-                                alt={`Bill ${rf.refund_code}`}
-                                style={{
-                                  width: 64,
-                                  height: 48,
-                                  objectFit: 'cover',
-                                  borderRadius: 6,
-                                  display: 'block',
-                                }}
-                              />
-                              <span style={{ fontSize: 10.5, fontWeight: 700, color: '#0f6b47' }}>
-                                Xem bill CK
-                              </span>
+                              Xem bill CK
                             </button>
                           ) : (
                             <span style={{ fontSize: 12, color: '#0f6b47', fontWeight: 600 }}>

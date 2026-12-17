@@ -89,3 +89,92 @@ class SupportRequest(models.Model):
 
     def __str__(self):
         return f'{self.ticket_code} - {self.get_category_display()} ({self.status})'
+
+
+class VillageSettlement(models.Model):
+    """
+    Platform-to-Village Revenue Settlement / Payout record.
+    Tracks online (VNPay) net revenue collected by the platform on behalf of a CraftVillage,
+    deducts the platform commission fee, and records the final bank payout to the village.
+    """
+
+    class SettlementStatus(models.TextChoices):
+        REQUESTED = 'REQUESTED', 'Chờ duyệt'
+        PROCESSING = 'PROCESSING', 'Đang chuyển khoản'
+        COMPLETED = 'COMPLETED', 'Đã tất toán'
+        REJECTED = 'REJECTED', 'Từ chối'
+        CANCELLED = 'CANCELLED', 'Đã hủy'
+
+    settlement_id = models.BigAutoField(primary_key=True)
+    settlement_code = models.CharField(max_length=32, unique=True, db_index=True, blank=True)
+    village = models.ForeignKey(
+        'villages.CraftVillage',
+        on_delete=models.PROTECT,
+        related_name='settlements',
+        db_column='village_id',
+    )
+    period_label = models.CharField(max_length=120, blank=True, default='')
+    period_start = models.DateField(null=True, blank=True)
+    period_end = models.DateField(null=True, blank=True)
+    gross_revenue = models.DecimalField(max_digits=12, decimal_places=2)
+    cod_revenue = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    platform_fee_rate = models.DecimalField(max_digits=5, decimal_places=2, default=10.00)
+    platform_fee_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    payout_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    bank_name = models.CharField(max_length=150, blank=True, default='')
+    bank_account_number = models.CharField(max_length=60, blank=True, default='')
+    bank_account_holder = models.CharField(max_length=150, blank=True, default='')
+    transfer_proof_url = models.URLField(max_length=500, blank=True, default='')
+    note = models.TextField(blank=True, default='')
+    admin_note = models.TextField(blank=True, default='')
+    status = models.CharField(
+        max_length=20,
+        choices=SettlementStatus.choices,
+        default=SettlementStatus.REQUESTED,
+        db_index=True,
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_settlements',
+        db_column='created_by_id',
+    )
+    settled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='settled_payouts',
+        db_column='settled_by_id',
+    )
+    settled_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'village_settlements'
+        verbose_name = 'Tất toán doanh thu làng nghề'
+        verbose_name_plural = 'Tất toán doanh thu làng nghề'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['village', 'status'], name='idx_vsettle_village_status'),
+            models.Index(fields=['status', 'created_at'], name='idx_vsettle_status_created'),
+        ]
+
+    def save(self, *args, **kwargs):
+        is_new = self.pk is None
+        if is_new and not self.settlement_code:
+            ts = timezone.localtime(timezone.now()).strftime('%y%m%d%H%M%S%f')
+            self.settlement_code = f'STL-TMP-{ts}'
+            super().save(*args, **kwargs)
+            date_part = timezone.localtime(self.created_at or timezone.now()).strftime('%y%m%d')
+            self.settlement_code = f'STL-{date_part}-{self.settlement_id:04d}'
+            super().save(update_fields=['settlement_code'])
+            return
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'{self.settlement_code} - {self.village.village_name} ({self.payout_amount:,.0f} VND)'
+

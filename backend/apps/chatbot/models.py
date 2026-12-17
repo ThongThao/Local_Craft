@@ -90,9 +90,20 @@ class KnowledgeSource(models.Model):
         REJECTED = 'REJECTED', 'Từ chối'
         ARCHIVED = 'ARCHIVED', 'Lưu trữ'
 
+    class IndexStatus(models.TextChoices):
+        UPLOADED = 'UPLOADED', 'Đã tải lên'
+        PROCESSING = 'PROCESSING', 'Đang xử lý'
+        INDEXED = 'INDEXED', 'Đã lập chỉ mục'
+        FAILED = 'FAILED', 'Xử lý thất bại'
+        NEEDS_REINDEX = 'NEEDS_REINDEX', 'Cần lập chỉ mục lại'
+        DISABLED = 'DISABLED', 'Đã tắt'
+
     knowledge_source_id = models.BigAutoField(primary_key=True)
     source_title = models.CharField(max_length=250)
+    description = models.TextField(null=True, blank=True)
     source_type = models.CharField(max_length=30)
+    file_type = models.CharField(max_length=20, default='TEXT')
+    version = models.PositiveIntegerField(default=1)
     source_url = models.CharField(max_length=500, null=True, blank=True)
     source_content = models.TextField(null=True, blank=True)
     related_village = models.ForeignKey(
@@ -115,6 +126,23 @@ class KnowledgeSource(models.Model):
         max_length=20,
         choices=KnowledgeStatus.choices,
         default=KnowledgeStatus.PENDING,
+    )
+    index_status = models.CharField(
+        max_length=20,
+        choices=IndexStatus.choices,
+        default=IndexStatus.UPLOADED,
+    )
+    effective_from = models.DateTimeField(null=True, blank=True)
+    effective_until = models.DateTimeField(null=True, blank=True)
+    last_indexed_at = models.DateTimeField(null=True, blank=True)
+    processing_log = models.TextField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_knowledge_sources',
+        db_column='created_by',
     )
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -155,6 +183,7 @@ class KnowledgeChunk(models.Model):
     embedding_ref = models.CharField(max_length=255, null=True, blank=True)
     token_count = models.IntegerField(null=True, blank=True)
     content_hash = models.CharField(max_length=64, null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

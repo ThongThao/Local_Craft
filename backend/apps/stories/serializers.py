@@ -102,18 +102,22 @@ class CraftStorySerializer(serializers.ModelSerializer):
                             'status': 'Câu chuyện đang chờ Admin duyệt (PENDING). Vui lòng rút về bản nháp (DRAFT) trước khi chỉnh sửa.'
                         })
 
-                # If currently APPROVED, editing content requires re-review (status -> PENDING) unless setting to HIDDEN
-                elif current_status == CraftStory.StoryStatus.APPROVED:
-                    if target_status == CraftStory.StoryStatus.HIDDEN:
+                # If currently APPROVED or HIDDEN, disallow reverting to DRAFT (which would bypass delete guard)
+                elif current_status in (CraftStory.StoryStatus.APPROVED, CraftStory.StoryStatus.HIDDEN):
+                    if target_status == CraftStory.StoryStatus.DRAFT:
+                        raise serializers.ValidationError({
+                            'status': 'Không thể chuyển câu chuyện đã duyệt hoặc đang ẩn về Bản nháp (DRAFT).'
+                        })
+                    if current_status == CraftStory.StoryStatus.APPROVED and target_status == CraftStory.StoryStatus.HIDDEN:
                         pass
-                    elif target_status in [CraftStory.StoryStatus.APPROVED, None]:
-                        # Check if core fields were modified
+                    elif current_status == CraftStory.StoryStatus.APPROVED and target_status in [CraftStory.StoryStatus.APPROVED, None]:
+                        # Check if core fields were modified (including clearing to empty/None)
                         changed_content = any([
-                            attrs.get('title') and attrs.get('title') != self.instance.title,
-                            attrs.get('content') and attrs.get('content') != self.instance.content,
-                            attrs.get('summary') and attrs.get('summary') != self.instance.summary,
-                            attrs.get('cover_image_url') and attrs.get('cover_image_url') != self.instance.cover_image_url,
-                            attrs.get('artisan') and attrs.get('artisan') != self.instance.artisan,
+                            'title' in attrs and attrs.get('title') != self.instance.title,
+                            'content' in attrs and attrs.get('content') != self.instance.content,
+                            'summary' in attrs and attrs.get('summary') != self.instance.summary,
+                            'cover_image_url' in attrs and attrs.get('cover_image_url') != self.instance.cover_image_url,
+                            'artisan' in attrs and attrs.get('artisan') != self.instance.artisan,
                         ])
                         if changed_content:
                             # Automatically move to PENDING so Admin reviews the edited text

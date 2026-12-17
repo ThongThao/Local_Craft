@@ -367,13 +367,18 @@ class CreateBookingSerializer(serializers.Serializer):
         cutoff = now + timedelta(minutes=BOOKING_LEAD_TIME_MINUTES)
         if session_id:
             try:
-                session = WorkshopSession.objects.select_related('workshop').get(pk=session_id)
+                session = WorkshopSession.objects.select_related(
+                    'workshop', 'workshop__village', 'workshop__artisan'
+                ).get(pk=session_id)
             except WorkshopSession.DoesNotExist:
                 raise serializers.ValidationError({"session_id": "Phiên trải nghiệm không tồn tại."})
         elif workshop_id:
-            candidates = WorkshopSession.objects.select_related('workshop').filter(
+            candidates = WorkshopSession.objects.select_related(
+                'workshop', 'workshop__village', 'workshop__artisan'
+            ).filter(
                 workshop_id=workshop_id,
                 workshop__status=Workshop.WorkshopStatus.APPROVED,
+                workshop__village__status='ACTIVE',
                 status=WorkshopSession.SessionStatus.OPEN,
                 start_at__gt=cutoff,
             ).order_by('start_at')
@@ -384,8 +389,14 @@ class CreateBookingSerializer(serializers.Serializer):
         else:
             raise serializers.ValidationError("Cần cung cấp session_id hoặc workshop_id.")
 
-        if session.workshop.status != Workshop.WorkshopStatus.APPROVED:
-            raise serializers.ValidationError("Workshop hiện không khả dụng để đăng ký.")
+        ws = session.workshop
+        if (
+            ws.status != Workshop.WorkshopStatus.APPROVED
+            or not ws.village_id
+            or ws.village.status != 'ACTIVE'
+            or (ws.artisan_id and ws.artisan.verification_status != 'APPROVED')
+        ):
+            raise serializers.ValidationError("Workshop hoặc làng nghề hiện không khả dụng để đăng ký.")
 
         if session.status != WorkshopSession.SessionStatus.OPEN:
             raise serializers.ValidationError("Phiên trải nghiệm hiện không nhận đăng ký.")

@@ -4,6 +4,7 @@ from .groq_client import generate_rag_answer
 from .models import ChatMessage, ChatSession
 from .rag_service import retrieve_rag_context
 from .serializers import ChatSessionSerializer, ChatbotQuerySerializer
+from .tools import classify_chatbot_intent, execute_chatbot_tools
 
 
 class ChatbotQueryView(generics.GenericAPIView):
@@ -26,6 +27,12 @@ class ChatbotQueryView(generics.GenericAPIView):
         # 1. Get or create chat session with strict ownership verification (prevent IDOR)
         chat_session = None
         user = request.user if request.user.is_authenticated else None
+        anon_key = None
+        if user is None:
+            if not request.session.session_key:
+                request.session.create()
+            anon_key = request.session.session_key
+
         if session_id:
             chat_session = ChatSession.objects.filter(pk=session_id).first()
             if chat_session:
@@ -38,11 +45,15 @@ class ChatbotQueryView(generics.GenericAPIView):
                 elif user is not None:
                     # Do not allow an authenticated user to claim an unowned anonymous session ID
                     chat_session = None
+                elif chat_session.session_key and chat_session.session_key != anon_key:
+                    # Do not allow an anonymous caller to hijack another visitor's session
+                    chat_session = None
 
         if not chat_session:
             title = user_message[:40] + ('...' if len(user_message) > 40 else '')
             chat_session = ChatSession.objects.create(
                 user=user,
+                session_key=anon_key if user is None else None,
                 session_title=title,
                 status=ChatSession.SessionStatus.ACTIVE,
             )
@@ -69,15 +80,28 @@ class ChatbotQueryView(generics.GenericAPIView):
             message_content=user_message,
         )
 
-        # 3. Context-aware RAG query: for short follow-up questions (e.g. "giá bao nhiêu?"),
-        # combine with the immediately preceding user question so retrieval stays anchored.
+        # 3. Hybrid Intent Classification + Backend Read-Only Tools + RAG Retrieval
         retrieval_query = user_message
         if len(user_message.split()) <= 5:
             prev_user_turns = [h['content'] for h in conversation_history if h['role'] == 'user']
             if prev_user_turns:
                 retrieval_query = f'{prev_user_turns[-1]} {user_message}'
 
-        retrieved_docs, rag_meta = retrieve_rag_context(retrieval_query, top_k=6)
+        intent_info = classify_chatbot_intent(user_message)
+        tool_docs, tools_used = execute_chatbot_tools(intent_info, auth_user=user)
+
+        if intent_info.intent == 'TRANSACTIONAL' and tool_docs:
+            # Ground transactional answers strictly in verified backend tool data + relevant policy
+            policy_docs, rag_meta = retrieve_rag_context(retrieval_query, top_k=2)
+            retrieved_docs = tool_docs + [d for d in policy_docs if d.source_type == 'SUPPORT'][:2]
+        elif intent_info.intent == 'RECOMMENDATION' and tool_docs:
+            rag_docs, rag_meta = retrieve_rag_context(retrieval_query, top_k=4)
+            retrieved_docs = tool_docs + [d for d in rag_docs if d.url not in {t.url for t in tool_docs}][:3]
+        else:
+            retrieved_docs, rag_meta = retrieve_rag_context(retrieval_query)
+
+        rag_meta['intent'] = intent_info.intent
+        rag_meta['tools_used'] = tools_used
 
         # 4. Generate grounded Vietnamese answer via Groq LLM (with graceful fallback)
         answer = generate_rag_answer(
@@ -138,6 +162,8 @@ class ChatbotQueryView(generics.GenericAPIView):
                 'message': answer.text,
                 'sources': sources_used,
                 'citations': citations,
+                'intent': intent_info.intent,
+                'tools_used': tools_used,
                 'provider': answer.provider,
                 'model': answer.model,
             },

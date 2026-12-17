@@ -27,6 +27,11 @@ from apps.orders.models import Order
 # pyrefly: ignore [missing-import]
 from apps.payments.models import Payment, Refund
 # pyrefly: ignore [missing-import]
+from apps.payments.revenue_service import (
+    compute_admin_transaction_series,
+    compute_revenue_summary,
+)
+# pyrefly: ignore [missing-import]
 from apps.products.models import Product
 # pyrefly: ignore [missing-import]
 from apps.recommendations.models import Favorite
@@ -36,7 +41,7 @@ from apps.reviews.models import Review
 from apps.villages.models import CraftVillage
 # pyrefly: ignore [missing-import]
 from apps.workshops.models import Workshop
-from .models import SupportRequest
+from .models import SupportRequest, VillageSettlement
 
 
 def _pct_growth(current: int, previous: int) -> float:
@@ -70,149 +75,11 @@ def _normalize_tx_status(raw_status: str | None) -> str:
 
 
 def _build_transaction_series(range_key: str, now):
-    """Build real Order + WorkshopBooking volume & revenue series for 7d, 30d, or 12m."""
-    local_now = timezone.localtime(now)
-    series = []
-
-    if range_key == '7d':
-        start_day = local_now.date() - timedelta(days=6)
-        orders_qs = list(
-            Order.objects.filter(created_at__date__gte=start_day).values(
-                'created_at', 'total_amount', 'payment_status'
-            )
-        )
-        bookings_qs = list(
-            WorkshopBooking.objects.filter(created_at__date__gte=start_day).values(
-                'created_at', 'total_amount', 'status'
-            )
-        )
-        for i in range(7):
-            day = start_day + timedelta(days=i)
-            day_orders = [o for o in orders_qs if timezone.localtime(o['created_at']).date() == day]
-            day_bookings = [b for b in bookings_qs if timezone.localtime(b['created_at']).date() == day]
-            rev = sum(
-                Decimal(str(o['total_amount'] or 0))
-                for o in day_orders
-                if o['payment_status'] == Order.PaymentStatus.PAID
-            ) + sum(
-                Decimal(str(b['total_amount'] or 0))
-                for b in day_bookings
-                if b['status'] in (
-                WorkshopBooking.BookingStatus.CONFIRMED,
-                WorkshopBooking.BookingStatus.CHECKED_IN,
-                WorkshopBooking.BookingStatus.NO_SHOW,
-            )
-            )
-            series.append({
-                'label': day.strftime('%d/%m'),
-                'orders': len(day_orders),
-                'bookings': len(day_bookings),
-                'total': len(day_orders) + len(day_bookings),
-                'revenue': float(rev),
-            })
-        return series
-
-    if range_key == '12m':
-        # 12 calendar months ending with current month
-        months = []
-        y, m = local_now.year, local_now.month
-        for _ in range(12):
-            months.append((y, m))
-            m -= 1
-            if m == 0:
-                m = 12
-                y -= 1
-        months.reverse()
-        first_y, first_m = months[0]
-        start_dt = local_now.replace(year=first_y, month=first_m, day=1, hour=0, minute=0, second=0, microsecond=0)
-        orders_qs = list(
-            Order.objects.filter(created_at__gte=start_dt).values(
-                'created_at', 'total_amount', 'payment_status'
-            )
-        )
-        bookings_qs = list(
-            WorkshopBooking.objects.filter(created_at__gte=start_dt).values(
-                'created_at', 'total_amount', 'status'
-            )
-        )
-        for yr, mo in months:
-            mo_orders = [
-                o for o in orders_qs
-                if timezone.localtime(o['created_at']).year == yr
-                and timezone.localtime(o['created_at']).month == mo
-            ]
-            mo_bookings = [
-                b for b in bookings_qs
-                if timezone.localtime(b['created_at']).year == yr
-                and timezone.localtime(b['created_at']).month == mo
-            ]
-            rev = sum(
-                Decimal(str(o['total_amount'] or 0))
-                for o in mo_orders
-                if o['payment_status'] == Order.PaymentStatus.PAID
-            ) + sum(
-                Decimal(str(b['total_amount'] or 0))
-                for b in mo_bookings
-                if b['status'] in (
-                WorkshopBooking.BookingStatus.CONFIRMED,
-                WorkshopBooking.BookingStatus.CHECKED_IN,
-                WorkshopBooking.BookingStatus.NO_SHOW,
-            )
-            )
-            series.append({
-                'label': f'T{mo:02d}/{str(yr)[2:]}',
-                'orders': len(mo_orders),
-                'bookings': len(mo_bookings),
-                'total': len(mo_orders) + len(mo_bookings),
-                'revenue': float(rev),
-            })
-        return series
-
-    # Default: 30d grouped into 7 chronological checkpoints (~4-5 day buckets)
-    start_day = local_now.date() - timedelta(days=29)
-    orders_qs = list(
-        Order.objects.filter(created_at__date__gte=start_day).values(
-            'created_at', 'total_amount', 'payment_status'
-        )
-    )
-    bookings_qs = list(
-        WorkshopBooking.objects.filter(created_at__date__gte=start_day).values(
-            'created_at', 'total_amount', 'status'
-        )
-    )
-    bucket_edges = [0, 4, 8, 12, 16, 20, 25, 30]
-    for idx in range(7):
-        b_start = start_day + timedelta(days=bucket_edges[idx])
-        b_end = start_day + timedelta(days=bucket_edges[idx + 1] - 1)
-        b_orders = [
-            o for o in orders_qs
-            if b_start <= timezone.localtime(o['created_at']).date() <= b_end
-        ]
-        b_bookings = [
-            b for b in bookings_qs
-            if b_start <= timezone.localtime(b['created_at']).date() <= b_end
-        ]
-        rev = sum(
-            Decimal(str(o['total_amount'] or 0))
-            for o in b_orders
-            if o['payment_status'] == Order.PaymentStatus.PAID
-        ) + sum(
-            Decimal(str(b['total_amount'] or 0))
-            for b in b_bookings
-            if b['status'] in (
-                WorkshopBooking.BookingStatus.CONFIRMED,
-                WorkshopBooking.BookingStatus.CHECKED_IN,
-                WorkshopBooking.BookingStatus.NO_SHOW,
-            )
-        )
-        series.append({
-            'label': b_end.strftime('%d/%m'),
-            'orders': len(b_orders),
-            'bookings': len(b_bookings),
-            'total': len(b_orders) + len(b_bookings),
-            'revenue': float(rev),
-        })
-    return series
+    """
+    Build unified Order + WorkshopBooking volume & net revenue series for 7d, 30d, or 12m
+    via the Single Source of Truth revenue_service.
+    """
+    return compute_admin_transaction_series(range_key, now=now)
 
 
 class AdminDashboardView(APIView):
@@ -338,65 +205,15 @@ class AdminDashboardView(APIView):
             monthly_successful_transactions, prev_success_orders + prev_success_bookings
         )
 
-        paid_order_rev = (
-            Order.objects.filter(payment_status=Order.PaymentStatus.PAID).aggregate(
-                total=Sum('total_amount')
-            )['total']
-            or Decimal('0')
-        )
-        paid_booking_rev = (
-            WorkshopBooking.objects.filter(
-                status__in=[
-                WorkshopBooking.BookingStatus.CONFIRMED,
-                WorkshopBooking.BookingStatus.CHECKED_IN,
-                WorkshopBooking.BookingStatus.NO_SHOW,
-            ]
-            ).aggregate(total=Sum('total_amount'))['total']
-            or Decimal('0')
-        )
-        total_revenue = float(paid_order_rev + paid_booking_rev)
+        all_rev = compute_revenue_summary()
+        monthly_rev = compute_revenue_summary(start_dt=last_30d)
+        prev_monthly_rev = compute_revenue_summary(start_dt=prev_30d, end_dt=last_30d, end_exclusive=True)
 
-        monthly_order_rev = (
-            Order.objects.filter(
-                created_at__gte=last_30d,
-                payment_status=Order.PaymentStatus.PAID,
-            ).aggregate(total=Sum('total_amount'))['total']
-            or Decimal('0')
-        )
-        monthly_booking_rev = (
-            WorkshopBooking.objects.filter(
-                created_at__gte=last_30d,
-                status__in=[
-                WorkshopBooking.BookingStatus.CONFIRMED,
-                WorkshopBooking.BookingStatus.CHECKED_IN,
-                WorkshopBooking.BookingStatus.NO_SHOW,
-            ],
-            ).aggregate(total=Sum('total_amount'))['total']
-            or Decimal('0')
-        )
-        monthly_revenue = float(monthly_order_rev + monthly_booking_rev)
-
-        prev_order_rev = (
-            Order.objects.filter(
-                created_at__gte=prev_30d,
-                created_at__lt=last_30d,
-                payment_status=Order.PaymentStatus.PAID,
-            ).aggregate(total=Sum('total_amount'))['total']
-            or Decimal('0')
-        )
-        prev_booking_rev = (
-            WorkshopBooking.objects.filter(
-                created_at__gte=prev_30d,
-                created_at__lt=last_30d,
-                status__in=[
-                WorkshopBooking.BookingStatus.CONFIRMED,
-                WorkshopBooking.BookingStatus.CHECKED_IN,
-                WorkshopBooking.BookingStatus.NO_SHOW,
-            ],
-            ).aggregate(total=Sum('total_amount'))['total']
-            or Decimal('0')
-        )
-        prev_monthly_revenue = float(prev_order_rev + prev_booking_rev)
+        paid_order_rev = float(all_rev['net_order_revenue'])
+        paid_booking_rev = float(all_rev['net_workshop_revenue'])
+        total_revenue = float(all_rev['net_total_revenue'])
+        monthly_revenue = float(monthly_rev['net_total_revenue'])
+        prev_monthly_revenue = float(prev_monthly_rev['net_total_revenue'])
         revenue_growth_pct = (
             round(((monthly_revenue - prev_monthly_revenue) / prev_monthly_revenue) * 100.0, 1)
             if prev_monthly_revenue > 0
@@ -631,11 +448,20 @@ class AdminDashboardView(APIView):
         activities.sort(key=lambda x: x['created_at'], reverse=True)
         recent_activities = activities[:6]
 
+        pending_settlements = VillageSettlement.objects.filter(
+            status__in=[
+                VillageSettlement.SettlementStatus.REQUESTED,
+                VillageSettlement.SettlementStatus.PROCESSING,
+            ]
+        ).count()
+
         total_pending = (
-            villages_pending
+            pending_artisans
+            + villages_pending
             + products_pending
             + workshops_pending
             + pending_refunds
+            + pending_settlements
             + pending_support_requests
         )
 
@@ -681,6 +507,7 @@ class AdminDashboardView(APIView):
                     'products': products_pending,
                     'workshops': workshops_pending,
                     'transactions': pending_refunds,
+                    'settlements': pending_settlements,
                     'support_requests': pending_support_requests,
                     'total_pending': total_pending,
                 },
@@ -829,13 +656,11 @@ class AdminUserDetailUpdateView(APIView):
         if not target:
             return None, api_error(message='Không tìm thấy tài khoản người dùng.', status_code=404)
 
-        current_role_obj = next(iter(target.user_roles.all()), None)
-        current_role_code = (
-            current_role_obj.role.role_code
-            if current_role_obj and current_role_obj.role_id
-            else Role.RoleCode.TOURIST
+        is_target_admin = any(
+            ur.role_id and ur.role.role_code == Role.RoleCode.ADMIN
+            for ur in target.user_roles.all()
         )
-        if current_role_code == Role.RoleCode.ADMIN:
+        if is_target_admin:
             return None, api_error(
                 message='Không được phép xem hoặc chỉnh sửa tài khoản Quản trị viên tại màn hình này.',
                 status_code=403,
@@ -1271,6 +1096,15 @@ class AdminUserDetailUpdateView(APIView):
             if new_status != target.status:
                 if new_status == User.UserStatus.SUSPENDED:
                     target.suspend(revoke_tokens=True)
+                elif new_status == User.UserStatus.INACTIVE:
+                    target.status = User.UserStatus.INACTIVE
+                    target.save(update_fields=['status', 'updated_at'])
+                    try:
+                        from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
+                        for tok in OutstandingToken.objects.filter(user=target):
+                            BlacklistedToken.objects.get_or_create(token=tok)
+                    except Exception:
+                        pass
                 else:
                     target.status = new_status
                     target.save(update_fields=['status', 'updated_at'])

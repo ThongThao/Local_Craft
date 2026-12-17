@@ -28,6 +28,8 @@ from apps.orders.models import Order
 # pyrefly: ignore [missing-import]
 from apps.payments.models import Payment, Refund
 # pyrefly: ignore [missing-import]
+from apps.payments.revenue_service import compute_revenue_summary
+# pyrefly: ignore [missing-import]
 from apps.products.models import Product
 # pyrefly: ignore [missing-import]
 from apps.reviews.models import Review
@@ -39,8 +41,8 @@ from apps.workshops.models import Workshop, WorkshopSession
 
 def _compute_village_financials(village: CraftVillage) -> dict:
     """
-    Compute exact net revenue (paid/completed minus completed refunds) and
-    detailed order/booking breakdowns for a craft village.
+    Compute exact net revenue and detailed order/booking breakdowns for a craft village
+    using the unified Single Source of Truth revenue_service.
     """
     orders = list(
         Order.objects.select_related('user')
@@ -48,53 +50,9 @@ def _compute_village_financials(village: CraftVillage) -> dict:
         .prefetch_related('payments__refunds')
         .order_by('-created_at')
     )
-    orders_rev = Decimal('0')
-    refunded_total = Decimal('0')
-    orders_completed = 0
-    orders_pending = 0
-    orders_cancelled = 0
-
-    for o in orders:
-        if o.status == Order.OrderStatus.COMPLETED:
-            orders_completed += 1
-        elif o.status == Order.OrderStatus.CANCELLED:
-            orders_cancelled += 1
-        else:
-            orders_pending += 1
-
-        order_payments = list(o.payments.all())
-        has_paid_pay = any(
-            p.status in (
-                Payment.PaymentRecordStatus.SUCCESS,
-                Payment.PaymentRecordStatus.PARTIALLY_REFUNDED,
-                Payment.PaymentRecordStatus.REFUNDED,
-            )
-            for p in order_payments
-        )
-        was_paid = (
-            o.payment_status in (
-                Order.PaymentStatus.PAID,
-                Order.PaymentStatus.PARTIALLY_REFUNDED,
-                Order.PaymentStatus.REFUNDED,
-            )
-            or o.status == Order.OrderStatus.COMPLETED
-            or has_paid_pay
-        )
-        if not was_paid:
-            continue
-        gross = Decimal(str(o.total_amount or 0))
-        refunded = Decimal('0')
-        for p in order_payments:
-            for rf in p.refunds.all():
-                if rf.status == Refund.RefundStatus.COMPLETED:
-                    refunded += Decimal(
-                        str(rf.amount_approved if rf.amount_approved is not None else rf.amount_requested or 0)
-                    )
-        if o.payment_status == Order.PaymentStatus.REFUNDED and refunded <= 0:
-            refunded = gross
-        capped = min(gross, refunded)
-        refunded_total += capped
-        orders_rev += max(Decimal('0'), gross - capped)
+    orders_completed = sum(1 for o in orders if o.status == Order.OrderStatus.COMPLETED)
+    orders_cancelled = sum(1 for o in orders if o.status == Order.OrderStatus.CANCELLED)
+    orders_pending = len(orders) - orders_completed - orders_cancelled
 
     bookings = list(
         WorkshopBooking.objects.select_related('user', 'session__workshop')
@@ -102,65 +60,28 @@ def _compute_village_financials(village: CraftVillage) -> dict:
         .prefetch_related('payments__refunds')
         .order_by('-created_at')
     )
-    bookings_rev = Decimal('0')
-    bookings_confirmed = 0
-    bookings_cancelled = 0
+    bookings_confirmed = sum(
+        1 for b in bookings
+        if b.status in (WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.CHECKED_IN)
+    )
+    bookings_cancelled = sum(
+        1 for b in bookings
+        if b.status in (WorkshopBooking.BookingStatus.CANCELLED, WorkshopBooking.BookingStatus.NO_SHOW)
+    )
 
-    for b in bookings:
-        if b.status in (
-            WorkshopBooking.BookingStatus.CONFIRMED,
-            WorkshopBooking.BookingStatus.CHECKED_IN,
-        ):
-            bookings_confirmed += 1
-        elif b.status in (
-            WorkshopBooking.BookingStatus.CANCELLED,
-            WorkshopBooking.BookingStatus.NO_SHOW,
-        ):
-            bookings_cancelled += 1
-
-        b_payments = list(b.payments.all())
-        has_paid_pay = any(
-            p.status in (
-                Payment.PaymentRecordStatus.SUCCESS,
-                Payment.PaymentRecordStatus.PARTIALLY_REFUNDED,
-                Payment.PaymentRecordStatus.REFUNDED,
-            )
-            for p in b_payments
-        )
-        was_paid = (
-            b.status in (
-                WorkshopBooking.BookingStatus.CONFIRMED,
-                WorkshopBooking.BookingStatus.CHECKED_IN,
-                WorkshopBooking.BookingStatus.NO_SHOW,
-            )
-            or has_paid_pay
-        )
-        if not was_paid:
-            continue
-        gross = Decimal(str(b.total_amount or 0))
-        refunded = Decimal('0')
-        has_full_refund = False
-        for p in b_payments:
-            if p.status == Payment.PaymentRecordStatus.REFUNDED:
-                has_full_refund = True
-            for rf in p.refunds.all():
-                if rf.status == Refund.RefundStatus.COMPLETED:
-                    refunded += Decimal(
-                        str(rf.amount_approved if rf.amount_approved is not None else rf.amount_requested or 0)
-                    )
-        if has_full_refund and refunded <= 0:
-            refunded = gross
-        capped = min(gross, refunded)
-        refunded_total += capped
-        bookings_rev += max(Decimal('0'), gross - capped)
+    rev = compute_revenue_summary(
+        prefetched_orders=orders,
+        prefetched_bookings=bookings,
+    )
 
     return {
         'orders': orders,
         'bookings': bookings,
-        'orders_revenue': float(orders_rev),
-        'bookings_revenue': float(bookings_rev),
-        'refunded_total': float(refunded_total),
-        'total_revenue': float(orders_rev + bookings_rev),
+        'orders_revenue': float(rev['net_order_revenue']),
+        'bookings_revenue': float(rev['net_workshop_revenue']),
+        'refunded_total': float(rev['total_refunded_amount']),
+        'pending_refund_total': float(rev['pending_refund_amount']),
+        'total_revenue': float(rev['net_total_revenue']),
         'orders_total': len(orders),
         'orders_completed': orders_completed,
         'orders_pending': orders_pending,
@@ -545,6 +466,30 @@ class AdminVillageDetailStatusView(APIView):
             )
 
         prev_status = village.status
+        allowed_transitions = {
+            CraftVillage.VillageStatus.PENDING: {
+                CraftVillage.VillageStatus.ACTIVE,
+                CraftVillage.VillageStatus.REJECTED,
+            },
+            CraftVillage.VillageStatus.ACTIVE: {
+                CraftVillage.VillageStatus.INACTIVE,
+                CraftVillage.VillageStatus.ACTIVE,
+            },
+            CraftVillage.VillageStatus.INACTIVE: {
+                CraftVillage.VillageStatus.ACTIVE,
+                CraftVillage.VillageStatus.INACTIVE,
+            },
+            CraftVillage.VillageStatus.REJECTED: {
+                CraftVillage.VillageStatus.ACTIVE,
+                CraftVillage.VillageStatus.REJECTED,
+            },
+        }
+        if st not in allowed_transitions.get(prev_status, set()):
+            return api_error(
+                message=f'Không thể chuyển trạng thái làng nghề từ {prev_status} sang {st}.',
+                status_code=400,
+            )
+
         village.status = st
         update_fields = ['status', 'updated_at']
         if note is not None:
@@ -559,8 +504,8 @@ class AdminVillageDetailStatusView(APIView):
 
         village.save(update_fields=update_fields)
 
-        # Notify village manager of approval / rejection / pause
-        if village.manager_user_id:
+        # Notify village manager of approval / rejection / pause / reactivate
+        if village.manager_user_id and st != prev_status:
             try:
                 from apps.notifications.services import notify_user
                 if st == CraftVillage.VillageStatus.ACTIVE and prev_status in (
@@ -587,6 +532,30 @@ class AdminVillageDetailStatusView(APIView):
                         message=(
                             f'Hồ sơ làng nghề "{village.village_name}" chưa đạt yêu cầu hiển thị. '
                             f'Lý do: {note}. Bạn có thể chỉnh sửa thông tin và gửi duyệt lại.'
+                        ),
+                        target_type='VILLAGE',
+                        target_id=village.village_id,
+                    )
+                elif st == CraftVillage.VillageStatus.INACTIVE:
+                    notify_user(
+                        village.manager_user,
+                        notification_type='VILLAGE_PAUSED',
+                        title=f'Làng nghề "{village.village_name}" đã bị tạm ẩn hiển thị',
+                        message=(
+                            f'Quản trị viên đã tạm ẩn hiển thị làng nghề "{village.village_name}".'
+                            + (f' Ghi chú: {note}' if note else '')
+                        ),
+                        target_type='VILLAGE',
+                        target_id=village.village_id,
+                    )
+                elif st == CraftVillage.VillageStatus.ACTIVE and prev_status == CraftVillage.VillageStatus.INACTIVE:
+                    notify_user(
+                        village.manager_user,
+                        notification_type='VILLAGE_REACTIVATED',
+                        title=f'Làng nghề "{village.village_name}" đã được khôi phục hiển thị',
+                        message=(
+                            f'Quản trị viên đã mở lại hiển thị công khai cho làng nghề "{village.village_name}".'
+                            + (f' Ghi chú: {note}' if note else '')
                         ),
                         target_type='VILLAGE',
                         target_id=village.village_id,

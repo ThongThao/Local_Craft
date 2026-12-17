@@ -51,6 +51,13 @@ def _mark_payment_succeeded(payment: Payment, provider_txn_id: str) -> dict:
     Returns {'refund_required': bool, 'outcome': str}.
     """
     now = timezone.now()
+    # Guard against replay after refund: NEVER reset REFUNDED / PARTIALLY_REFUNDED back to SUCCESS
+    if payment.status in (
+        Payment.PaymentRecordStatus.REFUNDED,
+        Payment.PaymentRecordStatus.PARTIALLY_REFUNDED,
+    ):
+        return {'refund_required': False, 'outcome': 'ALREADY_REFUNDED'}
+
     already_success = payment.status == Payment.PaymentRecordStatus.SUCCESS
     if not already_success:
         payment.status = Payment.PaymentRecordStatus.SUCCESS
@@ -195,8 +202,12 @@ def _mark_payment_succeeded(payment: Payment, provider_txn_id: str) -> dict:
 
 
 def _mark_payment_failed_or_cancelled(payment: Payment, response_code: str, provider_txn_id: str = ''):
-    """Mark a PENDING payment as CANCELLED (code 24) or FAILED without touching already-paid rows."""
-    if payment.status == Payment.PaymentRecordStatus.SUCCESS:
+    """Mark a PENDING payment as CANCELLED (code 24) or FAILED without touching paid/refunded rows."""
+    if payment.status in (
+        Payment.PaymentRecordStatus.SUCCESS,
+        Payment.PaymentRecordStatus.REFUNDED,
+        Payment.PaymentRecordStatus.PARTIALLY_REFUNDED,
+    ):
         return
     prev_status = payment.status
     payment.status = (
@@ -705,6 +716,12 @@ class AdminRefundReviewView(generics.GenericAPIView):
                     status_code=400,
                 )
 
+            if refund.status == Refund.RefundStatus.PROCESSING and new_status == Refund.RefundStatus.PROCESSING:
+                return api_error(
+                    message="Yêu cầu hoàn tiền này đang ở trạng thái Đang chuyển khoản rồi.",
+                    status_code=400,
+                )
+
             if new_status == Refund.RefundStatus.REJECTED and not vd.get('admin_note', '').strip():
                 return api_error(message="Vui lòng nhập lý do từ chối hoàn tiền.", status_code=400)
 
@@ -716,9 +733,30 @@ class AdminRefundReviewView(generics.GenericAPIView):
                     status_code=400,
                 )
 
+            prior_refunded = sum(
+                (
+                    (r.amount_approved if r.amount_approved is not None else r.amount_requested) or Decimal('0')
+                    for r in Refund.objects.filter(
+                        payment=refund.payment,
+                        status=Refund.RefundStatus.COMPLETED,
+                    ).exclude(pk=refund.pk)
+                ),
+                Decimal('0'),
+            )
             amount_approved = vd.get('amount_approved')
-            if amount_approved is not None and amount_approved > refund.payment.amount:
-                return api_error(message="Số tiền duyệt hoàn không thể lớn hơn số tiền đã thanh toán.", status_code=400)
+            effective_amount = (
+                amount_approved
+                if amount_approved is not None
+                else (refund.amount_approved if refund.amount_approved is not None else refund.amount_requested)
+            )
+            if new_status in (Refund.RefundStatus.PROCESSING, Refund.RefundStatus.COMPLETED):
+                if effective_amount is None or effective_amount <= Decimal('0'):
+                    return api_error(message="Số tiền duyệt hoàn phải lớn hơn 0.", status_code=400)
+                if prior_refunded + effective_amount > refund.payment.amount:
+                    return api_error(
+                        message="Tổng số tiền hoàn lũy kế không thể vượt quá số tiền đã thanh toán.",
+                        status_code=400,
+                    )
 
             refund.status = new_status
             if vd.get('admin_note'):
@@ -738,7 +776,8 @@ class AdminRefundReviewView(generics.GenericAPIView):
             payment = refund.payment
             if new_status == Refund.RefundStatus.COMPLETED:
                 approved_val = refund.amount_approved if refund.amount_approved is not None else refund.amount_requested
-                is_partial = approved_val < payment.amount
+                cumulative_refunded = prior_refunded + approved_val
+                is_partial = cumulative_refunded < payment.amount
                 payment.status = (
                     Payment.PaymentRecordStatus.PARTIALLY_REFUNDED
                     if is_partial
@@ -746,12 +785,19 @@ class AdminRefundReviewView(generics.GenericAPIView):
                 )
                 payment.save(update_fields=['status', 'updated_at'])
                 if payment.order_id:
-                    payment.order.payment_status = (
-                        Order.PaymentStatus.PARTIALLY_REFUNDED
-                        if is_partial
-                        else Order.PaymentStatus.REFUNDED
-                    )
-                    payment.order.save(update_fields=['payment_status', 'updated_at'])
+                    # Do NOT overwrite order.payment_status if another SUCCESS payment still covers this order
+                    # (e.g. refunding a duplicate VNPay payment on an active order)
+                    has_other_success_pay = Payment.objects.filter(
+                        order_id=payment.order_id,
+                        status=Payment.PaymentRecordStatus.SUCCESS,
+                    ).exclude(pk=payment.pk).exists()
+                    if not has_other_success_pay:
+                        payment.order.payment_status = (
+                            Order.PaymentStatus.PARTIALLY_REFUNDED
+                            if is_partial
+                            else Order.PaymentStatus.REFUNDED
+                        )
+                        payment.order.save(update_fields=['payment_status', 'updated_at'])
 
             target_type = 'ORDER' if payment.order_id else 'BOOKING' if payment.booking_id else 'REFUND'
             target_id = payment.order_id or payment.booking_id or refund.refund_id

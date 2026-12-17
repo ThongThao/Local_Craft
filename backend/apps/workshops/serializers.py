@@ -109,16 +109,24 @@ class WorkshopSessionCreateUpdateSerializer(serializers.ModelSerializer):
         end_at = attrs.get('end_at') or (self.instance.end_at if self.instance else None)
         workshop = attrs.get('workshop') or self.context.get('workshop') or (self.instance.workshop if self.instance else None)
 
-        # 1. Block editing if already cancelled or completed
-        if self.instance and self.instance.status in [WorkshopSession.SessionStatus.CANCELLED, WorkshopSession.SessionStatus.COMPLETED]:
+        # 1. Block editing if already cancelled or completed or past end_at
+        if self.instance and (
+            self.instance.status in [WorkshopSession.SessionStatus.CANCELLED, WorkshopSession.SessionStatus.COMPLETED]
+            or (self.instance.end_at and self.instance.end_at <= now)
+        ):
             raise serializers.ValidationError({
-                'status': f"Không thể chỉnh sửa buổi workshop đang ở trạng thái {self.instance.get_status_display()}."
+                'status': f"Không thể chỉnh sửa buổi workshop đã kết thúc hoặc ở trạng thái {self.instance.get_status_display()}."
             })
 
-        # 1b. Disallow directly setting CANCELLED via edit; must go through /sessions/<pk>/cancel/
-        if attrs.get('status') == WorkshopSession.SessionStatus.CANCELLED:
+        # 1b. Disallow directly setting CANCELLED, COMPLETED, or FULL via create/PATCH
+        req_status = attrs.get('status')
+        if req_status == WorkshopSession.SessionStatus.CANCELLED:
             raise serializers.ValidationError({
                 'status': "Vui lòng sử dụng chức năng 'Hủy buổi workshop' để hủy lịch và tự động hoàn chỗ/hoàn tiền cho khách."
+            })
+        if req_status in (WorkshopSession.SessionStatus.COMPLETED, WorkshopSession.SessionStatus.FULL):
+            raise serializers.ValidationError({
+                'status': "Trạng thái Hoàn thành (COMPLETED) và Đã đầy (FULL) được hệ thống tự động cập nhật theo lịch và số chỗ thực tế."
             })
 
         # 2. Logic check: end_at must be strictly greater than start_at
@@ -127,19 +135,32 @@ class WorkshopSessionCreateUpdateSerializer(serializers.ModelSerializer):
                 'end_at': 'Thời gian kết thúc phải diễn ra sau thời gian bắt đầu.'
             })
 
-        # 3. Check start_at not in the past
+        # 3. Check start_at not in the past & enforce reschedule endpoint when bookings exist
         if not self.instance:
             if start_at and start_at < now:
                 raise serializers.ValidationError({
                     'start_at': 'Thời gian bắt đầu buổi workshop không được ở trong quá khứ.'
                 })
-        elif 'start_at' in attrs:
-            if attrs['start_at'] < now and self.instance.start_at >= now:
+        elif 'start_at' in attrs or 'end_at' in attrs:
+            if self.instance.start_at <= now:
+                raise serializers.ValidationError({
+                    'start_at': 'Không thể thay đổi thời gian của buổi workshop đã bắt đầu.'
+                })
+            if attrs.get('start_at') and attrs['start_at'] < now:
                 raise serializers.ValidationError({
                     'start_at': 'Không thể dời thời gian bắt đầu về quá khứ.'
                 })
+            if self.instance.booked_participants > 0:
+                raise serializers.ValidationError({
+                    'start_at': 'Buổi workshop đã có khách đặt chỗ. Vui lòng sử dụng chức năng Dời lịch (Reschedule) để thông báo cho khách.'
+                })
 
-        # 4. Capacity reduction check
+        # 4. Capacity checks (must be >= workshop.min_participants and >= booked_participants)
+        eff_capacity = attrs.get('capacity', self.instance.capacity if self.instance else None)
+        if workshop and eff_capacity is not None and workshop.min_participants and eff_capacity < workshop.min_participants:
+            raise serializers.ValidationError({
+                'capacity': f"Sức chứa ({eff_capacity}) không được nhỏ hơn số khách tối thiểu của workshop ({workshop.min_participants})."
+            })
         if self.instance and 'capacity' in attrs:
             new_capacity = attrs['capacity']
             if new_capacity < self.instance.booked_participants:

@@ -258,9 +258,22 @@ class CustomTokenRefreshView(TokenRefreshView):
     """
     POST /api/v1/auth/token/refresh/
     Refresh access token wrapped in standard LocalCraft response.
+    Blocks refresh if the account is no longer ACTIVE (SUSPENDED / INACTIVE).
     """
     def post(self, request, *args, **kwargs):
         try:
+            raw_refresh = request.data.get('refresh')
+            if raw_refresh:
+                from rest_framework_simplejwt.tokens import RefreshToken
+                token_obj = RefreshToken(raw_refresh)
+                uid = token_obj.get('user_id')
+                if uid:
+                    u = User.objects.filter(pk=uid).only('user_id', 'status').first()
+                    if not u or u.status != User.UserStatus.ACTIVE:
+                        return api_error(
+                            message='Tài khoản đã bị tạm khóa hoặc ngừng hoạt động.',
+                            status_code=401,
+                        )
             response = super().post(request, *args, **kwargs)
             if response.status_code == 200:
                 return api_success(data=response.data, message='Làm mới access token thành công.')

@@ -276,9 +276,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
   const isSameProvinceForExpress = useCallback(
     (villageProvince: string): boolean => {
-      const vp = villageProvince.trim().toLowerCase().replace(/^tp\.?\s*/i, '');
+      const normalize = (s: string) =>
+        s
+          .trim()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/gi, 'd')
+          .toLowerCase()
+          .replace(/^(thanh pho|tinh|tp\.?)\s+/i, '')
+          .trim();
+      const vp = normalize(villageProvince);
       if (!vp) return false;
-      const destText = `${province} ${detailAddress}`.toLowerCase().replace(/^tp\.?\s*/i, '');
+      const destText = normalize(`${province} ${detailAddress}`);
       return destText.includes(vp);
     },
     [province, detailAddress]

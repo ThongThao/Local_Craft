@@ -49,6 +49,7 @@ class ProductListView(generics.ListCreateAPIView):
         is_admin = user and user.is_authenticated and user_has_role(user, 'ADMIN')
         is_village_manager = user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE')
 
+        from django.db.models import Q
         if is_admin:
             village_id = self.request.query_params.get('village_id')
             if village_id:
@@ -60,8 +61,13 @@ class ProductListView(generics.ListCreateAPIView):
             else:
                 qs = qs.none()
         else:
-            # Tourist or anonymous: only show APPROVED and visible products
-            qs = qs.filter(status=Product.ProductStatus.APPROVED)
+            # Tourist or anonymous: only show APPROVED products of ACTIVE villages & approved/unassigned artisans
+            qs = qs.filter(
+                status=Product.ProductStatus.APPROVED,
+                village__status='ACTIVE',
+            ).filter(
+                Q(artisan__isnull=True) | Q(artisan__verification_status='APPROVED')
+            )
             village_id = self.request.query_params.get('village_id')
             if village_id:
                 qs = qs.filter(village_id=village_id)
@@ -282,12 +288,14 @@ class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
             return qs
         if user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE'):
             managed_village = getattr(user, 'managed_village', None)
+        public_q = Q(status=Product.ProductStatus.APPROVED, village__status='ACTIVE') & (
+            Q(artisan__isnull=True) | Q(artisan__verification_status='APPROVED')
+        )
+        if user and user.is_authenticated and user_has_role(user, 'CRAFT_VILLAGE'):
+            managed_village = getattr(user, 'managed_village', None)
             if managed_village:
-                return qs.filter(
-                    Q(status=Product.ProductStatus.APPROVED)
-                    | Q(village_id=managed_village.village_id)
-                )
-        return qs.filter(status=Product.ProductStatus.APPROVED)
+                return qs.filter(public_q | Q(village_id=managed_village.village_id))
+        return qs.filter(public_q)
 
     def get_permissions(self):
         if self.request.method in permissions.SAFE_METHODS:
@@ -318,13 +326,21 @@ class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
         instance = self.get_object()
         self.check_object_permissions(request, instance)
 
-        # Prevent changing village or self-approving status for village managers
+        # Prevent changing village, self-approving/rejecting, or bypassing re-moderation on APPROVED products
         data = request.data.copy()
         if not user_has_role(request.user, 'ADMIN'):
             if 'village' in data:
                 data['village'] = instance.village_id
-            if 'status' in data and str(data.get('status')).upper() == Product.ProductStatus.APPROVED:
-                data['status'] = instance.status
+            req_st = str(data.get('status') or '').upper().strip()
+            if req_st in (Product.ProductStatus.APPROVED, Product.ProductStatus.REJECTED):
+                return api_error(
+                    message="Làng nghề không thể tự đặt trạng thái Đã duyệt hoặc Từ chối cho sản phẩm.",
+                    status_code=status.HTTP_403_FORBIDDEN,
+                )
+            content_fields = {'product_name', 'description', 'base_price', 'cover_image_url', 'category', 'artisan'}
+            if instance.status == Product.ProductStatus.APPROVED and any(f in data for f in content_fields):
+                if req_st != Product.ProductStatus.HIDDEN:
+                    data['status'] = Product.ProductStatus.PENDING
 
         old_status = instance.status
         serializer = ProductSerializer(instance, data=data, partial=partial)
@@ -390,6 +406,7 @@ class VillageVariantListView(generics.GenericAPIView):
             'inventory',
         )
 
+        from django.db.models import Q
         if is_admin:
             village_id = request.query_params.get('village_id')
             if village_id and str(village_id).isdigit():

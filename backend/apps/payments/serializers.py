@@ -86,6 +86,23 @@ class CreateRefundRequestSerializer(serializers.Serializer):
             order = Order.objects.filter(pk=order_id, user=user).first()
             if not order:
                 raise serializers.ValidationError({'order_id': 'Đơn hàng không tồn tại.'})
+            # Check if an existing system-generated REQUESTED refund (e.g. village-cancelled 100% or duplicate payment)
+            # is waiting for bank details — preserve its amount_requested instead of slashing via customer policy!
+            existing_req_refund = (
+                Refund.objects.select_related('payment', 'refund_policy')
+                .filter(
+                    payment__order=order,
+                    status__in=[Refund.RefundStatus.REQUESTED, Refund.RefundStatus.DRAFT],
+                )
+                .order_by('-created_at')
+                .first()
+            )
+            if existing_req_refund:
+                attrs['payment_obj'] = existing_req_refund.payment
+                attrs['amount_requested'] = existing_req_refund.amount_requested
+                attrs['refund_policy'] = existing_req_refund.refund_policy
+                return attrs
+
             paid_payment = (
                 Payment.objects.filter(order=order, status=Payment.PaymentRecordStatus.SUCCESS)
                 .order_by('-paid_at', '-created_at')
@@ -104,6 +121,21 @@ class CreateRefundRequestSerializer(serializers.Serializer):
             booking = WorkshopBooking.objects.select_related('session__workshop').filter(pk=booking_id, user=user).first()
             if not booking:
                 raise serializers.ValidationError({'booking_id': 'Đơn đặt chỗ workshop không tồn tại.'})
+            existing_req_refund = (
+                Refund.objects.select_related('payment', 'refund_policy')
+                .filter(
+                    payment__booking=booking,
+                    status__in=[Refund.RefundStatus.REQUESTED, Refund.RefundStatus.DRAFT],
+                )
+                .order_by('-created_at')
+                .first()
+            )
+            if existing_req_refund:
+                attrs['payment_obj'] = existing_req_refund.payment
+                attrs['amount_requested'] = existing_req_refund.amount_requested
+                attrs['refund_policy'] = existing_req_refund.refund_policy
+                return attrs
+
             paid_payment = (
                 Payment.objects.filter(booking=booking, status=Payment.PaymentRecordStatus.SUCCESS)
                 .order_by('-paid_at', '-created_at')

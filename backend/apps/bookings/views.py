@@ -298,7 +298,7 @@ class BookingCancelView(generics.GenericAPIView):
             ):
                 return api_error(message=f"Đơn đăng ký đang ở trạng thái {booking.status}, không thể hủy", status_code=400)
 
-            if is_owner and not (is_admin or is_village_owner) and booking.session.start_at <= timezone.now():
+            if booking.session.start_at <= timezone.now():
                 return api_error(
                     message="Phiên workshop đã bắt đầu hoặc đã kết thúc, không thể hủy đặt chỗ.",
                     status_code=400,
@@ -326,7 +326,11 @@ class BookingCancelView(generics.GenericAPIView):
                     status_code=status.HTTP_409_CONFLICT,
                 )
             session.booked_participants -= booking.participant_count
-            if session.status == WorkshopSession.SessionStatus.FULL and session.booked_participants < session.capacity:
+            if (
+                session.status == WorkshopSession.SessionStatus.FULL
+                and session.booked_participants < session.capacity
+                and session.start_at > timezone.now()
+            ):
                 session.status = WorkshopSession.SessionStatus.OPEN
             session.save(update_fields=['booked_participants', 'status', 'updated_at'])
 
@@ -504,6 +508,11 @@ class VillageBookingStatusView(generics.GenericAPIView):
                 )
 
             now = timezone.now()
+            if booking.session.status == WorkshopSession.SessionStatus.CANCELLED:
+                return api_error(
+                    message="Phiên workshop đã bị hủy, không thể cập nhật trạng thái đặt chỗ.",
+                    status_code=400,
+                )
             if new_status == WorkshopBooking.BookingStatus.CONFIRMED:
                 has_paid = Payment.objects.filter(
                     booking=booking, status=Payment.PaymentRecordStatus.SUCCESS
@@ -525,12 +534,14 @@ class VillageBookingStatusView(generics.GenericAPIView):
                     status_code=400,
                 )
 
-            if new_status in (
-                WorkshopBooking.BookingStatus.CHECKED_IN,
-                WorkshopBooking.BookingStatus.NO_SHOW,
-            ) and booking.session.start_at > now:
+            if new_status == WorkshopBooking.BookingStatus.CHECKED_IN and now < booking.session.start_at - timedelta(minutes=60):
                 return api_error(
-                    message="Chỉ có thể đánh dấu Đã check-in hoặc Không tham gia sau khi buổi workshop đã bắt đầu.",
+                    message="Chỉ có thể check-in từ 60 phút trước giờ bắt đầu buổi workshop.",
+                    status_code=400,
+                )
+            if new_status == WorkshopBooking.BookingStatus.NO_SHOW and booking.session.start_at > now:
+                return api_error(
+                    message="Chỉ có thể đánh dấu Không tham gia sau khi buổi workshop đã bắt đầu.",
                     status_code=400,
                 )
 
@@ -657,6 +668,7 @@ class BookingAttendanceView(generics.GenericAPIView):
                 is_village_manager and
                 hasattr(user, 'managed_village') and
                 user.managed_village and
+                user.managed_village.status == 'ACTIVE' and
                 workshop.village_id == user.managed_village.village_id
             )
 

@@ -15,6 +15,11 @@ from apps.workshops.models import Workshop, WorkshopSession
 from apps.bookings.models import WorkshopBooking
 from apps.orders.models import OrderItem, Order
 from apps.payments.models import Payment, Refund
+from apps.payments.revenue_service import (
+    compute_revenue_summary,
+    evaluate_booking_revenue,
+    evaluate_order_revenue,
+)
 
 
 class VillageAnalyticsService:
@@ -216,27 +221,18 @@ class VillageAnalyticsService:
         ).aggregate(total_qty=Coalesce(Sum('quantity'), 0))
         total_items_sold = items_sold_agg['total_qty']
 
-        # Product Financials
-        paid_vos = non_cancelled_vos.filter(payment_status=Order.PaymentStatus.PAID)
-        paid_financials = paid_vos.aggregate(
-            subtotal=Coalesce(Sum('subtotal'), Decimal('0.00')),
-            shipping_fee=Coalesce(Sum('shipping_fee'), Decimal('0.00')),
-            total_amount=Coalesce(Sum('total_amount'), Decimal('0.00')),
+        # Unified Product & Workshop Financials (Single Source of Truth)
+        rev = compute_revenue_summary(
+            village=village,
+            start_dt=start_dt,
+            end_dt=end_dt,
         )
-        product_subtotal = float(paid_financials['subtotal'])
-        product_shipping_fee = float(paid_financials['shipping_fee'])
+        product_subtotal = float(rev['order_subtotal'])
+        product_shipping_fee = float(rev['order_shipping_fee'])
         product_discount_amount = 0.0
-        product_gross_revenue = float(paid_financials['total_amount'])
-
-        # Product Refunds
-        product_refunds_qs = Refund.objects.filter(
-            payment__order__village=village,
-            status=Refund.RefundStatus.COMPLETED,
-            processed_at__gte=start_dt,
-            processed_at__lte=end_dt,
-        )
-        product_refunds = float(product_refunds_qs.aggregate(t=Coalesce(Sum('amount_approved'), Decimal('0.00')))['t'])
-        net_product_revenue = max(0.0, product_gross_revenue - product_refunds)
+        product_gross_revenue = float(rev['gross_order_revenue'])
+        product_refunds = float(rev['refunded_order_amount'])
+        net_product_revenue = float(rev['net_order_revenue'])
 
         # 2. Workshop Bookings & Financials
         bookings_qs = WorkshopBooking.objects.filter(
@@ -274,34 +270,22 @@ class VillageAnalyticsService:
         completion_base = completed_bookings + no_show_bookings
         completion_rate = round((completed_bookings / completion_base) * 100, 1) if completion_base > 0 else 0.0
 
-        # Workshop Payments & Refunds
-        payments_qs = Payment.objects.filter(
-            booking__session__workshop__village=village,
-            status=Payment.PaymentRecordStatus.SUCCESS,
-            paid_at__gte=start_dt,
-            paid_at__lte=end_dt,
-        )
-        workshop_gross_revenue = float(payments_qs.aggregate(t=Coalesce(Sum('amount'), Decimal('0.00')))['t'])
-
-        wk_refunds_qs = Refund.objects.filter(
-            payment__booking__session__workshop__village=village,
-            status=Refund.RefundStatus.COMPLETED,
-            processed_at__gte=start_dt,
-            processed_at__lte=end_dt,
-        )
-        workshop_refunds = float(wk_refunds_qs.aggregate(t=Coalesce(Sum('amount_approved'), Decimal('0.00')))['t'])
-        net_workshop_revenue = max(0.0, workshop_gross_revenue - workshop_refunds)
+        workshop_gross_revenue = float(rev['gross_workshop_revenue'])
+        workshop_refunds = float(rev['refunded_workshop_amount'])
+        net_workshop_revenue = float(rev['net_workshop_revenue'])
 
         # 3. Overall Net Revenue
-        total_gross_revenue = product_gross_revenue + workshop_gross_revenue
-        total_refunds = product_refunds + workshop_refunds
-        net_revenue = max(0.0, net_product_revenue + net_workshop_revenue)
+        total_gross_revenue = float(rev['gross_total_revenue'])
+        total_refunds = float(rev['total_refunded_amount'])
+        pending_refunds = float(rev['pending_refund_amount'])
+        net_revenue = float(rev['net_total_revenue'])
 
         return {
             'revenue': {
                 'net_revenue': net_revenue,
                 'total_gross_revenue': total_gross_revenue,
                 'total_refunds': total_refunds,
+                'pending_refunds': pending_refunds,
                 'product_gross_revenue': product_gross_revenue,
                 'product_subtotal': product_subtotal,
                 'product_shipping_fee': product_shipping_fee,
@@ -349,6 +333,9 @@ class VillageAnalyticsService:
             order__village=village,
             order__created_at__gte=start_dt,
             order__created_at__lte=end_dt,
+        ).filter(
+            Q(order__payment_status=Order.PaymentStatus.PAID)
+            | Q(order__status=Order.OrderStatus.COMPLETED)
         ).exclude(
             order__status=Order.OrderStatus.CANCELLED
         ).values(
@@ -380,13 +367,16 @@ class VillageAnalyticsService:
                 'total_revenue': float(item['total_revenue'] or 0),
             })
 
-        # Top 5 Workshops
+        # Top 5 Workshops (only paid/realized bookings: CONFIRMED, CHECKED_IN, NO_SHOW)
         top_workshops_raw = WorkshopBooking.objects.filter(
             session__workshop__village=village,
             created_at__gte=start_dt,
             created_at__lte=end_dt,
-        ).exclude(
-            status=WorkshopBooking.BookingStatus.CANCELLED
+            status__in=[
+                WorkshopBooking.BookingStatus.CONFIRMED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
+                WorkshopBooking.BookingStatus.NO_SHOW,
+            ],
         ).values(
             'session__workshop_id',
             'session__workshop__workshop_name',
@@ -428,67 +418,58 @@ class VillageAnalyticsService:
         span_days = (end_dt - start_dt).days
         is_daily = span_days <= 35
 
-        # 1. Product revenue & completed order count from orders in period
-        prod_rows = Order.objects.filter(
-            village=village,
-            payment_status=Order.PaymentStatus.PAID,
-            created_at__gte=start_dt,
-            created_at__lte=end_dt,
-        ).exclude(
-            status=Order.OrderStatus.CANCELLED
-        ).values('created_at', 'total_amount', 'status')
+        # 1. Product net revenue & order counts using unified evaluate_order_revenue
+        orders_list = list(
+            Order.objects.filter(
+                village=village,
+                created_at__gte=start_dt,
+                created_at__lte=end_dt,
+            ).prefetch_related('payments__refunds')
+        )
 
         prod_rev_map = {}
         prod_count_map = {}
         completed_orders_map = {}
-        for row in prod_rows:
-            dt = row.get('created_at')
+        for o in orders_list:
+            ev = evaluate_order_revenue(o)
+            if not ev['is_paid']:
+                continue
+            dt = o.created_at
             if not dt:
                 continue
             if timezone.is_aware(dt):
                 dt = timezone.localtime(dt)
             b_key = dt.strftime('%Y-%m-%d' if is_daily else '%Y-%m')
-            prod_rev_map[b_key] = prod_rev_map.get(b_key, 0.0) + float(row.get('total_amount') or 0)
+            prod_rev_map[b_key] = prod_rev_map.get(b_key, 0.0) + float(ev['net'])
             prod_count_map[b_key] = prod_count_map.get(b_key, 0) + 1
-            if row.get('status') == Order.OrderStatus.COMPLETED:
+            if o.status == Order.OrderStatus.COMPLETED:
                 completed_orders_map[b_key] = completed_orders_map.get(b_key, 0) + 1
 
-        # 2. Workshop revenue from successful payments in period
-        wk_rows = Payment.objects.filter(
-            booking__session__workshop__village=village,
-            status=Payment.PaymentRecordStatus.SUCCESS,
-            paid_at__gte=start_dt,
-            paid_at__lte=end_dt,
-        ).values('paid_at', 'amount')
+        # 2. Workshop net revenue & booking counts using unified evaluate_booking_revenue
+        bookings_list = list(
+            WorkshopBooking.objects.filter(
+                session__workshop__village=village,
+                created_at__gte=start_dt,
+                created_at__lte=end_dt,
+            ).prefetch_related('payments__refunds')
+        )
 
         wk_rev_map = {}
         wk_count_map = {}
-        for row in wk_rows:
-            dt = row.get('paid_at')
-            if not dt:
-                continue
-            if timezone.is_aware(dt):
-                dt = timezone.localtime(dt)
-            b_key = dt.strftime('%Y-%m-%d' if is_daily else '%Y-%m')
-            wk_rev_map[b_key] = wk_rev_map.get(b_key, 0.0) + float(row.get('amount') or 0)
-            wk_count_map[b_key] = wk_count_map.get(b_key, 0) + 1
-
-        # Real attended participants per bucket (CHECKED_IN bookings)
-        attended_rows = WorkshopBooking.objects.filter(
-            session__workshop__village=village,
-            status=WorkshopBooking.BookingStatus.CHECKED_IN,
-            created_at__gte=start_dt,
-            created_at__lte=end_dt,
-        ).values('created_at', 'participant_count')
         attended_map = {}
-        for row in attended_rows:
-            dt = row.get('created_at')
+        for b in bookings_list:
+            dt = b.created_at
             if not dt:
                 continue
             if timezone.is_aware(dt):
                 dt = timezone.localtime(dt)
             b_key = dt.strftime('%Y-%m-%d' if is_daily else '%Y-%m')
-            attended_map[b_key] = attended_map.get(b_key, 0) + int(row.get('participant_count') or 0)
+            ev = evaluate_booking_revenue(b)
+            if ev['is_paid']:
+                wk_rev_map[b_key] = wk_rev_map.get(b_key, 0.0) + float(ev['net'])
+                wk_count_map[b_key] = wk_count_map.get(b_key, 0) + 1
+            if b.status == WorkshopBooking.BookingStatus.CHECKED_IN:
+                attended_map[b_key] = attended_map.get(b_key, 0) + int(b.participant_count or 0)
 
         # 3. Generate seamless points from start to end
         chart_points = []

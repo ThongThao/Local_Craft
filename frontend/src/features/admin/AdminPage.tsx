@@ -9,7 +9,6 @@ import {
 import AdminHeader from './AdminHeader';
 import AdminSidebar from './AdminSidebar';
 import AdminDashboardScreen from './AdminDashboardScreen';
-import AdminSectionScreen from './AdminSectionScreen';
 import AdminProfileScreen from './AdminProfileScreen';
 import AdminAccountsScreen from './AdminAccountsScreen';
 import AdminSupportScreen from './AdminSupportScreen';
@@ -17,6 +16,9 @@ import AdminVillagesScreen from './AdminVillagesScreen';
 import AdminProductsScreen from './AdminProductsScreen';
 import AdminWorkshopsScreen from './AdminWorkshopsScreen';
 import AdminTransactionsScreen from './AdminTransactionsScreen';
+import AdminSettlementsScreen from './AdminSettlementsScreen';
+import AdminReportsScreen from './AdminReportsScreen';
+import AdminKnowledgeBaseScreen from './AdminKnowledgeBaseScreen';
 import pavilionEmblem from '@/assets/Logo/LocalCraft Pavilion Emblem.png';
 import { AdminSectionKey } from './types';
 
@@ -40,6 +42,28 @@ export interface AdminPageProps {
   onLogout: () => void;
 }
 
+const VALID_ADMIN_SECTIONS: AdminSectionKey[] = [
+  'dashboard',
+  'accounts',
+  'support',
+  'villages',
+  'products',
+  'workshops',
+  'transactions',
+  'settlements',
+  'reports',
+  'settings',
+  'profile',
+];
+
+const resolveInitialAdminSection = (fallback: AdminSectionKey): AdminSectionKey => {
+  if (fallback === 'profile') return 'profile';
+  const params = new URLSearchParams(window.location.search);
+  const q = params.get('section') as AdminSectionKey | null;
+  if (q && VALID_ADMIN_SECTIONS.includes(q)) return q;
+  return VALID_ADMIN_SECTIONS.includes(fallback) ? fallback : 'dashboard';
+};
+
 export const AdminPage: React.FC<AdminPageProps> = ({
   initialSection = 'dashboard',
   currentUser,
@@ -49,17 +73,28 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   onNavigateToLogin,
   onLogout,
 }) => {
-  const [activeSection, setActiveSection] = useState<AdminSectionKey>(initialSection);
+  const [activeSection, setActiveSection] = useState<AdminSectionKey>(() =>
+    resolveInitialAdminSection(initialSection)
+  );
+  const [refreshNonce, setRefreshNonce] = useState<number>(0);
 
   useEffect(() => {
-    setActiveSection(initialSection);
+    if (initialSection === 'profile') {
+      setActiveSection('profile');
+    }
   }, [initialSection]);
 
   const handleSelectSection = useCallback((section: AdminSectionKey) => {
     setActiveSection(section);
-    const desiredPath = section === 'profile' ? '/admin/profile' : '/admin';
-    if (window.location.pathname !== desiredPath) {
-      window.history.replaceState({ view: 'admin', section }, '', desiredPath);
+    const desiredUrl =
+      section === 'profile'
+        ? '/admin/profile'
+        : section === 'dashboard'
+        ? '/admin'
+        : `/admin?section=${encodeURIComponent(section)}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (currentUrl !== desiredUrl) {
+      window.history.replaceState({ view: 'admin', section }, '', desiredUrl);
     }
   }, []);
   const [activeRange, setActiveRange] = useState<AdminDashboardRange>('30d');
@@ -225,7 +260,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           adminName={resolvedUser.fullName}
           adminAvatar={resolvedUser.avatarUrl}
           isRefreshing={isLoading}
-          onRefresh={() => fetchDashboard(activeRange)}
+          onRefresh={() => {
+            fetchDashboard(activeRange);
+            setRefreshNonce((n) => n + 1);
+          }}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onOpenProfile={() => handleSelectSection('profile')}
           onOpenNotificationsPage={onOpenNotifications}
@@ -247,6 +285,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             />
           ) : activeSection === 'accounts' ? (
             <AdminAccountsScreen
+              key={`acc-${refreshNonce}`}
               currentAdminEmail={resolvedUser.email}
               onDataChanged={() => fetchDashboard(activeRange)}
               onShowToast={showToast}
@@ -257,6 +296,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             />
           ) : activeSection === 'support' ? (
             <AdminSupportScreen
+              key={`sup-${refreshNonce}`}
               initialFocusRequestId={focusedSupportRequestId}
               onFocusHandled={() => setFocusedSupportRequestId(null)}
               onDataChanged={() => fetchDashboard(activeRange)}
@@ -264,26 +304,41 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             />
           ) : activeSection === 'villages' ? (
             <AdminVillagesScreen
+              key={`vlg-${refreshNonce}`}
               onDataChanged={() => fetchDashboard(activeRange)}
               onShowToast={showToast}
             />
           ) : activeSection === 'products' ? (
             <AdminProductsScreen
+              key={`prd-${refreshNonce}`}
               onDataChanged={() => fetchDashboard(activeRange)}
               onShowToast={showToast}
             />
           ) : activeSection === 'workshops' ? (
             <AdminWorkshopsScreen
+              key={`ws-${refreshNonce}`}
               onDataChanged={() => fetchDashboard(activeRange)}
               onShowToast={showToast}
             />
           ) : activeSection === 'transactions' ? (
             <AdminTransactionsScreen
+              key={`tx-${refreshNonce}`}
               onDataChanged={() => fetchDashboard(activeRange)}
               onShowToast={showToast}
             />
-          ) : activeSection === 'profile' ? (
+          ) : activeSection === 'settlements' ? (
+            <AdminSettlementsScreen
+              key={`stl-${refreshNonce}`}
+              onDataChanged={() => fetchDashboard(activeRange)}
+              onShowToast={showToast}
+            />
+          ) : activeSection === 'reports' ? (
+            <AdminReportsScreen key={`rep-${refreshNonce}`} onShowToast={showToast} />
+          ) : activeSection === 'settings' ? (
+            <AdminKnowledgeBaseScreen key={`kb-${refreshNonce}`} onShowToast={showToast} />
+          ) : (
             <AdminProfileScreen
+              key={`prof-${refreshNonce}`}
               onProfileUpdated={(updated) => {
                 setResolvedUser({
                   email: updated.email,
@@ -293,14 +348,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 });
                 onProfileUpdated?.(updated);
               }}
-              onBackToDashboard={() => handleSelectSection('dashboard')}
-              onShowToast={showToast}
-            />
-          ) : (
-            <AdminSectionScreen
-              section={activeSection}
-              dashboardData={dashboardData}
-              onDataChanged={() => fetchDashboard(activeRange)}
               onBackToDashboard={() => handleSelectSection('dashboard')}
               onShowToast={showToast}
             />

@@ -427,6 +427,22 @@ class AdminProductDetailModerationView(APIView):
             if note:
                 product.moderation_note = note
             product.save(update_fields=['status', 'moderation_note', 'updated_at'])
+            if product.village and product.village.manager_user_id:
+                try:
+                    from apps.notifications.services import notify_user
+                    notify_user(
+                        product.village.manager_user,
+                        notification_type='PRODUCT_HIDDEN',
+                        title=f'Sản phẩm "{product.product_name}" đã bị tạm ẩn',
+                        message=(
+                            f'Quản trị viên đã tạm ẩn sản phẩm "{product.product_name}" khỏi danh mục công khai.'
+                            + (f' Ghi chú: {note}' if note else '')
+                        ),
+                        target_type='PRODUCT',
+                        target_id=product.product_id,
+                    )
+                except Exception:
+                    pass
             success_msg = f'Đã tạm ẩn sản phẩm "{product.product_name}" khỏi danh mục công khai.'
 
         else:  # UNHIDE
@@ -445,6 +461,22 @@ class AdminProductDetailModerationView(APIView):
             if note:
                 product.moderation_note = note
             product.save(update_fields=['status', 'published_at', 'moderation_note', 'updated_at'])
+            if product.village and product.village.manager_user_id:
+                try:
+                    from apps.notifications.services import notify_user
+                    notify_user(
+                        product.village.manager_user,
+                        notification_type='PRODUCT_UNHIDDEN',
+                        title=f'Sản phẩm "{product.product_name}" đã được khôi phục hiển thị',
+                        message=(
+                            f'Quản trị viên đã mở lại hiển thị công khai cho sản phẩm "{product.product_name}".'
+                            + (f' Ghi chú: {note}' if note else '')
+                        ),
+                        target_type='PRODUCT',
+                        target_id=product.product_id,
+                    )
+                except Exception:
+                    pass
             success_msg = f'Đã khôi phục hiển thị công khai sản phẩm "{product.product_name}".'
 
         sold_map, rating_map = _build_sold_and_rating_maps([product.product_id])

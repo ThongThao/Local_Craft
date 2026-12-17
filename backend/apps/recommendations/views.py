@@ -160,10 +160,18 @@ class AIRecommendationView(generics.GenericAPIView):
         max_budget = serializer.validated_data.get('max_budget')
         location = serializer.validated_data.get('location', '')
 
-        # Query workshops
+        # Query bookable workshops of ACTIVE villages with open upcoming sessions & remaining seats
+        from django.db.models import F
+        from django.utils import timezone
+        from apps.workshops.models import WorkshopSession
+
         ws_qs = Workshop.objects.filter(
-            status=Workshop.WorkshopStatus.APPROVED
-        ).select_related('village', 'artisan')
+            status=Workshop.WorkshopStatus.APPROVED,
+            village__status='ACTIVE',
+            sessions__status=WorkshopSession.SessionStatus.OPEN,
+            sessions__start_at__gt=timezone.now(),
+            sessions__booked_participants__lt=F('sessions__capacity'),
+        ).select_related('village', 'artisan').distinct()
 
         if min_budget is not None:
             ws_qs = ws_qs.filter(price_per_person__gte=min_budget)

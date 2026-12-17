@@ -72,9 +72,9 @@ def _serialize_support_request(req: SupportRequest, include_user_details: bool =
 
 def _notify_admins_new_support(req: SupportRequest) -> None:
     try:
-        from apps.notifications.services import NotificationService
+        from apps.notifications.services import notify_admins
         cat_label = CATEGORY_LABELS.get(req.category, req.category)
-        NotificationService.notify_admins(
+        notify_admins(
             notification_type='SUPPORT_REQUEST_CREATED',
             title=f'Yêu cầu hỗ trợ mới ({req.ticket_code})',
             message=(
@@ -90,7 +90,7 @@ def _notify_admins_new_support(req: SupportRequest) -> None:
 
 def _notify_user_support_updated(req: SupportRequest, applied_email: bool = False) -> None:
     try:
-        from apps.notifications.services import NotificationService
+        from apps.notifications.services import notify_user
         if applied_email:
             title = f'Đã cập nhật email mới ({req.ticket_code})'
             msg = (
@@ -111,7 +111,7 @@ def _notify_user_support_updated(req: SupportRequest, applied_email: bool = Fals
         else:
             return
 
-        NotificationService.notify_user(
+        notify_user(
             user=req.user,
             notification_type='SUPPORT_REQUEST_UPDATED',
             title=title,
@@ -298,69 +298,79 @@ class AdminSupportRequestUpdateView(APIView):
     permission_classes = [IsAuthenticated, IsAdmin]
 
     def patch(self, request, request_id: int):
-        try:
-            sup_req = (
-                SupportRequest.objects.select_related('user', 'handled_by')
-                .prefetch_related('user__user_roles__role')
-                .get(pk=request_id)
-            )
-        except SupportRequest.DoesNotExist:
-            return api_error(message='Không tìm thấy yêu cầu hỗ trợ.', status_code=404)
-
-        next_status = (request.data.get('status') or sup_req.status).strip().upper()
+        next_status = (request.data.get('status') or '').strip().upper()
         admin_note = request.data.get('admin_note')
         if admin_note is not None:
             admin_note = str(admin_note).strip()
         apply_email_change = bool(request.data.get('apply_email_change', False))
 
         valid_statuses = {choice[0] for choice in SupportRequest.Status.choices}
-        if next_status not in valid_statuses:
+        if next_status and next_status not in valid_statuses:
             return api_error(message='Trạng thái xử lý không hợp lệ.', status_code=400)
 
-        if next_status == SupportRequest.Status.REJECTED and not admin_note:
-            return api_error(
-                message='Vui lòng nhập lý do từ chối để thông báo rõ ràng tới người dùng.',
-                status_code=400,
-            )
-
         applied_now = False
-        if apply_email_change:
-            if sup_req.category != SupportRequest.Category.EMAIL_CHANGE:
-                return api_error(
-                    message='Chỉ yêu cầu thuộc loại Đổi địa chỉ email mới hỗ trợ tự động cập nhật email.',
-                    status_code=400,
-                )
-            if not sup_req.requested_email:
-                return api_error(
-                    message='Yêu cầu này không có địa chỉ email mới hợp lệ.',
-                    status_code=400,
-                )
-            if sup_req.email_applied:
-                return api_error(
-                    message='Email mới cho yêu cầu này đã được áp dụng trước đó.',
-                    status_code=400,
-                )
-            target_user = sup_req.user
-            if target_user.user_roles.filter(role__role_code=Role.RoleCode.ADMIN).exists():
-                return api_error(
-                    message='Không thể thay đổi email của tài khoản Quản trị viên qua mục hỗ trợ.',
-                    status_code=403,
-                )
-
-            new_email = sup_req.requested_email.strip().lower()
+        with transaction.atomic():
             try:
-                validate_email(new_email)
-            except DjangoValidationError:
-                return api_error(message='Địa chỉ email mới không đúng định dạng.', status_code=400)
+                sup_req = (
+                    SupportRequest.objects.select_for_update()
+                    .select_related('user', 'handled_by')
+                    .prefetch_related('user__user_roles__role')
+                    .get(pk=request_id)
+                )
+            except SupportRequest.DoesNotExist:
+                return api_error(message='Không tìm thấy yêu cầu hỗ trợ.', status_code=404)
 
-            if User.objects.filter(email__iexact=new_email).exclude(pk=target_user.pk).exists():
+            if sup_req.status in (SupportRequest.Status.RESOLVED, SupportRequest.Status.REJECTED):
                 return api_error(
-                    message='Email mới hiện đã được đăng ký bởi một tài khoản khác, không thể cập nhật.',
+                    message='Yêu cầu hỗ trợ này đã kết thúc (Đã giải quyết hoặc Từ chối), không thể thay đổi trạng thái.',
                     status_code=400,
                 )
 
-            next_status = SupportRequest.Status.RESOLVED
-            with transaction.atomic():
+            if not next_status:
+                next_status = sup_req.status
+
+            if next_status == SupportRequest.Status.REJECTED and not admin_note:
+                return api_error(
+                    message='Vui lòng nhập lý do từ chối để thông báo rõ ràng tới người dùng.',
+                    status_code=400,
+                )
+
+            if apply_email_change:
+                if sup_req.category != SupportRequest.Category.EMAIL_CHANGE:
+                    return api_error(
+                        message='Chỉ yêu cầu thuộc loại Đổi địa chỉ email mới hỗ trợ tự động cập nhật email.',
+                        status_code=400,
+                    )
+                if not sup_req.requested_email:
+                    return api_error(
+                        message='Yêu cầu này không có địa chỉ email mới hợp lệ.',
+                        status_code=400,
+                    )
+                if sup_req.email_applied:
+                    return api_error(
+                        message='Email mới cho yêu cầu này đã được áp dụng trước đó.',
+                        status_code=400,
+                    )
+                target_user = sup_req.user
+                if target_user.user_roles.filter(role__role_code=Role.RoleCode.ADMIN).exists():
+                    return api_error(
+                        message='Không thể thay đổi email của tài khoản Quản trị viên qua mục hỗ trợ.',
+                        status_code=403,
+                    )
+
+                new_email = sup_req.requested_email.strip().lower()
+                try:
+                    validate_email(new_email)
+                except DjangoValidationError:
+                    return api_error(message='Địa chỉ email mới không đúng định dạng.', status_code=400)
+
+                if User.objects.filter(email__iexact=new_email).exclude(pk=target_user.pk).exists():
+                    return api_error(
+                        message='Email mới hiện đã được đăng ký bởi một tài khoản khác, không thể cập nhật.',
+                        status_code=400,
+                    )
+
+                next_status = SupportRequest.Status.RESOLVED
                 if not sup_req.current_email_snapshot:
                     sup_req.current_email_snapshot = target_user.email
                 target_user.email = new_email
@@ -377,13 +387,13 @@ class AdminSupportRequestUpdateView(APIView):
                 sup_req.handled_at = timezone.now()
                 sup_req.save()
                 applied_now = True
-        else:
-            sup_req.status = next_status
-            if admin_note is not None:
-                sup_req.admin_note = admin_note
-            sup_req.handled_by = request.user
-            sup_req.handled_at = timezone.now()
-            sup_req.save()
+            else:
+                sup_req.status = next_status
+                if admin_note is not None:
+                    sup_req.admin_note = admin_note
+                sup_req.handled_by = request.user
+                sup_req.handled_at = timezone.now()
+                sup_req.save()
 
         _notify_user_support_updated(sup_req, applied_email=applied_now)
 

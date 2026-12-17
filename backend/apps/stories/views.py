@@ -120,8 +120,8 @@ class CraftStoryListView(generics.ListCreateAPIView):
                 qs = qs.filter(status=status_param)
 
         else:
-            # Public or Tourist
-            qs = qs.filter(status=CraftStory.StoryStatus.APPROVED)
+            # Public or Tourist: only APPROVED stories of ACTIVE villages
+            qs = qs.filter(status=CraftStory.StoryStatus.APPROVED, village__status='ACTIVE')
             village_id = params.get('village_id')
             if village_id and str(village_id).isdigit():
                 qs = qs.filter(village_id=int(village_id))

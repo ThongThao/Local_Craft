@@ -16,7 +16,11 @@ from apps.common.permissions import IsAdmin
 # pyrefly: ignore [missing-import]
 from apps.common.responses import api_success
 # pyrefly: ignore [missing-import]
+from apps.orders.models import Order
+# pyrefly: ignore [missing-import]
 from apps.payments.models import Payment, Refund
+# pyrefly: ignore [missing-import]
+from apps.payments.revenue_service import compute_revenue_summary
 
 
 def _serialize_payment(p: Payment) -> dict:
@@ -73,6 +77,38 @@ def _serialize_payment(p: Payment) -> dict:
         'refunded_amount': float(refunded_amt),
         'latest_refund_status': latest_refund.status if latest_refund else None,
         'latest_refund_code': latest_refund.refund_code if latest_refund else None,
+    }
+
+
+def _serialize_cod_order_as_payment(o: Order) -> dict:
+    if o.status == Order.OrderStatus.CANCELLED:
+        pay_status = Payment.PaymentRecordStatus.CANCELLED
+    elif o.payment_status == Order.PaymentStatus.PAID or o.status == Order.OrderStatus.COMPLETED:
+        pay_status = Payment.PaymentRecordStatus.SUCCESS
+    else:
+        pay_status = Payment.PaymentRecordStatus.PENDING
+
+    ref_code = o.order_code or f'ORD-{o.order_id}'
+    return {
+        'payment_id': -int(o.order_id),
+        'payment_code': f'COD-{ref_code}',
+        'provider_transaction_id': 'Thanh toán tiền mặt (COD)',
+        'checkout_group': '',
+        'payment_method': 'COD',
+        'amount': float(o.total_amount or 0),
+        'currency': 'VND',
+        'status': pay_status,
+        'paid_at': (o.updated_at or o.created_at).isoformat() if pay_status == Payment.PaymentRecordStatus.SUCCESS and (o.updated_at or o.created_at) else None,
+        'created_at': o.created_at.isoformat() if o.created_at else None,
+        'transaction_type': 'ORDER',
+        'reference_code': ref_code,
+        'village_name': o.village.village_name if o.village else '',
+        'customer_name': (o.recipient_name or (o.user.full_name if o.user else '') or 'Khách hàng'),
+        'customer_email': o.user.email if o.user else '',
+        'refund_count': 0,
+        'refunded_amount': 0.0,
+        'latest_refund_status': None,
+        'latest_refund_code': None,
     }
 
 
@@ -158,8 +194,7 @@ class AdminTransactionListView(APIView):
             .order_by('-created_at')
         )
 
-        # Global KPI summary
-        gross_revenue = Decimal('0')
+        # Global KPI summary (status counts from Payment + COD orders; revenue from unified revenue_service)
         success_cnt = 0
         pending_cnt = 0
         failed_cnt = 0
@@ -167,20 +202,16 @@ class AdminTransactionListView(APIView):
         for p in all_payments:
             if p.status == Payment.PaymentRecordStatus.SUCCESS:
                 success_cnt += 1
-                gross_revenue += Decimal(str(p.amount or 0))
             elif p.status in (
                 Payment.PaymentRecordStatus.REFUNDED,
                 Payment.PaymentRecordStatus.PARTIALLY_REFUNDED,
             ):
                 refunded_cnt += 1
-                gross_revenue += Decimal(str(p.amount or 0))
             elif p.status == Payment.PaymentRecordStatus.PENDING:
                 pending_cnt += 1
             else:
                 failed_cnt += 1
 
-        total_refunded_amount = Decimal('0')
-        pending_refund_amount = Decimal('0')
         ref_requested = 0
         ref_processing = 0
         ref_completed = 0
@@ -188,35 +219,46 @@ class AdminTransactionListView(APIView):
         for r in all_refunds:
             if r.status == Refund.RefundStatus.REQUESTED:
                 ref_requested += 1
-                pending_refund_amount += Decimal(str(r.amount_requested or 0))
             elif r.status == Refund.RefundStatus.PROCESSING:
                 ref_processing += 1
-                pending_refund_amount += Decimal(
-                    str(r.amount_approved if r.amount_approved is not None else r.amount_requested or 0)
-                )
             elif r.status == Refund.RefundStatus.COMPLETED:
                 ref_completed += 1
-                total_refunded_amount += Decimal(
-                    str(r.amount_approved if r.amount_approved is not None else r.amount_requested or 0)
-                )
             elif r.status == Refund.RefundStatus.REJECTED:
                 ref_rejected += 1
 
+        # Include ALL COD orders (without online Payment records) in transaction list
+        order_ids_with_payment = {p.order_id for p in all_payments if p.order_id is not None}
+        all_cod_orders = list(
+            Order.objects.filter(payment_method__iexact='COD')
+            .exclude(order_id__in=order_ids_with_payment)
+            .select_related('user', 'village')
+            .order_by('-created_at')
+        )
+        for o in all_cod_orders:
+            if o.status == Order.OrderStatus.CANCELLED:
+                failed_cnt += 1
+            elif o.payment_status == Order.PaymentStatus.PAID or o.status == Order.OrderStatus.COMPLETED:
+                success_cnt += 1
+            else:
+                pending_cnt += 1
+
+        rev = compute_revenue_summary()
         summary = {
-            'total_payments': len(all_payments),
+            'total_payments': len(all_payments) + len(all_cod_orders),
             'success_payments': success_cnt,
             'pending_payments': pending_cnt,
             'failed_payments': failed_cnt,
             'refunded_payments': refunded_cnt,
-            'gross_revenue': float(gross_revenue),
-            'total_refunded_amount': float(total_refunded_amount),
-            'net_revenue': float(max(Decimal('0'), gross_revenue - total_refunded_amount)),
+            'cod_revenue': float(rev['cod_net_revenue']),
+            'gross_revenue': float(rev['gross_total_revenue']),
+            'total_refunded_amount': float(rev['total_refunded_amount']),
+            'net_revenue': float(rev['net_total_revenue']),
             'refunds_total': len(all_refunds),
             'refunds_requested': ref_requested,
             'refunds_processing': ref_processing,
             'refunds_completed': ref_completed,
             'refunds_rejected': ref_rejected,
-            'pending_refund_amount': float(pending_refund_amount),
+            'pending_refund_amount': float(rev['pending_refund_amount']),
         }
 
         # Filter parameters
@@ -258,6 +300,33 @@ class AdminTransactionListView(APIView):
                 if search not in haystack:
                     continue
             payments_data.append(item)
+
+        # Append COD orders into payments list with full filter support
+        if tx_type in ('ALL', 'ORDER') and payment_method in ('ALL', 'COD'):
+            for o in all_cod_orders:
+                item = _serialize_cod_order_as_payment(o)
+                if payment_status != 'ALL' and item['status'] != payment_status:
+                    continue
+                if from_date and o.created_at and o.created_at.date() < from_date:
+                    continue
+                if to_date and o.created_at and o.created_at.date() > to_date:
+                    continue
+                if search:
+                    haystack = ' '.join(
+                        [
+                            item['payment_code'],
+                            item['provider_transaction_id'],
+                            item['reference_code'],
+                            item['customer_name'],
+                            item['customer_email'],
+                            item['village_name'],
+                        ]
+                    ).lower()
+                    if search not in haystack:
+                        continue
+                payments_data.append(item)
+
+        payments_data.sort(key=lambda x: x.get('created_at') or '', reverse=True)
 
         # Serialize & filter refunds
         refunds_data = []

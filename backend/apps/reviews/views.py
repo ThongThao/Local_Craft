@@ -244,6 +244,7 @@ class ReviewSummaryView(generics.GenericAPIView):
                 Q(booking__session__workshop__village=village)
             )
 
+        visible_qs = base_qs.filter(status=Review.ReviewStatus.VISIBLE)
         total_reviews = base_qs.count()
 
         rating_5_count = base_qs.filter(rating=5).count()
@@ -255,14 +256,14 @@ class ReviewSummaryView(generics.GenericAPIView):
         product_reviews_count = base_qs.filter(product__isnull=False).count()
         workshop_reviews_count = base_qs.filter(booking__isnull=False).count()
 
-        visible_count = base_qs.filter(status=Review.ReviewStatus.VISIBLE).count()
+        visible_count = visible_qs.count()
         hidden_count = base_qs.filter(status=Review.ReviewStatus.HIDDEN).count()
 
         avg_val = base_qs.aggregate(avg_rating=Avg('rating'))['avg_rating']
-        average_rating = round(float(avg_val), 2) if avg_val is not None else 5.0
+        average_rating = round(float(avg_val), 2) if avg_val is not None else 0.0
 
         positive_count = rating_5_count + rating_4_count
-        positive_percentage = round((positive_count / total_reviews * 100), 1) if total_reviews > 0 else 100.0
+        positive_percentage = round((positive_count / total_reviews * 100), 1) if total_reviews > 0 else 0.0
 
         # Phản hồi đánh giá (V15)
         replied_count = base_qs.filter(reply_content__isnull=False).exclude(reply_content='').count()
@@ -347,6 +348,11 @@ class ReviewDetailView(generics.GenericAPIView):
         review = Review.objects.select_related('user').filter(pk=pk, user=request.user).first()
         if not review:
             return api_error(message="Không tìm thấy đánh giá của bạn.", status_code=404)
+        if review.status == Review.ReviewStatus.HIDDEN:
+            return api_error(
+                message="Đánh giá này đã bị quản trị viên ẩn và không thể chỉnh sửa.",
+                status_code=403,
+            )
 
         rating = request.data.get('rating')
         if rating is not None:
@@ -373,6 +379,11 @@ class ReviewDetailView(generics.GenericAPIView):
         review = Review.objects.filter(pk=pk, user=request.user).first()
         if not review:
             return api_error(message="Không tìm thấy đánh giá của bạn.", status_code=404)
+        if review.status == Review.ReviewStatus.HIDDEN:
+            return api_error(
+                message="Đánh giá đã bị quản trị viên ẩn không thể xóa để đăng lại.",
+                status_code=403,
+            )
         review.delete()
         return api_success(data=None, message="Đã xóa đánh giá thành công!")
 
