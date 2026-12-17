@@ -167,10 +167,16 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
                             {row.statusLabel || 'Chờ xác nhận'}
                           </span>
                         );
-                      case 'COMPLETED':
                       case 'CHECKED_IN':
                         return (
-                          <span className="status-badge-v2 completed" title="Khách đã tham gia buổi trải nghiệm">
+                          <span className="status-badge-v2 completed" title="Khách đã check-in tham gia buổi trải nghiệm">
+                            <span className="dot" />
+                            {row.statusLabel || 'Đã check-in'}
+                          </span>
+                        );
+                      case 'COMPLETED':
+                        return (
+                          <span className="status-badge-v2 completed" title="Đơn đã hoàn thành">
                             <span className="dot" />
                             {row.statusLabel || 'Hoàn thành'}
                           </span>
@@ -184,9 +190,9 @@ export const ArtisanOperationsTable: React.FC<ArtisanOperationsTableProps> = ({
                         );
                       case 'NO_SHOW':
                         return (
-                          <span className="status-badge-v2 neutral" title="Khách không đến tham gia">
+                          <span className="status-badge-v2 neutral" title="Khách không tham gia">
                             <span className="dot" />
-                            {row.statusLabel || 'Vắng mặt'}
+                            {row.statusLabel || 'Không tham gia'}
                           </span>
                         );
                       case 'EXPIRED':

@@ -22,6 +22,7 @@ import {
 } from '@/services/api';
 
 interface VillagesPageProps {
+  initialSearch?: string;
   onBackToHome?: () => void;
   onNavigateToLogin?: () => void;
   onNavigateToRegister?: () => void;
@@ -94,6 +95,7 @@ const formatVND = (val: string | number): string => {
 };
 
 export const VillagesPage: React.FC<VillagesPageProps> = ({
+  initialSearch = '',
   onBackToHome,
   onNavigateToLogin,
   onNavigateToRegister,
@@ -117,7 +119,11 @@ export const VillagesPage: React.FC<VillagesPageProps> = ({
   const [loadError, setLoadError] = useState<string | null>(null);
 
   // Filter & display states
-  const [searchInput, setSearchInput] = useState<string>('');
+  const [searchInput, setSearchInput] = useState<string>(initialSearch);
+  useEffect(() => {
+    setSearchInput(initialSearch || '');
+    setCurrentPage(1);
+  }, [initialSearch]);
   const [selectedRegion, setSelectedRegion] = useState<string>('all');
   const [provinceFilterQuery, setProvinceFilterQuery] = useState<string>('');
   const { provinces: vnProvinces } = useVnProvinces();

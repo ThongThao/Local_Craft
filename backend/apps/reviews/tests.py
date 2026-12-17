@@ -159,7 +159,7 @@ class ReviewAPITestCase(TestCase):
             participant_count=2,
             unit_price=250000,
             total_amount=500000,
-            status=WorkshopBooking.BookingStatus.COMPLETED,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
         )
 
         # 8. Reviews
@@ -576,7 +576,7 @@ class ReviewAPITestCase(TestCase):
             participant_count=1,
             unit_price=250000,
             total_amount=250000,
-            status=WorkshopBooking.BookingStatus.COMPLETED,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
         )
         self.client.force_authenticate(user=self.tourist_2)
         res_other = self.client.post(
@@ -611,4 +611,77 @@ class ReviewAPITestCase(TestCase):
             format='json'
         )
         self.assertEqual(res_pending.status_code, 400)
-        self.assertIn('sau khi đã hoàn thành buổi trải nghiệm', str(res_pending.json()))
+        self.assertIn('sau khi đã check-in', str(res_pending.json()))
+
+    def test_17_workshop_review_requires_checked_in_and_completed_session(self):
+        """
+        Review rules:
+        - CHECKED_IN + session OPEN (not finished yet) -> 400
+        - NO_SHOW + session COMPLETED -> 400
+        - CHECKED_IN + session COMPLETED -> 201
+        """
+        now = timezone.now()
+        self.client.force_authenticate(user=self.tourist_2)
+
+        # 1. CHECKED_IN while session is still OPEN -> blocked
+        booking_checked_in_open = WorkshopBooking.objects.create(
+            booking_code='WB-REVIEW-OPEN-01',
+            user=self.tourist_2,
+            session=self.session_a,  # OPEN in future
+            participant_count=1,
+            unit_price=250000,
+            total_amount=250000,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
+        )
+        res_open = self.client.post(
+            '/api/v1/reviews/',
+            {'booking': booking_checked_in_open.booking_id, 'rating': 5, 'title': 'Chưa kết thúc'},
+            format='json',
+        )
+        self.assertEqual(res_open.status_code, 400)
+        self.assertIn('đã kết thúc', str(res_open.json()))
+
+        # Completed session in the past
+        session_done = WorkshopSession.objects.create(
+            workshop=self.ws_a,
+            start_at=now - timedelta(days=1, hours=2),
+            end_at=now - timedelta(days=1),
+            capacity=10,
+            price_per_person=250000,
+            status=WorkshopSession.SessionStatus.COMPLETED,
+        )
+
+        # 2. NO_SHOW on COMPLETED session -> blocked
+        booking_no_show = WorkshopBooking.objects.create(
+            booking_code='WB-REVIEW-NOSHOW-01',
+            user=self.tourist_2,
+            session=session_done,
+            participant_count=1,
+            unit_price=250000,
+            total_amount=250000,
+            status=WorkshopBooking.BookingStatus.NO_SHOW,
+        )
+        res_no_show = self.client.post(
+            '/api/v1/reviews/',
+            {'booking': booking_no_show.booking_id, 'rating': 5, 'title': 'Không tham gia'},
+            format='json',
+        )
+        self.assertEqual(res_no_show.status_code, 400)
+        self.assertIn('không tham gia', str(res_no_show.json()))
+
+        # 3. CHECKED_IN on COMPLETED session -> allowed (201)
+        booking_ok = WorkshopBooking.objects.create(
+            booking_code='WB-REVIEW-OK-01',
+            user=self.tourist_2,
+            session=session_done,
+            participant_count=1,
+            unit_price=250000,
+            total_amount=250000,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
+        )
+        res_ok = self.client.post(
+            '/api/v1/reviews/',
+            {'booking': booking_ok.booking_id, 'rating': 5, 'title': 'Trải nghiệm tuyệt vời', 'content': 'Rất ý nghĩa!'},
+            format='json',
+        )
+        self.assertEqual(res_ok.status_code, 201)

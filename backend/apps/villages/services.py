@@ -248,7 +248,7 @@ class VillageAnalyticsService:
 
         pending_bookings = bookings_qs.filter(status=WorkshopBooking.BookingStatus.PENDING).count()
         confirmed_bookings = bookings_qs.filter(status=WorkshopBooking.BookingStatus.CONFIRMED).count()
-        completed_bookings = bookings_qs.filter(status=WorkshopBooking.BookingStatus.COMPLETED).count()
+        completed_bookings = bookings_qs.filter(status=WorkshopBooking.BookingStatus.CHECKED_IN).count()
         cancelled_bookings = bookings_qs.filter(status=WorkshopBooking.BookingStatus.CANCELLED).count()
         no_show_bookings = bookings_qs.filter(status=WorkshopBooking.BookingStatus.NO_SHOW).count()
         expired_bookings = bookings_qs.filter(status='EXPIRED').count()
@@ -261,7 +261,7 @@ class VillageAnalyticsService:
         total_registered_participants = participants_agg['total_registered']
 
         attended_participants = bookings_qs.filter(
-            status=WorkshopBooking.BookingStatus.COMPLETED
+            status=WorkshopBooking.BookingStatus.CHECKED_IN
         ).aggregate(t=Coalesce(Sum('participant_count'), 0))['t']
 
         no_show_participants = bookings_qs.filter(
@@ -473,10 +473,10 @@ class VillageAnalyticsService:
             wk_rev_map[b_key] = wk_rev_map.get(b_key, 0.0) + float(row.get('amount') or 0)
             wk_count_map[b_key] = wk_count_map.get(b_key, 0) + 1
 
-        # Real attended participants per bucket (COMPLETED bookings)
+        # Real attended participants per bucket (CHECKED_IN bookings)
         attended_rows = WorkshopBooking.objects.filter(
             session__workshop__village=village,
-            status=WorkshopBooking.BookingStatus.COMPLETED,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
             created_at__gte=start_dt,
             created_at__lte=end_dt,
         ).values('created_at', 'participant_count')

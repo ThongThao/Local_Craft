@@ -549,6 +549,51 @@ export const VillageOrdersTab: React.FC<VillageOrdersTabProps> = ({
         </div>
       )}
 
+      {/* 3.5. Alert Banner when customers have pending Cancel Requests */}
+      {summary && (summary.cancel_requested_orders ?? 0) > 0 && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            flexWrap: 'wrap',
+            padding: '13px 18px',
+            borderRadius: '12px',
+            background: '#fff7ed',
+            border: '1.5px solid #fdba74',
+            color: '#9a3412',
+            marginBottom: '16px',
+          }}
+        >
+          <div style={{ fontSize: '13.5px', lineHeight: 1.5 }}>
+            <strong>Có {summary.cancel_requested_orders} đơn hàng khách đang yêu cầu hủy!</strong>{' '}
+            Vui lòng kiểm tra và xác nhận <strong>Chấp nhận hủy</strong> (hệ thống sẽ chuyển yêu cầu hoàn tiền sang Admin) hoặc{' '}
+            <strong>Từ chối hủy</strong> để tiếp tục chuẩn bị giao hàng.
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setStatusFilter(statusFilter === 'CANCEL_REQUESTED' ? 'ALL' : 'CANCEL_REQUESTED');
+              setCurrentPage(1);
+            }}
+            style={{
+              padding: '7px 14px',
+              borderRadius: '8px',
+              border: '1px solid #ea580c',
+              background: statusFilter === 'CANCEL_REQUESTED' ? '#ffffff' : '#ea580c',
+              color: statusFilter === 'CANCEL_REQUESTED' ? '#c2410c' : '#ffffff',
+              fontWeight: 700,
+              fontSize: '12.5px',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {statusFilter === 'CANCEL_REQUESTED' ? 'Hiển thị tất cả đơn' : 'Xem đơn chờ duyệt hủy'}
+          </button>
+        </div>
+      )}
+
       {/* 4. Search and Filters Toolbar (Chuẩn v03-filter-card) */}
       <div className="v03-filter-card">
         {/* Search Input Wrapper */}

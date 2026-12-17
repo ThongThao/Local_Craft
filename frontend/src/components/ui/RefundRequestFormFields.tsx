@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { RefundSummaryDto } from '@/services/api';
 import { formatVND } from '@/features/workshops/bookingUtils';
 
@@ -215,6 +215,7 @@ export const RefundStatusBanner: React.FC<{
   refund: RefundSummaryDto;
   onUpdateBankInfo?: () => void;
 }> = ({ refund, onUpdateBankInfo }) => {
+  const [showBillLightbox, setShowBillLightbox] = useState(false);
   const status = (refund.status || '').toUpperCase();
   const meta = REFUND_STATUS_META[status] || REFUND_STATUS_META.REQUESTED;
   const isCompleted = status === 'COMPLETED';
@@ -341,6 +342,133 @@ export const RefundStatusBanner: React.FC<{
       {refund.admin_note && (
         <div style={{ marginTop: 4 }}>
           Ghi chú Quản trị viên: <strong>{refund.admin_note}</strong>
+        </div>
+      )}
+
+      {refund.transfer_proof_url && (
+        <div
+          style={{
+            marginTop: 10,
+            padding: '8px 10px',
+            borderRadius: 10,
+            background: 'rgba(255, 255, 255, 0.85)',
+            border: `1px solid ${meta.border}`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <img
+              src={refund.transfer_proof_url}
+              alt={`Bill chuyển khoản ${refund.refund_code}`}
+              onClick={() => setShowBillLightbox(true)}
+              style={{
+                width: 48,
+                height: 48,
+                objectFit: 'cover',
+                borderRadius: 8,
+                border: '1px solid #d1d5db',
+                cursor: 'pointer',
+              }}
+            />
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 12.5 }}>Ảnh bill chuyển khoản xác nhận</div>
+              <div style={{ fontSize: 11.5, opacity: 0.85 }}>Bấm để phóng to biên lai hoàn tiền</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowBillLightbox(true)}
+            style={{
+              padding: '5px 11px',
+              borderRadius: 8,
+              border: `1px solid ${meta.color}`,
+              background: '#FFFFFF',
+              color: meta.color,
+              fontWeight: 700,
+              fontSize: 12,
+              cursor: 'pointer',
+            }}
+          >
+            Xem bill CK
+          </button>
+        </div>
+      )}
+
+      {showBillLightbox && refund.transfer_proof_url && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Ảnh bill chuyển khoản hoàn tiền"
+          onClick={() => setShowBillLightbox(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 12000,
+            background: 'rgba(0, 20, 16, 0.72)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 16,
+              maxWidth: 520,
+              width: '100%',
+              padding: 18,
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.35)',
+              color: '#002720',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 12,
+              }}
+            >
+              <strong style={{ fontSize: 15 }}>
+                Biên lai chuyển khoản hoàn tiền ({refund.refund_code})
+              </strong>
+              <button
+                type="button"
+                onClick={() => setShowBillLightbox(false)}
+                style={{
+                  border: '1px solid #d4c5ab',
+                  background: '#faf7f1',
+                  color: '#002720',
+                  borderRadius: 8,
+                  padding: '4px 10px',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Đóng
+              </button>
+            </div>
+            <img
+              src={refund.transfer_proof_url}
+              alt={`Biên lai chuyển khoản ${refund.refund_code}`}
+              style={{
+                width: '100%',
+                maxHeight: '70vh',
+                objectFit: 'contain',
+                borderRadius: 10,
+                border: '1px solid #e6d8c5',
+                background: '#fcfaf6',
+                display: 'block',
+              }}
+            />
+          </div>
         </div>
       )}
     </div>

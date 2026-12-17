@@ -223,11 +223,11 @@ class WorkshopSessionRescheduleSerializer(serializers.Serializer):
         from apps.bookings.models import WorkshopBooking
         has_attended_bookings = WorkshopBooking.objects.filter(
             session=session,
-            status__in=[WorkshopBooking.BookingStatus.COMPLETED, WorkshopBooking.BookingStatus.NO_SHOW]
+            status__in=[WorkshopBooking.BookingStatus.CHECKED_IN, WorkshopBooking.BookingStatus.NO_SHOW]
         ).exists()
         if has_attended_bookings:
             raise serializers.ValidationError(
-                'Không thể đổi lịch buổi workshop đã có dữ liệu điểm danh (khách đã tham gia hoặc vắng mặt).'
+                'Không thể đổi lịch buổi workshop đã có dữ liệu điểm danh (khách đã check-in hoặc không tham gia).'
             )
 
         # 4. Active bookings & Reason check

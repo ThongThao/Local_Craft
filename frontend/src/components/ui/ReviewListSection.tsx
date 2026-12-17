@@ -181,14 +181,15 @@ export const ReviewListSection: React.FC<ReviewListSectionProps> = ({
     };
   }, [productId, workshopId]);
 
-  const totalCount = reviews.length > 0 ? reviews.length : reviewCount || 0;
+  const totalCount = isLoading ? (reviewCount || 0) : reviews.length;
   const computedAvg = useMemo(() => {
+    if (isLoading) return averageRating ?? null;
     if (reviews.length > 0) {
       const sum = reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0);
       return sum / reviews.length;
     }
-    return averageRating ?? null;
-  }, [reviews, averageRating]);
+    return null;
+  }, [reviews, averageRating, isLoading]);
 
   const distribution = useMemo(() => {
     const counts = [0, 0, 0, 0, 0, 0];
@@ -644,6 +645,44 @@ export const ReviewListSection: React.FC<ReviewListSectionProps> = ({
                               <img src={url} alt={`Ảnh đánh giá ${idx + 1}`} loading="lazy" />
                             </button>
                           ))}
+                        </div>
+                      )}
+
+                      {rev.reply_content && (
+                        <div
+                          style={{
+                            marginTop: 12,
+                            padding: '11px 14px',
+                            borderRadius: 12,
+                            background: '#faf7f1',
+                            borderLeft: '3px solid #002720',
+                            border: '1px solid #ece4d6',
+                            borderLeftWidth: 3,
+                            borderLeftColor: '#002720',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: 8,
+                              marginBottom: 4,
+                              fontSize: 12,
+                              fontWeight: 700,
+                              color: '#002720',
+                            }}
+                          >
+                            <span>🏛️ Phản hồi từ {rev.replied_by_name || 'Làng nghề'}</span>
+                            {rev.replied_at && (
+                              <span style={{ fontWeight: 500, color: '#717976', fontSize: 11 }}>
+                                {new Date(rev.replied_at).toLocaleDateString('vi-VN')}
+                              </span>
+                            )}
+                          </div>
+                          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: '#3b4441' }}>
+                            {rev.reply_content}
+                          </p>
                         </div>
                       )}
 

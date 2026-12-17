@@ -105,23 +105,23 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
     }
   };
 
-  const handleConfirmAttendance = async (targetStatus: 'COMPLETED' | 'NO_SHOW') => {
+  const handleConfirmAttendance = async (targetStatus: 'CHECKED_IN' | 'NO_SHOW') => {
     if (!booking) return;
 
     const promptMsg =
-      targetStatus === 'COMPLETED'
-        ? `XÁC NHẬN KHÁCH THAM DỰ WORKSHOP\n\n` +
+      targetStatus === 'CHECKED_IN'
+        ? `XÁC NHẬN CHECK-IN WORKSHOP\n\n` +
           `• Khách hàng: ${booking.customer_name || 'Khách đặt trực tuyến'}\n` +
           `• Mã booking: ${booking.booking_code}\n` +
           `• Số người: ${booking.participant_count} người\n` +
           `• Buổi workshop: ${booking.workshop_name}\n\n` +
-          `Bạn có chắc chắn muốn xác nhận khách hàng đã đến tham dự buổi workshop này không?`
-        : `XÁC NHẬN KHÁCH VẮNG MẶT (NO-SHOW)\n\n` +
+          `Bạn có chắc chắn muốn check-in xác nhận khách hàng đã đến tham gia buổi workshop này không?`
+        : `XÁC NHẬN KHÁCH KHÔNG THAM GIA (NO-SHOW)\n\n` +
           `• Khách hàng: ${booking.customer_name || 'Khách đặt trực tuyến'}\n` +
           `• Mã booking: ${booking.booking_code}\n` +
           `• Số người: ${booking.participant_count} người\n` +
           `• Buổi workshop: ${booking.workshop_name}\n\n` +
-          `Lưu ý: Chỉ ghi nhận vắng mặt khi buổi workshop đã bắt đầu và khách không đến. Bạn có chắc chắn muốn tiếp tục?`;
+          `Lưu ý: Chỉ ghi nhận không tham gia khi buổi workshop đã bắt đầu và khách không đến. Chi phí không được hoàn lại và doanh thu vẫn được ghi nhận. Bạn có chắc chắn muốn tiếp tục?`;
 
     const confirmed = window.confirm(promptMsg);
     if (!confirmed) return;
@@ -131,9 +131,9 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
       const res = await bookingsApi.updateAttendance(booking.booking_id, targetStatus);
       if (res.success && res.data) {
         showToast?.(
-          targetStatus === 'COMPLETED'
-            ? 'Đã điểm danh xác nhận khách tham dự thành công!'
-            : 'Đã ghi nhận khách vắng mặt (No-show).'
+          targetStatus === 'CHECKED_IN'
+            ? 'Đã check-in xác nhận khách tham gia thành công!'
+            : 'Đã ghi nhận khách không tham gia (No-show).'
         );
         setBooking(res.data);
         onBookingUpdated?.();
@@ -165,11 +165,12 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             Chờ xác nhận
           </span>
         );
+      case 'CHECKED_IN':
       case 'COMPLETED':
         return (
-          <span className="v08-status-badge approved" title="Khách đã tham gia buổi trải nghiệm">
+          <span className="v08-status-badge approved" title="Khách đã check-in tham gia buổi trải nghiệm">
             <span className="v08-status-dot approved" />
-            Đã hoàn thành
+            Đã check-in
           </span>
         );
       case 'CANCELLED':
@@ -181,9 +182,9 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
         );
       case 'NO_SHOW':
         return (
-          <span className="v08-status-badge draft" title="Khách không đến tham dự">
+          <span className="v08-status-badge draft" title="Khách không tham gia (không hoàn tiền, vẫn tính doanh thu)">
             <span className="v08-status-dot draft" />
-            Vắng mặt
+            Không tham gia
           </span>
         );
       case 'EXPIRED':
@@ -331,15 +332,15 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             ) : booking ? (
               <>
                 {/* Banner trạng thái điểm danh */}
-                {booking.status === 'COMPLETED' && (
+                {booking.status === 'CHECKED_IN' && (
                   <div className="v12-attendance-banner completed">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                     <div>
-                      <strong style={{ fontSize: '14px', color: '#065F46' }}>Khách đã hoàn thành buổi trải nghiệm</strong>
+                      <strong style={{ fontSize: '14px', color: '#065F46' }}>Khách đã check-in tham gia buổi trải nghiệm</strong>
                       <div style={{ fontSize: '12.5px', fontWeight: 500, color: '#047857', marginTop: '2px' }}>
-                        Làng nghề đã xác nhận đón tiếp và phục vụ khách hàng thành công.
+                        Làng nghề đã xác nhận đón tiếp và check-in khách hàng thành công.
                       </div>
                     </div>
                   </div>
@@ -353,9 +354,9 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                       <line x1="9" y1="9" x2="15" y2="15" />
                     </svg>
                     <div>
-                      <strong style={{ fontSize: '14px', color: '#991B1B' }}>Khách hàng vắng mặt </strong>
+                      <strong style={{ fontSize: '14px', color: '#991B1B' }}>Khách hàng không tham gia</strong>
                       <div style={{ fontSize: '12.5px', fontWeight: 500, color: '#B91C1C', marginTop: '2px' }}>
-                        Khách không đến tham dự ca workshop theo lịch đã xác nhận.
+                        Khách không tham gia ca workshop theo lịch đã xác nhận (không hoàn tiền, doanh thu vẫn được tính).
                       </div>
                     </div>
                   </div>
@@ -653,22 +654,22 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     className="v12-btn-noshow"
                     onClick={() => handleConfirmAttendance('NO_SHOW')}
                     disabled={isUpdatingAttendance || isCancelling}
-                    title="Báo khách không đến tham dự buổi workshop"
+                    title="Ghi nhận khách không tham gia buổi workshop"
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="12" cy="12" r="10" />
                       <line x1="15" y1="9" x2="9" y2="15" />
                       <line x1="9" y1="9" x2="15" y2="15" />
                     </svg>
-                    {isUpdatingAttendance ? 'Đang lưu...' : 'Báo vắng mặt'}
+                    {isUpdatingAttendance ? 'Đang lưu...' : 'Báo không tham gia'}
                   </button>
 
                   <button
                     type="button"
                     className="v12-btn-checkin"
-                    onClick={() => handleConfirmAttendance('COMPLETED')}
+                    onClick={() => handleConfirmAttendance('CHECKED_IN')}
                     disabled={isUpdatingAttendance || isCancelling}
-                    title="Xác nhận khách đã đến tham gia workshop thành công"
+                    title="Check-in xác nhận khách đã đến tham gia workshop"
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12" />

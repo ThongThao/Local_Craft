@@ -5,10 +5,15 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 from rest_framework import status
 
+# pyrefly: ignore[missing-import]
 from apps.accounts.models import User, Role, UserRole
+# pyrefly: ignore[missing-import]
 from apps.villages.models import CraftVillage
+# pyrefly: ignore[missing-import]
 from apps.artisans.models import ArtisanProfile
+# pyrefly: ignore[missing-import]
 from apps.workshops.models import Workshop, WorkshopSession
+# pyrefly: ignore[missing-import]
 from apps.bookings.models import WorkshopBooking
 
 
@@ -335,13 +340,13 @@ class V11WorkshopBookingsAPITests(TestCase):
 
     # 17. Trạng thái không được phép hủy (COMPLETED, NO_SHOW, EXPIRED) -> 400
     def test_17_cannot_cancel_completed_or_invalid_status(self):
-        self.bk_a2.status = WorkshopBooking.BookingStatus.COMPLETED
+        self.bk_a2.status = WorkshopBooking.BookingStatus.CHECKED_IN
         self.bk_a2.save()
 
         self.client.force_authenticate(user=self.mgr_a)
         res = self.client.post(f'/api/v1/bookings/{self.bk_a2.booking_id}/cancel/')
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('COMPLETED', res.data.get('message', ''))
+        self.assertIn('CHECKED_IN', res.data.get('message', ''))
 
     # 18. Xử lý không nhất quán số lượng người: phát hiện lỗi và trả về 409 Conflict, không ép âm về 0
     def test_18_data_inconsistency_rejected_with_conflict_not_masked(self):

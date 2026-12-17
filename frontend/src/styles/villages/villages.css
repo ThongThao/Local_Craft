@@ -1019,7 +1019,26 @@
 }
 
 @media (max-width: 640px) {
+  .villages-hero-inner {
+    padding: 0 14px;
+  }
+
+  .villages-container {
+    padding: 16px 14px 36px;
+  }
+
   .villages-grid {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .village-dir-footer {
+    padding: 12px 16px 14px;
+  }
+
+  .villages-pagination-bar {
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
   }
 }

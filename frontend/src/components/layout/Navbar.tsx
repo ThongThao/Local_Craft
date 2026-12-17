@@ -233,28 +233,42 @@ export const Navbar: React.FC<NavbarProps> = ({
       return;
     }
 
+    const textHint = `${notif.title || ''} ${notif.message || ''}`.toLowerCase();
+    const isWorkshopHint = textHint.includes('workshop') || textHint.includes('đặt chỗ') || textHint.includes('buổi học');
+
     if (targetType === 'ORDER') {
       if (targetId && targetId > 0) {
         window.dispatchEvent(new CustomEvent('lc:navigate-order', { detail: { orderId: targetId } }));
       } else {
         window.dispatchEvent(new CustomEvent('lc:open-profile-tab', { detail: { tab: 'orders' } }));
-        onOpenProfile?.();
       }
-    } else if (targetType === 'BOOKING' || targetType === 'WORKSHOP_BOOKING') {
-      if (targetId && targetId > 0) {
+    } else if (
+      targetType === 'BOOKING' ||
+      targetType === 'WORKSHOP_BOOKING' ||
+      targetType === 'WORKSHOP_SESSION' ||
+      notifType.startsWith('WORKSHOP_SESSION')
+    ) {
+      if ((targetType === 'BOOKING' || targetType === 'WORKSHOP_BOOKING') && targetId && targetId > 0) {
         window.dispatchEvent(new CustomEvent('lc:navigate-booking', { detail: { bookingId: targetId } }));
       } else {
         window.dispatchEvent(new CustomEvent('lc:open-profile-tab', { detail: { tab: 'workshops' } }));
-        onOpenProfile?.();
       }
-    } else if (targetType === 'SUPPORT_REQUEST') {
+    } else if (targetType === 'SUPPORT_REQUEST' || notifType.includes('SUPPORT')) {
       window.dispatchEvent(new CustomEvent('lc:open-profile-tab', { detail: { tab: 'support' } }));
-      onOpenProfile?.();
+    } else if (targetType === 'REFUND' || notifType.includes('REFUND')) {
+      window.dispatchEvent(
+        new CustomEvent('lc:open-profile-tab', { detail: { tab: isWorkshopHint ? 'workshops' : 'orders' } })
+      );
+    } else if (targetType === 'REVIEW' || notifType.includes('REVIEW')) {
+      window.dispatchEvent(
+        new CustomEvent('lc:open-profile-tab', { detail: { tab: isWorkshopHint ? 'workshops' : 'orders' } })
+      );
     } else if (targetType === 'VILLAGE' && currentUser?.roles?.includes('CRAFT_VILLAGE')) {
       window.dispatchEvent(new CustomEvent('lc:navigate-village-onboarding'));
-    } else if (targetType === 'VILLAGE' || targetType === 'VILLAGE_REQUEST' || targetType === 'REFUND' || targetType === 'PROFILE') {
+    } else if (targetType === 'VILLAGE') {
+      onNavigateSection?.('villages');
+    } else if (targetType === 'VILLAGE_REQUEST' || targetType === 'PROFILE') {
       window.dispatchEvent(new CustomEvent('lc:open-profile-tab', { detail: { tab: 'profile' } }));
-      onOpenProfile?.();
     } else {
       handleOpenNotificationsPage();
     }

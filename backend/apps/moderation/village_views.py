@@ -109,7 +109,7 @@ def _compute_village_financials(village: CraftVillage) -> dict:
     for b in bookings:
         if b.status in (
             WorkshopBooking.BookingStatus.CONFIRMED,
-            WorkshopBooking.BookingStatus.COMPLETED,
+            WorkshopBooking.BookingStatus.CHECKED_IN,
         ):
             bookings_confirmed += 1
         elif b.status in (
@@ -130,7 +130,7 @@ def _compute_village_financials(village: CraftVillage) -> dict:
         was_paid = (
             b.status in (
                 WorkshopBooking.BookingStatus.CONFIRMED,
-                WorkshopBooking.BookingStatus.COMPLETED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
                 WorkshopBooking.BookingStatus.NO_SHOW,
             )
             or has_paid_pay
@@ -375,7 +375,8 @@ def _serialize_admin_village(v: CraftVillage, include_deep: bool = False) -> dic
                 'payment_status': 'PAID'
                 if b.status in (
                     WorkshopBooking.BookingStatus.CONFIRMED,
-                    WorkshopBooking.BookingStatus.COMPLETED,
+                    WorkshopBooking.BookingStatus.CHECKED_IN,
+                    WorkshopBooking.BookingStatus.NO_SHOW,
                 )
                 else 'UNPAID',
                 'created_at': b.created_at.isoformat() if b.created_at else None,

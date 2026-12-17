@@ -186,12 +186,27 @@ class CreateReviewSerializer(serializers.ModelSerializer):
                 )
 
         if booking:
+            from apps.workshops.models import WorkshopSession
+            from apps.workshops.services import sync_workshop_session_statuses
+            sync_workshop_session_statuses(workshop_id=booking.session.workshop_id)
+            booking.session.refresh_from_db(fields=['status'])
+
             if Review.objects.filter(user=user, booking=booking).exists():
                 raise serializers.ValidationError("Bạn đã đánh giá workshop này rồi.")
             if booking.user_id != user.user_id:
                 raise serializers.ValidationError("Đơn đặt workshop không thuộc về tài khoản của bạn.")
-            if booking.status != WorkshopBooking.BookingStatus.COMPLETED:
-                raise serializers.ValidationError("Bạn chỉ có thể đánh giá workshop sau khi đã hoàn thành buổi trải nghiệm.")
+            if booking.status == WorkshopBooking.BookingStatus.NO_SHOW:
+                raise serializers.ValidationError(
+                    "Bạn không thể đánh giá workshop do được ghi nhận không tham gia buổi trải nghiệm."
+                )
+            if booking.status != WorkshopBooking.BookingStatus.CHECKED_IN:
+                raise serializers.ValidationError(
+                    "Bạn chỉ có thể đánh giá workshop sau khi đã check-in tham gia buổi trải nghiệm."
+                )
+            if booking.session.status != WorkshopSession.SessionStatus.COMPLETED:
+                raise serializers.ValidationError(
+                    "Bạn chỉ có thể đánh giá sau khi buổi workshop đã kết thúc (hoàn thành)."
+                )
 
         return attrs
 

@@ -30,10 +30,11 @@ const LISTING_STATUS_META: Record<string, { label: string; cls: string }> = {
   HIDDEN: { label: 'Đang ẩn', cls: 'neutral' },
   DRAFT: { label: 'Bản nháp', cls: 'neutral' },
   COMPLETED: { label: 'Hoàn tất', cls: 'positive' },
+  CHECKED_IN: { label: 'Đã check-in', cls: 'positive' },
   CONFIRMED: { label: 'Đã xác nhận', cls: 'positive' },
   SHIPPED: { label: 'Đang giao', cls: 'warning' },
   CANCELLED: { label: 'Đã hủy', cls: 'danger' },
-  NO_SHOW: { label: 'Vắng mặt', cls: 'danger' },
+  NO_SHOW: { label: 'Không tham gia', cls: 'danger' },
 };
 
 const formatVND = (val?: number | null): string =>

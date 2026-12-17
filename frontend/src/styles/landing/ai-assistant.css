@@ -248,3 +248,35 @@
   color: var(--color-text-muted);
   line-height: 1.5;
 }
+
+@media (max-width: 768px) {
+  .ai-assistant-section {
+    padding: 48px 0;
+  }
+
+  .ai-assistant-container {
+    padding: 0 16px;
+  }
+
+  .ai-card-wrapper {
+    border-radius: 20px;
+    padding: 24px 18px;
+    gap: 20px;
+  }
+
+  .ai-query-box {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .ai-query-top-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ai-match-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+  }
+}

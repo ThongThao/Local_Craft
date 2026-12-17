@@ -193,6 +193,8 @@ export const App: React.FC = () => {
   });
   const [exploreSection, setExploreSection] = useState<ExploreSectionTarget>('explore');
   const [exploreSearch, setExploreSearch] = useState<string>('');
+  const [villagesSearch, setVillagesSearch] = useState<string>('');
+  const [villagesVisitKey, setVillagesVisitKey] = useState<number>(0);
   const [exploreVillageId, setExploreVillageId] = useState<number | null>(null);
   const [exploreStoryId, setExploreStoryId] = useState<number | null>(() => {
     try {
@@ -292,9 +294,14 @@ export const App: React.FC = () => {
     navigateView('login', '/login');
   }, [navigateView]);
 
-  const navigateToVillages = useCallback(() => {
-    navigateView('villages', '/villages');
-  }, [navigateView]);
+  const navigateToVillages = useCallback(
+    (search = '') => {
+      setVillagesSearch(typeof search === 'string' ? search : '');
+      setVillagesVisitKey((k) => k + 1);
+      navigateView('villages', '/villages');
+    },
+    [navigateView]
+  );
 
   const navigateToVillageDetail = useCallback(
     (slugOrId: string | number) => {
@@ -388,8 +395,8 @@ export const App: React.FC = () => {
 
   const navigateToExplore = useCallback(
     (section: ExploreSectionTarget = 'explore', search = '', villageId?: number) => {
-      if (section === 'villages' && !villageId && !search) {
-        navigateToVillages();
+      if (section === 'villages' && !villageId) {
+        navigateToVillages(search);
         return;
       }
       if (section === 'products') {
@@ -487,6 +494,13 @@ export const App: React.FC = () => {
       } else if (window.location.pathname.toLowerCase().startsWith('/admin')) {
         setAdminInitialSection('dashboard');
       }
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const rawStory = sp.get('story');
+        setExploreStoryId(rawStory && /^\d+$/.test(rawStory) ? Number(rawStory) : null);
+      } catch {
+        setExploreStoryId(null);
+      }
       setCurrentView(resolveInitialView());
     };
     window.addEventListener('popstate', handlePopState);
@@ -569,8 +583,16 @@ export const App: React.FC = () => {
         navigateView('profile', '/profile');
       }
     };
+    const handleNavigateCheckout = () => {
+      navigateToCheckout();
+    };
+    const handleNavigateLogin = () => {
+      navigateToLoginWithReturn();
+    };
     window.addEventListener('lc:auth-expired', handleAuthExpired);
     window.addEventListener('lc:navigate-cart', handleNavigateCart);
+    window.addEventListener('lc:navigate-checkout', handleNavigateCheckout);
+    window.addEventListener('lc:navigate-login', handleNavigateLogin);
     window.addEventListener('lc:navigate-notifications', handleNavigateNotifications);
     window.addEventListener('lc:navigate-village-onboarding', handleNavigateVillageOnboarding);
     window.addEventListener('lc:navigate-artisan-dashboard', handleNavigateArtisanDashboard);
@@ -581,6 +603,8 @@ export const App: React.FC = () => {
     return () => {
       window.removeEventListener('lc:auth-expired', handleAuthExpired);
       window.removeEventListener('lc:navigate-cart', handleNavigateCart);
+      window.removeEventListener('lc:navigate-checkout', handleNavigateCheckout);
+      window.removeEventListener('lc:navigate-login', handleNavigateLogin);
       window.removeEventListener('lc:navigate-notifications', handleNavigateNotifications);
       window.removeEventListener('lc:navigate-village-onboarding', handleNavigateVillageOnboarding);
       window.removeEventListener('lc:navigate-artisan-dashboard', handleNavigateArtisanDashboard);
@@ -589,7 +613,7 @@ export const App: React.FC = () => {
       window.removeEventListener('lc:navigate-order', handleNavigateOrder);
       window.removeEventListener('lc:open-profile-tab', handleOpenProfileTab);
     };
-  }, [navigateView, navigateToBookingDetail, navigateToOrderDetail]);
+  }, [navigateView, navigateToBookingDetail, navigateToOrderDetail, navigateToCheckout, navigateToLoginWithReturn]);
 
   // Redirect ADMIN away from Tourist /profile, and redirect CRAFT_VILLAGE away from Tourist /profile & /notifications
   useEffect(() => {
@@ -990,6 +1014,8 @@ export const App: React.FC = () => {
   if (currentView === 'villages') {
     return (
       <VillagesPage
+        key={`villages-${villagesVisitKey}`}
+        initialSearch={villagesSearch}
         onBackToHome={() => navigateView('landing', '/')}
         onNavigateToLogin={navigateToLoginWithReturn}
         onNavigateToRegister={() => navigateView('register', '/register')}
@@ -1438,6 +1464,7 @@ export const App: React.FC = () => {
   return (
     <LandingPage
       onNavigateToLogin={navigateToLoginWithReturn}
+      onNavigateToRegister={() => navigateView('register', '/register')}
       onNavigateToProfile={() => navigateView('profile', '/profile')}
       onNavigateToExplore={navigateToExplore}
       onSelectVillage={navigateToVillageDetail}

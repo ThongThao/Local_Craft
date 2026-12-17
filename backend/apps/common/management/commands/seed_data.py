@@ -1221,7 +1221,7 @@ class Command(BaseCommand):
         # =========================================================================
         self.stdout.write("9. Seeding workshop_bookings...")
         booking_data = [
-            ('BK-202611-001', seeded_sessions[0], primary_tourist, 2, Decimal('380000.00'), WorkshopBooking.BookingStatus.COMPLETED),
+            ('BK-202611-001', seeded_sessions[0], primary_tourist, 2, Decimal('380000.00'), WorkshopBooking.BookingStatus.CHECKED_IN),
             ('BK-202611-002', seeded_sessions[1], primary_tourist, 2, Decimal('380000.00'), WorkshopBooking.BookingStatus.CONFIRMED),
             ('BK-202611-003', seeded_sessions[2], tourists[1], 1, Decimal('380000.00'), WorkshopBooking.BookingStatus.PENDING),
             ('BK-202611-004', seeded_sessions[3], tourists[2], 2, Decimal('260000.00'), WorkshopBooking.BookingStatus.CONFIRMED),
@@ -1986,7 +1986,7 @@ class Command(BaseCommand):
                     'participant_count': 2,
                     'unit_price': tx_ws.price_per_person,
                     'total_amount': bk_done_total,
-                    'status': WorkshopBooking.BookingStatus.COMPLETED,
+                    'status': WorkshopBooking.BookingStatus.CHECKED_IN,
                     'expires_at': None,
                     'contact_name': tourist_user.full_name,
                     'contact_phone': tourist_user.phone or '0987654321',

@@ -293,3 +293,13 @@ VNPAY_API_URL = os.getenv(
 ).strip()
 VNPAY_VERSION = os.getenv('VNPAY_VERSION', '2.1.0').strip()
 VNPAY_CURR_CODE = 'VND'
+
+# AI Chatbot (Independent RAG + Groq LLM Configuration)
+GROQ_API_KEY = os.getenv('GROQ_API_KEY', '').strip()
+GROQ_MODEL = os.getenv('GROQ_MODEL', 'openai/gpt-oss-20b').strip()
+GROQ_API_BASE_URL = os.getenv('GROQ_API_BASE_URL', 'https://api.groq.com/openai/v1').strip().rstrip('/')
+GROQ_TIMEOUT_SECONDS = float(os.getenv('GROQ_TIMEOUT_SECONDS', '25'))
+CHATBOT_EMBEDDING_MODEL = os.getenv(
+    'CHATBOT_EMBEDDING_MODEL',
+    'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',
+).strip()

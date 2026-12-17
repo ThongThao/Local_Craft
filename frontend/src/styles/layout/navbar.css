@@ -929,11 +929,30 @@
   margin-top: 2px;
 }
 
-.tourist-notif-cat-booking { background: #EFF6FF; color: #1D4ED8; }
-.tourist-notif-cat-order { background: #FDF4F0; color: #984628; }
-.tourist-notif-cat-payment { background: #ECFDF5; color: #047857; }
-.tourist-notif-cat-review { background: #FEF3C7; color: #B45309; }
-.tourist-notif-cat-system { background: #F3F4F6; color: #374151; }
+.tourist-notif-cat-booking {
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.tourist-notif-cat-order {
+  background: #FDF4F0;
+  color: #984628;
+}
+
+.tourist-notif-cat-payment {
+  background: #ECFDF5;
+  color: #047857;
+}
+
+.tourist-notif-cat-review {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.tourist-notif-cat-system {
+  background: #F3F4F6;
+  color: #374151;
+}
 
 .tourist-notif-content {
   flex: 1;
@@ -1061,10 +1080,41 @@
   animation: notif-pulse 2s infinite;
 }
 
+@media (max-width: 768px) {
+  .navbar-container {
+    min-height: 76px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .app-navbar.navbar-landing:not(.navbar-scrolled)::before {
+    height: 136px;
+    background: linear-gradient(180deg,
+        rgba(252, 249, 243, 0.96) 0px,
+        rgba(252, 249, 243, 0.94) 76px,
+        rgba(252, 249, 243, 0.52) 106px,
+        transparent 136px);
+    mask-image: linear-gradient(to bottom, black 0px, black 76px, rgba(0, 0, 0, 0.55) 106px, transparent 136px);
+    -webkit-mask-image: linear-gradient(to bottom, black 0px, black 76px, rgba(0, 0, 0, 0.55) 106px, transparent 136px);
+  }
+
+  .navbar-mobile-drawer {
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 24px;
+  }
+}
+
 @media (max-width: 640px) {
   .navbar-notification-popover.tourist-notif-dropdown {
-    width: min(340px, calc(100vw - 20px));
-    right: -60px;
+    position: fixed;
+    top: 66px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 84px);
   }
 
   .tourist-notif-card .tourist-notif-action-btn {

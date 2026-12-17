@@ -1410,6 +1410,7 @@ export const WorkshopsPage: React.FC<WorkshopsPageProps> = ({
       </main>
 
       <Footer
+        onBackToHome={onBackToHome}
         onNavigateSection={(sec) => {
           if (sec === 'workshops') {
             window.scrollTo({ top: 0, behavior: 'smooth' });

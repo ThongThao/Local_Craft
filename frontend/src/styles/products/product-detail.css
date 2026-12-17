@@ -1480,23 +1480,67 @@
 
 @media (max-width: 720px) {
   .pd-container {
-    padding: 0 20px;
+    padding: 0 14px;
   }
 
-  .pd-variant-grid,
+  .pd-thumb-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pd-thumb-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pd-thumb-grid > * {
+    flex: 0 0 68px;
+  }
+
+  .pd-tabs-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pd-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pd-tabs-bar > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .pd-variant-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pd-cta-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
   .pd-assurance-grid,
   .pd-specs-grid,
   .pd-process-grid,
-  .pd-related-grid,
-  .pd-cta-row {
+  .pd-related-grid {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .pd-artisan-card {
     flex-direction: column;
     text-align: center;
-    padding: 28px 22px;
-    gap: 24px;
+    padding: 22px 18px;
+    gap: 18px;
   }
 
   .pd-artisan-actions {
@@ -1504,6 +1548,12 @@
   }
 
   .pd-heritage-copy {
-    padding: 28px 22px;
+    padding: 22px 18px;
+  }
+}
+
+@media (max-width: 390px) {
+  .pd-cta-row {
+    grid-template-columns: 1fr;
   }
 }

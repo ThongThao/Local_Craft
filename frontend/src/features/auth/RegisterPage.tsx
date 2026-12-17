@@ -99,6 +99,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       return;
     }
 
+    const cleanedPhone = phone.trim().replace(/[\s\-\.]/g, '');
+    if (!/^[0-9+]{9,15}$/.test(cleanedPhone)) {
+      showNotification('Số điện thoại không hợp lệ (cần 9–15 chữ số).');
+      return;
+    }
+
     if (password.length < 8) {
       showNotification('Mật khẩu cần tối thiểu 8 ký tự.');
       return;

@@ -50,13 +50,13 @@ type ResolvedBookingState =
   | 'UNPAID'
   | 'PENDING_CONFIRM'
   | 'CONFIRMED'
-  | 'COMPLETED'
+  | 'CHECKED_IN'
   | 'CANCELLED';
 
 const classifyBooking = (b: BookingDto): ResolvedBookingState => {
   const st = (b.status || '').toUpperCase();
   if (st === 'CANCELLED' || st === 'EXPIRED' || st === 'NO_SHOW') return 'CANCELLED';
-  if (st === 'COMPLETED') return 'COMPLETED';
+  if (st === 'CHECKED_IN') return 'CHECKED_IN';
   if (st === 'CONFIRMED') return 'CONFIRMED';
   if (b.payment_status === 'PAID') return 'PENDING_CONFIRM';
   const startMs = new Date(b.start_at).getTime();
@@ -355,7 +355,7 @@ export const BookingDetailPage: React.FC<BookingDetailPageProps> = ({
 
   const statusMeta = useMemo(() => {
     if (rawStatus === 'EXPIRED') return { label: 'Đã hết hạn', cls: 'cancelled' };
-    if (rawStatus === 'NO_SHOW') return { label: 'Vắng mặt', cls: 'cancelled' };
+    if (rawStatus === 'NO_SHOW') return { label: 'Không tham gia', cls: 'cancelled' };
     switch (state) {
       case 'UNPAID':
         return { label: 'Chờ thanh toán', cls: 'unpaid' };
@@ -363,8 +363,8 @@ export const BookingDetailPage: React.FC<BookingDetailPageProps> = ({
         return { label: 'Chờ xác nhận', cls: 'pending' };
       case 'CONFIRMED':
         return { label: 'Đã xác nhận', cls: 'confirmed' };
-      case 'COMPLETED':
-        return { label: 'Đã hoàn thành', cls: 'completed' };
+      case 'CHECKED_IN':
+        return { label: 'Đã check-in', cls: 'completed' };
       case 'CANCELLED':
         return { label: 'Đã hủy', cls: 'cancelled' };
     }
@@ -393,8 +393,9 @@ export const BookingDetailPage: React.FC<BookingDetailPageProps> = ({
     const wasPaid = ps === 'PAID' || ps === 'REFUNDED' || ps === 'PARTIALLY_REFUNDED';
     const isNoShow = rawStatus === 'NO_SHOW';
     const isCancelled = state === 'CANCELLED';
-    const isConfirmed = state === 'CONFIRMED' || state === 'COMPLETED' || isNoShow;
-    const isCompleted = state === 'COMPLETED';
+    const isConfirmed = state === 'CONFIRMED' || state === 'CHECKED_IN' || isNoShow;
+    const isCheckedIn = state === 'CHECKED_IN';
+    const isSessionCompleted = (booking.session_status || '').toUpperCase() === 'COMPLETED';
 
     const steps: Array<{
       key: string;
@@ -428,9 +429,9 @@ export const BookingDetailPage: React.FC<BookingDetailPageProps> = ({
     if (isNoShow) {
       steps.push({
         key: 'no_show',
-        title: 'Vắng mặt (No-show)',
+        title: 'Không tham gia',
         time: formatDateTimeShort(booking.start_at),
-        desc: 'Làng nghề ghi nhận khách không tham dự vào ngày diễn ra buổi trải nghiệm.',
+        desc: 'Làng nghề ghi nhận khách không tham gia vào ngày diễn ra buổi trải nghiệm (chi phí không được hoàn lại).',
         tone: 'cancelled',
       });
       return steps;
@@ -480,18 +481,22 @@ export const BookingDetailPage: React.FC<BookingDetailPageProps> = ({
       },
       {
         key: 'attend',
-        title: isCompleted
-          ? 'Hoàn thành trải nghiệm'
+        title: isCheckedIn
+          ? isSessionCompleted
+            ? 'Đã check-in · Hoàn thành trải nghiệm'
+            : 'Đã check-in tại xưởng'
           : hasEnded
-          ? 'Đã qua giờ học · Chờ xác nhận hoàn thành'
+          ? 'Đã qua giờ học · Chờ làng nghề điểm danh'
           : 'Check-in tại xưởng thủ công',
         time: formatDateTimeShort(booking.start_at),
-        desc: isCompleted
-          ? 'Cảm ơn bạn đã đồng hành cùng nghệ nhân bản địa LocalCraft.'
+        desc: isCheckedIn
+          ? isSessionCompleted
+            ? 'Buổi workshop đã kết thúc. Cảm ơn bạn đã đồng hành cùng nghệ nhân LocalCraft!'
+            : 'Bạn đã check-in tham gia buổi trải nghiệm. Nút đánh giá sẽ mở sau khi buổi học kết thúc.'
           : hasEnded
-          ? 'Buổi trải nghiệm đã kết thúc, hệ thống đang chờ làng nghề xác nhận hoàn thành.'
+          ? 'Buổi trải nghiệm đã kết thúc, đang chờ làng nghề xác nhận điểm danh.'
           : `Vui lòng có mặt trước 15 phút tại ${booking.location_address}.`,
-        tone: isCompleted ? 'done' : hasEnded ? 'active' : 'upcoming',
+        tone: isCheckedIn ? 'done' : hasEnded ? 'active' : 'upcoming',
       }
     );
 
@@ -923,7 +928,7 @@ export const BookingDetailPage: React.FC<BookingDetailPageProps> = ({
                             </>
                           ) : rawStatus === 'NO_SHOW' ? (
                             <>
-                              Lượt đặt này được ghi nhận <strong>vắng mặt (No-show)</strong> vào ngày diễn ra buổi trải nghiệm.
+                              Lượt đặt này được ghi nhận <strong>không tham gia</strong> vào ngày diễn ra buổi trải nghiệm. Theo chính sách, chi phí không được hoàn lại và không thể gửi đánh giá.
                             </>
                           ) : (
                             <>
@@ -1038,6 +1043,7 @@ export const BookingDetailPage: React.FC<BookingDetailPageProps> = ({
                       )}
 
                       {state === 'CANCELLED' &&
+                        (booking.status || '').toUpperCase() === 'CANCELLED' &&
                         booking.payment_status === 'PAID' &&
                         (!booking.refund || !booking.refund.bank_account_number || booking.refund.status === 'REJECTED') && (
                           <button
@@ -1058,13 +1064,13 @@ export const BookingDetailPage: React.FC<BookingDetailPageProps> = ({
                           </button>
                         )}
 
-                      {state === 'COMPLETED' && (
+                      {state === 'CHECKED_IN' && (
                         <>
                           {booking.has_review ? (
                             <div className="bd-reviewed-pill">
                               <span>✓ Bạn đã gửi đánh giá trải nghiệm</span>
                             </div>
-                          ) : (
+                          ) : (booking.can_review ?? ((booking.session_status || '').toUpperCase() === 'COMPLETED')) ? (
                             <button
                               type="button"
                               className="bd-btn clay"
@@ -1075,6 +1081,12 @@ export const BookingDetailPage: React.FC<BookingDetailPageProps> = ({
                               </svg>
                               <span>Đánh giá trải nghiệm</span>
                             </button>
+                          ) : (
+                            <div className="bd-policy-banner" style={{ marginBottom: 0 }}>
+                              <span>
+                                Bạn đã check-in tham gia. Nút đánh giá sẽ mở ngay sau khi buổi workshop kết thúc.
+                              </span>
+                            </div>
                           )}
                           {booking.workshop_slug && onRebookWorkshop && (
                             <button

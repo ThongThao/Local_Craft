@@ -566,10 +566,16 @@
   background: var(--color-clay);
 }
 
+@media (hover: none), (max-width: 768px) {
+  .floating-bubble-tooltip {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .floating-action-dock {
-    bottom: 20px;
-    right: 18px;
+    bottom: 16px;
+    right: 14px;
     gap: 10px;
   }
   .floating-bubble-btn {
@@ -578,7 +584,43 @@
   }
   .floating-chat-popover,
   .floating-cart-popover {
-    width: calc(100vw - 36px);
-    right: -4px;
+    width: min(380px, calc(100vw - 28px));
+    max-height: min(500px, calc(100dvh - 104px));
+    right: 0;
+    bottom: 58px;
+  }
+}
+
+@media (max-width: 480px) {
+  .floating-action-dock {
+    bottom: 12px;
+    right: 10px;
+    gap: 8px;
+  }
+  .floating-bubble-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .floating-chat-popover,
+  .floating-cart-popover {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 66px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 84px);
+    border-radius: 16px;
+  }
+  .chat-popover-header,
+  .cart-popover-header {
+    padding: 12px 14px;
+  }
+  .chat-popover-body {
+    padding: 12px;
+  }
+  .chat-popover-footer,
+  .cart-popover-footer {
+    padding: 10px 12px;
   }
 }

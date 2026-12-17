@@ -244,21 +244,21 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
 
   const [actionBookingId, setActionBookingId] = useState<number | null>(null);
 
-  const handleTriggerAttendance = async (b: BookingDto, targetStatus: 'COMPLETED' | 'NO_SHOW') => {
+  const handleTriggerAttendance = async (b: BookingDto, targetStatus: 'CHECKED_IN' | 'NO_SHOW') => {
     const promptMsg =
-      targetStatus === 'COMPLETED'
-        ? `XÁC NHẬN KHÁCH THAM DỰ WORKSHOP\n\n` +
+      targetStatus === 'CHECKED_IN'
+        ? `XÁC NHẬN CHECK-IN WORKSHOP\n\n` +
           `• Khách hàng: ${b.customer_name || 'Khách đặt trực tuyến'}\n` +
           `• Mã booking: ${b.booking_code}\n` +
           `• Số người: ${b.participant_count} người\n` +
           `• Buổi workshop: ${b.workshop_name}\n\n` +
-          `Bạn có chắc chắn muốn xác nhận khách hàng đã đến tham dự buổi workshop này không?`
-        : `XÁC NHẬN KHÁCH VẮNG MẶT (NO-SHOW)\n\n` +
+          `Bạn có chắc chắn muốn check-in xác nhận khách hàng đã đến tham gia buổi workshop này không?`
+        : `XÁC NHẬN KHÁCH KHÔNG THAM GIA (NO-SHOW)\n\n` +
           `• Khách hàng: ${b.customer_name || 'Khách đặt trực tuyến'}\n` +
           `• Mã booking: ${b.booking_code}\n` +
           `• Số người: ${b.participant_count} người\n` +
           `• Buổi workshop: ${b.workshop_name}\n\n` +
-          `Lưu ý: Chỉ ghi nhận vắng mặt khi buổi workshop đã bắt đầu và khách không đến. Bạn có chắc chắn muốn tiếp tục?`;
+          `Lưu ý: Chỉ ghi nhận không tham gia khi buổi workshop đã bắt đầu và khách không đến. Chi phí không được hoàn lại và doanh thu vẫn được ghi nhận. Bạn có chắc chắn muốn tiếp tục?`;
 
     const confirmed = window.confirm(promptMsg);
     if (!confirmed) return;
@@ -268,9 +268,9 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
       const res = await bookingsApi.updateAttendance(b.booking_id, targetStatus);
       if (res.success && res.data) {
         showToast?.(
-          targetStatus === 'COMPLETED'
-            ? `Đã điểm danh xác nhận khách ${b.customer_name || ''} tham dự thành công!`
-            : `Đã ghi nhận khách ${b.customer_name || ''} vắng mặt (No-show).`
+          targetStatus === 'CHECKED_IN'
+            ? `Đã check-in xác nhận khách ${b.customer_name || ''} tham gia thành công!`
+            : `Đã ghi nhận khách ${b.customer_name || ''} không tham gia (No-show).`
         );
         fetchBookings();
         fetchWorkshopSummary();
@@ -323,7 +323,7 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
     let expiredCount = 0;
 
     sourceList.forEach((b) => {
-      if (b.status === 'CONFIRMED' || b.status === 'COMPLETED' || b.status === 'PENDING') {
+      if (b.status === 'CONFIRMED' || b.status === 'CHECKED_IN' || b.status === 'PENDING') {
         totalParticipants += b.participant_count || 0;
       }
       if (b.status === 'CONFIRMED') confirmedCount++;
@@ -376,11 +376,12 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
             Chờ xác nhận
           </span>
         );
+      case 'CHECKED_IN':
       case 'COMPLETED':
         return (
-          <span className="v08-status-badge" style={{ background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' }} title="Khách đã tham gia buổi trải nghiệm">
+          <span className="v08-status-badge" style={{ background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' }} title="Khách đã check-in tham gia buổi trải nghiệm">
             <span className="v08-status-dot" style={{ background: '#10b981' }} />
-            Hoàn thành
+            Đã check-in
           </span>
         );
       case 'CANCELLED':
@@ -392,9 +393,9 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
         );
       case 'NO_SHOW':
         return (
-          <span className="v08-status-badge draft" title="Khách không đến tham gia">
+          <span className="v08-status-badge draft" title="Khách không tham gia (không hoàn tiền, doanh thu vẫn tính)">
             <span className="v08-status-dot draft" />
-            Vắng mặt
+            Không tham gia
           </span>
         );
       case 'EXPIRED':
@@ -629,12 +630,12 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
         </div>
         <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Đã hoàn thành điểm danh:</span>
+          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Đã check-in:</span>
           <span style={{ fontWeight: 700, color: '#047857' }}>{summaryData?.attendance.completed_bookings ?? 0} đơn ({kpis.attendedParticipants} người)</span>
         </div>
         <div style={{ width: '1px', height: '14px', background: '#D6D0C4' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Vắng mặt (No-show):</span>
+          <span style={{ fontWeight: 600, color: '#1C3B32' }}>Không tham gia:</span>
           <span style={{ fontWeight: 700, color: '#B45309' }}>{summaryData?.attendance.no_show_bookings ?? 0} đơn ({kpis.noShowParticipants} người)</span>
         </div>
       </div>
@@ -698,9 +699,9 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
               <option value="ALL">Tất cả </option>
               <option value="CONFIRMED">Đã xác nhận</option>
               <option value="PENDING">Chờ xác nhận</option>
-              <option value="COMPLETED">Đã hoàn thành</option>
+              <option value="CHECKED_IN">Đã check-in</option>
               <option value="CANCELLED">Đã hủy</option>
-              <option value="NO_SHOW">Vắng mặt</option>
+              <option value="NO_SHOW">Không tham gia</option>
               <option value="EXPIRED">Hết hạn</option>
             </select>
           </div>
@@ -849,9 +850,9 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
                             <button
                               type="button"
                               className="v08-table-action-btn checkin"
-                              onClick={() => handleTriggerAttendance(b, 'COMPLETED')}
-                              title="Xác nhận khách tham gia (Check-in)"
-                              aria-label="Xác nhận tham gia"
+                              onClick={() => handleTriggerAttendance(b, 'CHECKED_IN')}
+                              title="Xác nhận khách check-in tham gia"
+                              aria-label="Check-in tham gia"
                               disabled={actionBookingId === b.booking_id}
                             >
                               <IconCheck size={14} />
@@ -860,8 +861,8 @@ export const WorkshopBookingsTab: React.FC<WorkshopBookingsTabProps> = ({
                               type="button"
                               className="v08-table-action-btn noshow"
                               onClick={() => handleTriggerAttendance(b, 'NO_SHOW')}
-                              title="Báo khách vắng mặt (No-show)"
-                              aria-label="Báo vắng mặt"
+                              title="Ghi nhận khách không tham gia"
+                              aria-label="Báo không tham gia"
                               disabled={actionBookingId === b.booking_id}
                             >
                               <IconUserX size={14} />

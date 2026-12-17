@@ -258,28 +258,35 @@ export const WorkshopBookingPage: React.FC<WorkshopBookingPageProps> = ({
       selectedSession.remaining_seats >= minParticipants
   );
 
+  const getSessionMinParticipants = (ses: WorkshopSessionDto): number => {
+    const baseMin = Math.max(1, workshop?.min_participants || 1);
+    return ses.booked_participants > 0 ? 1 : baseMin;
+  };
+
   const handleSelectDate = (dateKey: string) => {
     const group = dateGroups.find((g) => g.dateKey === dateKey);
     if (!group || group.isAllFull) return;
     setSelectedDateKey(dateKey);
     const firstAvail =
-      group.sessions.find((s) => s.status === 'OPEN' && s.remaining_seats >= minParticipants) ||
+      group.sessions.find((s) => s.status === 'OPEN' && s.remaining_seats >= getSessionMinParticipants(s)) ||
       group.sessions[0];
     if (firstAvail) {
+      const sesMin = getSessionMinParticipants(firstAvail);
       setSelectedSessionId(firstAvail.session_id);
-      if (firstAvail.remaining_seats >= minParticipants) {
+      if (firstAvail.remaining_seats >= sesMin) {
         setParticipantCount((curr) =>
-          Math.max(minParticipants, Math.min(curr, firstAvail.remaining_seats))
+          Math.max(sesMin, Math.min(curr, firstAvail.remaining_seats))
         );
       }
     }
   };
 
   const handleSelectShift = (ses: WorkshopSessionDto) => {
-    if (ses.status !== 'OPEN' || ses.remaining_seats < minParticipants) return;
+    const sesMin = getSessionMinParticipants(ses);
+    if (ses.status !== 'OPEN' || ses.remaining_seats < sesMin) return;
     setSelectedSessionId(ses.session_id);
     setParticipantCount((curr) =>
-      Math.max(minParticipants, Math.min(curr, ses.remaining_seats))
+      Math.max(sesMin, Math.min(curr, ses.remaining_seats))
     );
   };
 

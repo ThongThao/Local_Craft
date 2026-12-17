@@ -93,8 +93,11 @@ class RegisterSerializer(serializers.Serializer):
 
     def validate_phone(self, value):
         if value:
-            cleaned = value.strip()
+            import re
+            cleaned = re.sub(r'[\s.-]+', '', value.strip())
             if cleaned:
+                if not re.match(r'^[0-9+]{9,15}$', cleaned):
+                    raise serializers.ValidationError('Số điện thoại không hợp lệ (9–15 chữ số).')
                 existing = User.objects.filter(phone=cleaned).first()
                 if existing and (existing.email_verified_at is not None or existing.status != User.UserStatus.INACTIVE):
                     raise serializers.ValidationError('Số điện thoại này đã được sử dụng.')
@@ -201,9 +204,12 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
     def validate_phone(self, value):
         if value is None:
             return None
-        cleaned = str(value).strip()
+        import re
+        cleaned = re.sub(r'[\s.-]+', '', str(value).strip())
         if not cleaned:
             return None
+        if not re.match(r'^[0-9+]{9,15}$', cleaned):
+            raise serializers.ValidationError('Số điện thoại không hợp lệ (9–15 chữ số).')
         user = self.instance
         if User.objects.filter(phone=cleaned).exclude(user_id=user.user_id).exists():
             raise serializers.ValidationError('Số điện thoại này đã được sử dụng bởi tài khoản khác.')

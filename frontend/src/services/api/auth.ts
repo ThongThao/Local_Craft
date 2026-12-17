@@ -83,14 +83,17 @@ export const authApi = {
     });
   },
 
-  verifyEmail: async (payload: VerifyEmailPayload): Promise<ApiResponse<LoginResponseData>> => {
+  verifyEmail: async (
+    payload: VerifyEmailPayload,
+    rememberMe: boolean = true
+  ): Promise<ApiResponse<LoginResponseData>> => {
     const res = await apiClient<LoginResponseData>('/auth/verify-email/', {
       method: 'POST',
       body: JSON.stringify(payload),
       requiresAuth: false,
     });
     if (res.data?.tokens?.access) {
-      setTokens(res.data.tokens.access, res.data.tokens.refresh);
+      setTokens(res.data.tokens.access, res.data.tokens.refresh, rememberMe);
     }
     return res;
   },

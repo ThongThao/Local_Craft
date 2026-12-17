@@ -1020,9 +1020,9 @@ class Command(BaseCommand):
         self.stdout.write('7. Seeding workshop_bookings & syncing booked_participants...')
         bookings_plan = [
             # (code, session_key, user, count, status, special_request)
-            ('BK-202612-001', 's_vp_done', u_an, 2, WorkshopBooking.BookingStatus.COMPLETED, 'Mong muốn nhuộm khăn màu nâu củ nâu'),
-            ('BK-202612-002', 's_nn_done', u_minh, 2, WorkshopBooking.BookingStatus.COMPLETED, 'Có 1 khách muốn khắc chữ thư pháp'),
-            ('BK-202612-003', 's_tbh_done', u_huong, 3, WorkshopBooking.BookingStatus.COMPLETED, 'Nhóm 3 người muốn làm tranh hoa sen'),
+            ('BK-202612-001', 's_vp_done', u_an, 2, WorkshopBooking.BookingStatus.CHECKED_IN, 'Mong muốn nhuộm khăn màu nâu củ nâu'),
+            ('BK-202612-002', 's_nn_done', u_minh, 2, WorkshopBooking.BookingStatus.CHECKED_IN, 'Có 1 khách muốn khắc chữ thư pháp'),
+            ('BK-202612-003', 's_tbh_done', u_huong, 3, WorkshopBooking.BookingStatus.CHECKED_IN, 'Nhóm 3 người muốn làm tranh hoa sen'),
             ('BK-202612-004', 's_bt1_open_1', u_bao_tourist, 2, WorkshopBooking.BookingStatus.CONFIRMED, 'Đặt 2 bàn xoay cạnh nhau'),
             ('BK-202612-005', 's_vp_open_1', u_ha, 2, WorkshopBooking.BookingStatus.CONFIRMED, 'Cần hỗ trợ tư vấn chọn màu nhuộm'),
             ('BK-202612-006', 's_nn_open_1', u_khai, 2, WorkshopBooking.BookingStatus.CANCELLED, 'Thay đổi lịch trình công tác tại Đà Nẵng'),
@@ -1059,7 +1059,7 @@ class Command(BaseCommand):
                 for b in s_obj.bookings.filter(
                     status__in=[
                         WorkshopBooking.BookingStatus.CONFIRMED,
-                        WorkshopBooking.BookingStatus.COMPLETED,
+                        WorkshopBooking.BookingStatus.CHECKED_IN,
                     ]
                 )
             )

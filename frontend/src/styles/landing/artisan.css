@@ -232,7 +232,98 @@
 
 @media (max-width: 1024px) {
   .artisan-story-grid {
-    grid-template-columns: 1fr !important;
-    gap: 40px !important;
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .artisan-portrait-card {
+    max-width: 520px;
+    height: 460px;
+  }
+}
+
+@media (max-width: 768px) {
+  .artisan-story-section {
+    padding: 52px 0;
+  }
+
+  .artisan-story-container {
+    padding: 0 16px;
+  }
+
+  .artisan-info-col {
+    gap: 16px;
+  }
+
+  .artisan-quote {
+    font-size: 21px;
+    line-height: 1.45;
+  }
+
+  .artisan-story-p {
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .artisan-metrics-row {
+    gap: 14px;
+    justify-content: space-between;
+    padding: 14px 0;
+  }
+
+  .artisan-metric-num {
+    font-size: 22px;
+  }
+
+  .artisan-metric-label {
+    font-size: 12px;
+  }
+
+  .artisan-metric-divider {
+    height: 30px;
+  }
+
+  .artisan-portrait-card {
+    height: 380px;
+    border-radius: 18px;
+  }
+
+  .artisan-medal-floating-badge {
+    top: 12px;
+    right: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    gap: 10px;
+  }
+
+  .artisan-medal-icon-box {
+    width: 32px;
+    height: 32px;
+  }
+
+  .artisan-medal-title {
+    font-size: 13px;
+  }
+
+  .artisan-medal-desc {
+    font-size: 11px;
+  }
+
+  .artisan-portrait-footer {
+    bottom: 14px;
+    left: 12px;
+    right: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .artisan-footer-name {
+    font-size: 15.5px;
+  }
+
+  .artisan-footer-role {
+    font-size: 12px;
   }
 }

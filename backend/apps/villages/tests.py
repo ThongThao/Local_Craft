@@ -514,7 +514,7 @@ class VillageActivityAnalyticsTests(TestCase):
             participant_count=2,
             unit_price=Decimal('200000.00'),
             total_amount=Decimal('400000.00'),
-            status=WorkshopBooking.BookingStatus.COMPLETED,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
         )
         pay_wk = Payment.objects.create(
             payment_code='PAY-WK-01',
@@ -722,7 +722,7 @@ class VillageActivityAnalyticsTests(TestCase):
             participant_count=4,
             unit_price=Decimal('200000.00'),
             total_amount=Decimal('800000.00'),
-            status=WorkshopBooking.BookingStatus.COMPLETED,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
         )
 
         self.client.force_authenticate(user=self.user_manager_a)

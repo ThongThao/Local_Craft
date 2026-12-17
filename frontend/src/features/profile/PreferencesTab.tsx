@@ -103,6 +103,7 @@ export const PreferencesTab: React.FC<PreferencesTabProps> = ({
   const [selectedProvinces, setSelectedProvinces] = useState<string[]>([]);
   const [minBudget, setMinBudget] = useState<string>('');
   const [maxBudget, setMaxBudget] = useState<string>('');
+  const [allowBehaviorPersonalization, setAllowBehaviorPersonalization] = useState<boolean>(true);
 
   const [customCategoryInput, setCustomCategoryInput] = useState<string>('');
   const [customActivityInput, setCustomActivityInput] = useState<string>('');
@@ -134,6 +135,11 @@ export const PreferencesTab: React.FC<PreferencesTabProps> = ({
       pref?.max_budget != null && String(pref.max_budget).trim() !== ''
         ? String(Math.round(Number(pref.max_budget)))
         : ''
+    );
+    setAllowBehaviorPersonalization(
+      pref?.allow_behavior_personalization !== undefined
+        ? Boolean(pref.allow_behavior_personalization)
+        : true
     );
   };
 
@@ -232,6 +238,8 @@ export const PreferencesTab: React.FC<PreferencesTabProps> = ({
         preferred_provinces: selectedProvinces,
         min_budget: minVal !== null ? String(minVal) : null,
         max_budget: maxVal !== null ? String(maxVal) : null,
+        allow_behavior_personalization: allowBehaviorPersonalization,
+        onboarding_completed: true,
       });
       if (res.success && res.data) {
         onPreferencesSaved(res.data);
@@ -565,6 +573,51 @@ export const PreferencesTab: React.FC<PreferencesTabProps> = ({
               className="profile-input-field"
             />
           </div>
+        </div>
+      </section>
+
+      {/* 5.5. Behavior Personalization Privacy Toggle */}
+      <section className="pref-section-card">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 16,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ flex: 1, minWidth: 240 }}>
+            <h4 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: '#002720' }}>
+              Cá nhân hóa dựa trên hành vi trải nghiệm
+            </h4>
+            <p style={{ margin: 0, fontSize: 13, color: '#5c6763', lineHeight: 1.55 }}>
+              Khi bật, hệ thống AI kết hợp sở thích ban đầu cùng lịch sử xem, tìm kiếm, yêu thích và đặt chỗ để gợi ý chính xác hơn. Khi tắt, hệ thống chỉ dùng sở thích bạn tự chọn ở trên và không ghi nhận thêm tương tác mới.
+            </p>
+          </div>
+          <label
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 10,
+              cursor: 'pointer',
+              padding: '8px 14px',
+              borderRadius: 999,
+              border: allowBehaviorPersonalization ? '1.5px solid #002720' : '1.5px solid #d4c5ab',
+              background: allowBehaviorPersonalization ? '#f2f9f5' : '#faf7f1',
+              fontWeight: 700,
+              fontSize: 13,
+              color: '#002720',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={allowBehaviorPersonalization}
+              onChange={(e) => setAllowBehaviorPersonalization(e.target.checked)}
+              style={{ width: 16, height: 16, accentColor: '#002720', cursor: 'pointer' }}
+            />
+            <span>{allowBehaviorPersonalization ? 'Đang bật cá nhân hóa' : 'Đã tắt cá nhân hóa hành vi'}</span>
+          </label>
         </div>
       </section>
 

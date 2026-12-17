@@ -232,6 +232,9 @@ export const TouristOnboardingPage: React.FC<TouristOnboardingPageProps> = ({
   };
 
   const handleSkip = () => {
+    recommendationsApi
+      .updateUserPreferences({ onboarding_completed: true })
+      .catch(() => {});
     markOnboardingDone(currentUser?.email);
     onSkip();
   };
@@ -262,6 +265,7 @@ export const TouristOnboardingPage: React.FC<TouristOnboardingPageProps> = ({
         preferred_provinces: selectedProvinces,
         min_budget: minVal !== null ? String(minVal) : null,
         max_budget: maxVal !== null ? String(maxVal) : null,
+        onboarding_completed: true,
       });
       if (res.success) {
         markOnboardingDone(currentUser?.email);

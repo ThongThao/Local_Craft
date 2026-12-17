@@ -1,5 +1,10 @@
 from rest_framework import serializers
-from .models import Favorite, UserPreference, UserInteraction
+from .models import (
+    Favorite,
+    RecommendationFeedback,
+    UserInteraction,
+    UserPreference,
+)
 # pyrefly: ignore [missing-import]
 from apps.products.models import Product
 # pyrefly: ignore [missing-import]
@@ -94,6 +99,8 @@ class UserPreferenceSerializer(serializers.ModelSerializer):
             'min_budget',
             'max_budget',
             'preferred_language',
+            'allow_behavior_personalization',
+            'onboarding_completed',
             'updated_at',
         ]
 
@@ -114,3 +121,58 @@ class AIRecommendationQuerySerializer(serializers.Serializer):
     min_budget = serializers.DecimalField(max_digits=12, decimal_places=2, required=False, allow_null=True)
     max_budget = serializers.DecimalField(max_digits=12, decimal_places=2, required=False, allow_null=True)
     location = serializers.CharField(max_length=100, required=False, allow_blank=True)
+
+
+class UserInteractionCreateSerializer(serializers.Serializer):
+    target_type = serializers.ChoiceField(choices=UserInteraction.TargetType.choices)
+    target_id = serializers.IntegerField(min_value=0, required=False, default=0)
+    action_type = serializers.ChoiceField(choices=UserInteraction.ActionType.choices)
+    metadata = serializers.JSONField(required=False, allow_null=True)
+
+    def validate(self, attrs):
+        action = attrs['action_type']
+        target_id = attrs.get('target_id', 0)
+        metadata = attrs.get('metadata') or {}
+        if action == UserInteraction.ActionType.SEARCH:
+            query = str(metadata.get('query') or metadata.get('keyword') or '').strip() if isinstance(metadata, dict) else ''
+            if len(query) < 2:
+                raise serializers.ValidationError({'metadata': 'Hành vi tìm kiếm cần có từ khóa tối thiểu 2 ký tự.'})
+        elif not target_id or target_id <= 0:
+            raise serializers.ValidationError({'target_id': 'target_id phải là số nguyên dương.'})
+        return attrs
+
+
+class UserInteractionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserInteraction
+        fields = [
+            'interaction_id',
+            'target_type',
+            'target_id',
+            'action_type',
+            'metadata',
+            'created_at',
+        ]
+        read_only_fields = fields
+
+
+class RecommendationFeedbackCreateSerializer(serializers.Serializer):
+    target_type = serializers.ChoiceField(choices=UserInteraction.TargetType.choices)
+    target_id = serializers.IntegerField(min_value=1)
+    feedback_type = serializers.ChoiceField(choices=RecommendationFeedback.FeedbackType.choices)
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True, default='')
+
+
+class RecommendationFeedbackSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RecommendationFeedback
+        fields = [
+            'feedback_id',
+            'target_type',
+            'target_id',
+            'feedback_type',
+            'reason',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = fields

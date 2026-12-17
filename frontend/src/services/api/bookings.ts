@@ -1,7 +1,7 @@
 import { apiClient, ApiResponse } from './client';
 import { CancelWithRefundPayload, RefundPolicyPreviewDto, RefundSummaryDto } from './orders';
 
-export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'NO_SHOW' | 'EXPIRED';
+export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CHECKED_IN' | 'NO_SHOW' | 'CANCELLED' | 'EXPIRED';
 
 export interface BookingPaymentDto {
   payment_id: number;
@@ -67,6 +67,7 @@ export interface BookingDto {
   refund?: RefundSummaryDto | null;
   refund_policy_preview?: RefundPolicyPreviewDto | null;
   has_review?: boolean;
+  can_review?: boolean;
   contact_name?: string;
   contact_phone?: string;
   contact_email?: string;
@@ -157,7 +158,7 @@ export const bookingsApi = {
 
   updateAttendance: async (
     id: number,
-    status: 'COMPLETED' | 'NO_SHOW'
+    status: 'CHECKED_IN' | 'NO_SHOW'
   ): Promise<ApiResponse<BookingDto>> => {
     return apiClient(`/bookings/${id}/attendance/`, {
       method: 'POST',

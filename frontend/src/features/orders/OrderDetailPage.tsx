@@ -579,7 +579,10 @@ export const OrderDetailPage: React.FC<OrderDetailPageProps> = ({
     if (!order || isPaying) return;
     setIsPaying(true);
     try {
-      const res = await paymentsApi.createVnpayUrl({ order_id: order.order_id });
+      const res = await paymentsApi.createVnpayUrl({
+        order_id: order.order_id,
+        return_url: `${window.location.origin}/payment/vnpay-return`,
+      });
       if (res.success && res.data?.payment_url) {
         window.location.href = res.data.payment_url;
         return;

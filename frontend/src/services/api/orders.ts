@@ -85,6 +85,7 @@ export interface RefundSummaryDto {
   bank_name: string;
   bank_account_number: string;
   bank_account_holder: string;
+  transfer_proof_url?: string | null;
   admin_note?: string | null;
   requested_at?: string | null;
   processed_at?: string | null;
@@ -222,6 +223,10 @@ export interface ReviewDto {
   content?: string | null;
   image_urls?: string[] | null;
   status: string;
+  reply_content?: string | null;
+  replied_by_name?: string | null;
+  replied_at?: string | null;
+  is_replied?: boolean;
   created_at: string;
   updated_at?: string;
 }

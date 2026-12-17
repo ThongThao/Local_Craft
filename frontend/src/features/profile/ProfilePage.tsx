@@ -317,7 +317,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const activeBookingsCount = useMemo(
     () =>
       bookingsList.filter(
-        (b) => b.status === 'CONFIRMED' || b.status === 'COMPLETED'
+        (b) => b.status === 'CONFIRMED' || b.status === 'CHECKED_IN'
       ).length,
     [bookingsList]
   );
@@ -390,6 +390,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     if (!fullName.trim()) {
       showToast('Vui lòng nhập họ và tên (*).');
       return;
+    }
+    if (phone.trim()) {
+      const cleanedPhone = phone.trim().replace(/[\s\-\.]/g, '');
+      if (!/^[0-9+]{9,15}$/.test(cleanedPhone)) {
+        showToast('Số điện thoại không hợp lệ (cần 9–15 chữ số).');
+        return;
+      }
     }
 
     const safeAvatarUrl =

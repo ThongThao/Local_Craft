@@ -172,21 +172,27 @@ export const HeritageRegionsSection: React.FC<HeritageRegionsSectionProps> = ({
               className={`region-tab-btn ${activeRegion === 'bac' ? 'active' : ''}`}
             >
               <span>🏮</span>
-              <span>Bắc Bộ (Đất Nung & Lụa)</span>
+              <span>
+                Bắc Bộ<span className="region-tab-sub"> (Đất Nung & Lụa)</span>
+              </span>
             </button>
             <button
               onClick={() => setActiveRegion('trung')}
               className={`region-tab-btn ${activeRegion === 'trung' ? 'active' : ''}`}
             >
               <span>🪷</span>
-              <span>Trung Bộ (Hương Trầm & Đá)</span>
+              <span>
+                Trung Bộ<span className="region-tab-sub"> (Hương Trầm & Đá)</span>
+              </span>
             </button>
             <button
               onClick={() => setActiveRegion('nam')}
               className={`region-tab-btn ${activeRegion === 'nam' ? 'active' : ''}`}
             >
               <span>🛶</span>
-              <span>Nam Bộ (Sơn Mài & Chiếu)</span>
+              <span>
+                Nam Bộ<span className="region-tab-sub"> (Sơn Mài & Chiếu)</span>
+              </span>
             </button>
           </div>
         </div>
@@ -203,22 +209,24 @@ export const HeritageRegionsSection: React.FC<HeritageRegionsSectionProps> = ({
               />
               <div className="region-stage-overlay" />
 
-              {/* Dynamic Interactive Craft Pins */}
-              {region.pins.map((pin, idx) => (
-                <div
-                  key={idx}
-                  className="region-stage-pin"
-                  style={{ top: pin.top, left: pin.left }}
-                  onClick={() => onSelectPin?.(pin.name, pin.craft, pin.image)}
-                  title={`Bấm để khám phá: ${pin.name}`}
-                >
-                  <span className="region-stage-pin-radar" />
-                  <div>
-                    <div style={{ lineHeight: 1.1 }}>{pin.name}</div>
-                    <div style={{ fontSize: '10px', color: '#984628', fontWeight: 600 }}>{pin.craft}</div>
+              {/* Dynamic Interactive Craft Pins (bottom-docked row on mobile) */}
+              <div className="region-stage-pins-layer">
+                {region.pins.map((pin, idx) => (
+                  <div
+                    key={idx}
+                    className="region-stage-pin"
+                    style={{ top: pin.top, left: pin.left }}
+                    onClick={() => onSelectPin?.(pin.name, pin.craft, pin.image)}
+                    title={`Bấm để khám phá: ${pin.name}`}
+                  >
+                    <span className="region-stage-pin-radar" />
+                    <div className="region-stage-pin-texts">
+                      <div className="region-stage-pin-name">{pin.name}</div>
+                      <div className="region-stage-pin-craft">{pin.craft}</div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </TiltCard>
           </div>
 

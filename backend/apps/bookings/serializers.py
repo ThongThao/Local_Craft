@@ -34,6 +34,7 @@ class WorkshopBookingListSerializer(serializers.ModelSerializer):
     artisan_avatar = serializers.SerializerMethodField()
     start_at = serializers.DateTimeField(source='session.start_at', read_only=True)
     end_at = serializers.DateTimeField(source='session.end_at', read_only=True)
+    session_status = serializers.CharField(source='session.status', read_only=True)
     session_capacity = serializers.IntegerField(source='session.capacity', read_only=True, default=0)
     shift_label = serializers.CharField(source='session.shift_label', read_only=True, default='')
     session_focus = serializers.CharField(source='session.session_focus', read_only=True, default='')
@@ -50,6 +51,7 @@ class WorkshopBookingListSerializer(serializers.ModelSerializer):
     refund = serializers.SerializerMethodField()
     refund_policy_preview = serializers.SerializerMethodField()
     has_review = serializers.SerializerMethodField()
+    can_review = serializers.SerializerMethodField()
     user_id = serializers.IntegerField(source='user.user_id', read_only=True)
     customer_name = serializers.CharField(source='user.full_name', read_only=True, default='')
     user_name = serializers.CharField(source='user.full_name', read_only=True, default='')
@@ -76,6 +78,7 @@ class WorkshopBookingListSerializer(serializers.ModelSerializer):
             'artisan_avatar',
             'start_at',
             'end_at',
+            'session_status',
             'session_capacity',
             'shift_label',
             'session_focus',
@@ -99,6 +102,7 @@ class WorkshopBookingListSerializer(serializers.ModelSerializer):
             'refund',
             'refund_policy_preview',
             'has_review',
+            'can_review',
             'contact_name',
             'contact_phone',
             'contact_email',
@@ -227,6 +231,7 @@ class WorkshopBookingListSerializer(serializers.ModelSerializer):
             'bank_name': latest_refund.bank_name,
             'bank_account_number': latest_refund.bank_account_number,
             'bank_account_holder': latest_refund.bank_account_holder,
+            'transfer_proof_url': latest_refund.transfer_proof_url or '',
             'admin_note': latest_refund.admin_note,
             'requested_at': latest_refund.requested_at.isoformat() if latest_refund.requested_at else None,
             'processed_at': latest_refund.processed_at.isoformat() if latest_refund.processed_at else None,
@@ -250,6 +255,13 @@ class WorkshopBookingListSerializer(serializers.ModelSerializer):
 
     def get_has_review(self, obj):
         return len(list(obj.reviews.all())) > 0
+
+    def get_can_review(self, obj):
+        if obj.status != WorkshopBooking.BookingStatus.CHECKED_IN:
+            return False
+        if obj.session.status != WorkshopSession.SessionStatus.COMPLETED:
+            return False
+        return len(list(obj.reviews.all())) == 0
 
 
 class WorkshopBookingDetailSerializer(WorkshopBookingListSerializer):
@@ -491,16 +503,16 @@ class CreateBookingSerializer(serializers.Serializer):
 class BookingAttendanceSerializer(serializers.Serializer):
     """
     Serializer for F05.09 attendance check-in / no-show operations.
-    Accepts only COMPLETED (Đã tham gia) or NO_SHOW (Vắng mặt).
+    Accepts only CHECKED_IN (Đã check-in) or NO_SHOW (Không tham gia).
     """
     status = serializers.ChoiceField(
         choices=[
-            (WorkshopBooking.BookingStatus.COMPLETED, 'Đã tham gia (COMPLETED)'),
-            (WorkshopBooking.BookingStatus.NO_SHOW, 'Vắng mặt (NO_SHOW)'),
+            (WorkshopBooking.BookingStatus.CHECKED_IN, 'Đã check-in (CHECKED_IN)'),
+            (WorkshopBooking.BookingStatus.NO_SHOW, 'Không tham gia (NO_SHOW)'),
         ],
         error_messages={
             'required': 'Trạng thái điểm danh là bắt buộc.',
-            'invalid_choice': 'Trạng thái điểm danh không hợp lệ. Chỉ chấp nhận COMPLETED hoặc NO_SHOW.',
+            'invalid_choice': 'Trạng thái điểm danh không hợp lệ. Chỉ chấp nhận CHECKED_IN hoặc NO_SHOW.',
         }
     )
 

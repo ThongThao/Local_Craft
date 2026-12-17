@@ -11,8 +11,8 @@ class WorkshopBooking(models.Model):
     class BookingStatus(models.TextChoices):
         PENDING = 'PENDING', 'Chờ thanh toán'
         CONFIRMED = 'CONFIRMED', 'Đã xác nhận'
-        COMPLETED = 'COMPLETED', 'Đã hoàn thành'
-        NO_SHOW = 'NO_SHOW', 'Vắng mặt'
+        CHECKED_IN = 'CHECKED_IN', 'Đã check-in'
+        NO_SHOW = 'NO_SHOW', 'Không tham gia'
         CANCELLED = 'CANCELLED', 'Đã hủy'
 
     booking_id = models.BigAutoField(primary_key=True)

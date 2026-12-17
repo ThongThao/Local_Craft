@@ -720,7 +720,11 @@ export const CartPage: React.FC<CartPageProps> = ({
                                       {item.product_name}
                                     </button>
                                     {!isAvail && (
-                                      <span className="cart-oos-badge">Tạm hết hàng</span>
+                                      <span className="cart-oos-badge">
+                                        {item.sellable_quantity !== undefined && item.sellable_quantity > 0
+                                          ? 'Vượt tồn kho'
+                                          : 'Tạm hết hàng'}
+                                      </span>
                                     )}
                                   </div>
 
@@ -730,7 +734,9 @@ export const CartPage: React.FC<CartPageProps> = ({
 
                                   {!isAvail ? (
                                     <div className="cart-stock-warn">
-                                      Sản phẩm tạm hết hàng, không thể chọn thanh toán
+                                      {item.sellable_quantity !== undefined && item.sellable_quantity > 0
+                                        ? `Chỉ còn ${item.sellable_quantity} sản phẩm — vui lòng giảm số lượng để thanh toán`
+                                        : 'Sản phẩm tạm hết hàng, không thể chọn thanh toán'}
                                     </div>
                                   ) : item.sellable_quantity !== undefined &&
                                     item.sellable_quantity <= 5 ? (
@@ -742,7 +748,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                               </div>
 
                               <div className="cart-item-controls">
-                                {isAvail && (
+                                {(isAvail || (item.sellable_quantity !== undefined && item.sellable_quantity > 0)) && (
                                   <>
                                     <span className="cart-unit-price">
                                       {formatVND(item.price)}
@@ -989,7 +995,7 @@ export const CartPage: React.FC<CartPageProps> = ({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 4 }}>
+          <div className="cart-modal-actions-grid">
             <button type="submit" className="cart-btn primary" disabled={isSubmittingOrder}>
               {isSubmittingOrder ? 'Đang xử lý...' : 'Thanh toán VNPay'}
             </button>

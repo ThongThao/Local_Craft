@@ -5,15 +5,86 @@ import {
   getAccessToken,
   CartItemDto,
 } from '@/services/api';
+import type { ChatbotCitation } from '@/services/api/chatbot';
 
 interface ChatMessage {
   id: string;
   sender: 'assistant' | 'user';
   text: string;
+  citations?: ChatbotCitation[];
 }
 
 const FALLBACK_PRODUCT_IMG =
   'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=180&q=80';
+
+const navigateSpaPath = (href: string, onDone?: () => void) => {
+  if (!href) return;
+  if (href.startsWith('/')) {
+    if (window.location.pathname !== href) {
+      window.history.pushState({}, '', href);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    onDone?.();
+  } else {
+    window.open(href, '_blank', 'noopener,noreferrer');
+  }
+};
+
+const renderInlineBold = (text: string, keyPrefix: string): React.ReactNode => {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, pIdx) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={`${keyPrefix}-b-${pIdx}`} style={{ fontWeight: 700 }}>
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <React.Fragment key={`${keyPrefix}-t-${pIdx}`}>{part}</React.Fragment>
+    )
+  );
+};
+
+const renderChatText = (raw: string, onLinkClick?: () => void): React.ReactNode => {
+  const lines = raw.split('\n');
+  const linkRegex = /((?:\*\*|`)?\[[^\]]+\]\(\s*(?:https?:\/\/[^/)]+)?\/[a-zA-Z0-9/_-]+\s*\)(?:\*\*|`)?)/g;
+  return lines.map((line, lineIdx) => {
+    const tokens = line.split(linkRegex);
+    return (
+      <React.Fragment key={lineIdx}>
+        {tokens.map((token, tIdx) => {
+          const m = token.match(
+            /^(?:\*\*|`)?\[([^\]]+)\]\(\s*(?:https?:\/\/[^/)]+)?(\/[a-zA-Z0-9/_-]+)\s*\)(?:\*\*|`)?$/
+          );
+          if (m) {
+            const label = m[1];
+            const href = m[2];
+            return (
+              <a
+                key={`${lineIdx}-lnk-${tIdx}`}
+                href={href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateSpaPath(href, onLinkClick);
+                }}
+                style={{
+                  color: '#004238',
+                  fontWeight: 700,
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '2px',
+                  cursor: 'pointer',
+                }}
+              >
+                {label}
+              </a>
+            );
+          }
+          return renderInlineBold(token, `${lineIdx}-${tIdx}`);
+        })}
+        {lineIdx < lines.length - 1 && <br />}
+      </React.Fragment>
+    );
+  });
+};
 
 export const FloatingActionBubbles: React.FC = () => {
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
@@ -122,6 +193,7 @@ export const FloatingActionBubbles: React.FC = () => {
               id: `db-${m.chat_message_id}`,
               sender: m.sender_type === 'USER' ? 'user' : 'assistant',
               text: m.message_content,
+              citations: Array.isArray(m.metadata?.citations) ? m.metadata?.citations : undefined,
             }))
           );
         }
@@ -199,6 +271,7 @@ export const FloatingActionBubbles: React.FC = () => {
             id: `assistant-${Date.now()}`,
             sender: 'assistant',
             text: res.data.message || 'Em đã tiếp nhận câu hỏi của quý khách.',
+            citations: Array.isArray(res.data.citations) ? res.data.citations : undefined,
           },
         ]);
       } else {
@@ -322,9 +395,19 @@ export const FloatingActionBubbles: React.FC = () => {
                   <p style={{ fontSize: '14px', margin: 0, fontWeight: 600, color: '#002720' }}>
                     Đăng nhập để xem giỏ hàng
                   </p>
-                  <p style={{ fontSize: '12px', margin: '6px 0 0' }}>
+                  <p style={{ fontSize: '12px', margin: '6px 0 14px' }}>
                     Giỏ hàng của bạn được đồng bộ trực tiếp với tài khoản LocalCraft.
                   </p>
+                  <button
+                    type="button"
+                    className="cart-checkout-btn"
+                    onClick={() => {
+                      setCartOpen(false);
+                      window.dispatchEvent(new CustomEvent('lc:navigate-login'));
+                    }}
+                  >
+                    Đăng nhập ngay
+                  </button>
                 </div>
               ) : isLoadingCart ? (
                 <div style={{ textAlign: 'center', padding: '28px 12px', color: '#717A76', fontSize: 13 }}>
@@ -425,7 +508,7 @@ export const FloatingActionBubbles: React.FC = () => {
                   className="cart-checkout-btn"
                   onClick={() => {
                     setCartOpen(false);
-                    window.dispatchEvent(new CustomEvent('lc:navigate-cart'));
+                    window.dispatchEvent(new CustomEvent('lc:navigate-checkout'));
                   }}
                 >
                   Tiến hành đặt hàng &amp; Chọn vận chuyển ➔
@@ -500,7 +583,50 @@ export const FloatingActionBubbles: React.FC = () => {
             <div className="chat-popover-body">
               {chatMessages.map((msg) => (
                 <div key={msg.id} className={`chat-message-bubble ${msg.sender}`}>
-                  {msg.text}
+                  <div style={{ lineHeight: 1.55 }}>
+                    {renderChatText(msg.text, () => setChatOpen(false))}
+                  </div>
+                  {msg.sender === 'assistant' && msg.citations && msg.citations.length > 0 && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '6px',
+                        marginTop: '8px',
+                        paddingTop: '6px',
+                        borderTop: '1px solid rgba(0, 39, 32, 0.10)',
+                      }}
+                    >
+                      {msg.citations.slice(0, 3).map((cit, idx) =>
+                        cit.url ? (
+                          <a
+                            key={`${msg.id}-cit-${idx}`}
+                            href={cit.url}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              navigateSpaPath(cit.url, () => setChatOpen(false));
+                            }}
+                            style={{
+                              fontSize: '11px',
+                              fontWeight: 600,
+                              color: '#004238',
+                              background: '#EFECE6',
+                              padding: '3px 8px',
+                              borderRadius: '999px',
+                              textDecoration: 'none',
+                              maxWidth: '100%',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                            title={cit.title}
+                          >
+                            🔗 {cit.title}
+                          </a>
+                        ) : null
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
               {isSendingChat && (

@@ -130,7 +130,9 @@ class BookingListCreateView(generics.GenericAPIView):
 
     def get(self, request):
         from django.db.models import Q
+        from apps.workshops.services import sync_workshop_session_statuses
         expire_unpaid_bookings()
+        sync_workshop_session_statuses()
         user = request.user
 
         is_admin = user_has_role(user, 'ADMIN')
@@ -196,7 +198,9 @@ class BookingListCreateView(generics.GenericAPIView):
         try:
             if hasattr(booking, 'session') and hasattr(booking.session, 'workshop') and hasattr(booking.session.workshop, 'village'):
                 VillageNotificationService.notify_new_booking(booking.session.workshop.village, booking)
-            NotificationService.notify_tourist_booking_confirmed(booking)
+            # Only notify booking confirmed if already CONFIRMED (unpaid PENDING already got BOOKING_CREATED)
+            if booking.status == WorkshopBooking.BookingStatus.CONFIRMED:
+                NotificationService.notify_tourist_booking_confirmed(booking)
         except Exception:
             pass
         return api_success(
@@ -240,7 +244,9 @@ class BookingDetailView(generics.GenericAPIView):
         return None, api_error(message="Bạn không có quyền xem đơn đăng ký này.", status_code=status.HTTP_403_FORBIDDEN)
 
     def get(self, request, pk):
+        from apps.workshops.services import sync_workshop_session_statuses
         expire_unpaid_bookings()
+        sync_workshop_session_statuses()
         booking, err_resp = self._get_booking_and_check_permission(request, pk)
         if err_resp:
             return err_resp
@@ -287,7 +293,7 @@ class BookingCancelView(generics.GenericAPIView):
                 return api_error(message="Đơn đăng ký đã được hủy trước đó.", status_code=400)
 
             if booking.status in (
-                WorkshopBooking.BookingStatus.COMPLETED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
                 WorkshopBooking.BookingStatus.NO_SHOW,
             ):
                 return api_error(message=f"Đơn đăng ký đang ở trạng thái {booking.status}, không thể hủy", status_code=400)
@@ -415,7 +421,9 @@ class VillageBookingListView(generics.GenericAPIView):
     permission_classes = [permissions.IsAuthenticated, IsCraftVillage]
 
     def get(self, request):
+        from apps.workshops.services import sync_workshop_session_statuses
         expire_unpaid_bookings()
+        sync_workshop_session_statuses()
         user = request.user
         qs = (
             WorkshopBooking.objects.select_related(*BOOKING_SELECT_RELATED)
@@ -445,7 +453,7 @@ VALID_VILLAGE_BOOKING_TRANSITIONS = {
         WorkshopBooking.BookingStatus.CANCELLED,
     ],
     WorkshopBooking.BookingStatus.CONFIRMED: [
-        WorkshopBooking.BookingStatus.COMPLETED,
+        WorkshopBooking.BookingStatus.CHECKED_IN,
         WorkshopBooking.BookingStatus.NO_SHOW,
         WorkshopBooking.BookingStatus.CANCELLED,
     ],
@@ -513,16 +521,16 @@ class VillageBookingStatusView(generics.GenericAPIView):
 
             if new_status == WorkshopBooking.BookingStatus.CANCELLED and booking.session.start_at <= now:
                 return api_error(
-                    message="Phiên workshop đã bắt đầu hoặc đã kết thúc, không thể hủy đặt chỗ (chỉ có thể đánh dấu Hoàn thành hoặc Vắng mặt).",
+                    message="Phiên workshop đã bắt đầu hoặc đã kết thúc, không thể hủy đặt chỗ (chỉ có thể đánh dấu Đã check-in hoặc Không tham gia).",
                     status_code=400,
                 )
 
             if new_status in (
-                WorkshopBooking.BookingStatus.COMPLETED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
                 WorkshopBooking.BookingStatus.NO_SHOW,
             ) and booking.session.start_at > now:
                 return api_error(
-                    message="Chỉ có thể đánh dấu Hoàn thành hoặc Vắng mặt sau khi buổi workshop đã bắt đầu.",
+                    message="Chỉ có thể đánh dấu Đã check-in hoặc Không tham gia sau khi buổi workshop đã bắt đầu.",
                     status_code=400,
                 )
 
@@ -568,13 +576,13 @@ class VillageBookingStatusView(generics.GenericAPIView):
                     f"Đặt chỗ {booking.booking_code} đã được xác nhận",
                     f"Làng nghề đã xác nhận suất học \"{ws_name}\". Bạn có thể xem Vé điện tử & QR Check-in ngay!",
                 ),
-                WorkshopBooking.BookingStatus.COMPLETED: (
-                    f"Hoàn thành trải nghiệm {booking.booking_code}",
-                    f"Cảm ơn bạn đã tham gia workshop \"{ws_name}\"! Hãy chia sẻ đánh giá cho nghệ nhân nhé.",
+                WorkshopBooking.BookingStatus.CHECKED_IN: (
+                    f"Đã check-in thành công {booking.booking_code}",
+                    f"Bạn đã check-in tham gia workshop \"{ws_name}\". Sau khi buổi trải nghiệm kết thúc, bạn có thể gửi đánh giá cho nghệ nhân nhé!",
                 ),
                 WorkshopBooking.BookingStatus.NO_SHOW: (
-                    f"Ghi nhận vắng mặt {booking.booking_code}",
-                    f"Làng nghề ghi nhận bạn không tham dự buổi workshop \"{ws_name}\".",
+                    f"Ghi nhận không tham gia {booking.booking_code}",
+                    f"Làng nghề ghi nhận bạn không tham gia buổi workshop \"{ws_name}\". Theo chính sách, chi phí đặt chỗ không được hoàn lại.",
                 ),
                 WorkshopBooking.BookingStatus.CANCELLED: (
                     f"Làng nghề đã hủy đặt chỗ {booking.booking_code}",
@@ -609,8 +617,8 @@ class BookingAttendanceView(generics.GenericAPIView):
     F05.09 - Điểm danh khách tham gia workshop (Attendance Check-in / No-show).
     Chỉ cho phép Quản lý làng nghề (sở hữu workshop) hoặc Admin thực hiện.
     Chuyển đổi trạng thái:
-      CONFIRMED -> COMPLETED (Xác nhận tham gia)
-      CONFIRMED -> NO_SHOW (Báo vắng mặt)
+      CONFIRMED -> CHECKED_IN (Xác nhận check-in tham gia)
+      CONFIRMED -> NO_SHOW (Báo không tham gia)
     """
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = BookingAttendanceSerializer
@@ -666,7 +674,7 @@ class BookingAttendanceView(generics.GenericAPIView):
                 )
 
             # 4. Anti-double processing & State Transition Rules
-            if booking.status in [WorkshopBooking.BookingStatus.COMPLETED, WorkshopBooking.BookingStatus.NO_SHOW]:
+            if booking.status in [WorkshopBooking.BookingStatus.CHECKED_IN, WorkshopBooking.BookingStatus.NO_SHOW]:
                 return api_error(
                     message=f"Đơn đăng ký này đã được xử lý điểm danh trước đó ({booking.get_status_display()}).",
                     status_code=status.HTTP_400_BAD_REQUEST
@@ -698,7 +706,7 @@ class BookingAttendanceView(generics.GenericAPIView):
             # Rule for NO_SHOW: cannot mark no-show before the session starts
             if target_status == WorkshopBooking.BookingStatus.NO_SHOW and now < session.start_at:
                 return api_error(
-                    message=f"Không thể báo vắng mặt trước khi buổi workshop chính thức bắt đầu ({session.start_at.strftime('%H:%M %d/%m/%Y')}).",
+                    message=f"Không thể báo không tham gia trước khi buổi workshop chính thức bắt đầu ({session.start_at.strftime('%H:%M %d/%m/%Y')}).",
                     status_code=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -708,9 +716,9 @@ class BookingAttendanceView(generics.GenericAPIView):
 
         booking.refresh_from_db()
         action_msg = (
-            "Xác nhận khách tham gia workshop thành công!"
-            if target_status == WorkshopBooking.BookingStatus.COMPLETED
-            else "Đã ghi nhận khách vắng mặt (No-show)."
+            "Check-in khách tham gia workshop thành công!"
+            if target_status == WorkshopBooking.BookingStatus.CHECKED_IN
+            else "Đã ghi nhận khách không tham gia (No-show)."
         )
         return api_success(
             data=WorkshopBookingDetailSerializer(booking).data,

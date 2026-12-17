@@ -193,6 +193,11 @@ export const WorkshopDetailPage: React.FC<WorkshopDetailPageProps> = ({
       setIsFavorited(false);
       return;
     }
+    recommendationsApi.trackInteraction({
+      target_type: 'WORKSHOP',
+      target_id: workshop.workshop_id,
+      action_type: 'VIEW',
+    });
     recommendationsApi
       .getFavorites()
       .then((res) => {
@@ -677,7 +682,7 @@ export const WorkshopDetailPage: React.FC<WorkshopDetailPageProps> = ({
                           </div>
                         ) : (
                           <p style={{ margin: 0, fontSize: 13, color: '#717976' }}>
-                            Chưa có lịch mở sẵn — bạn có thể gửi yêu cầu đặt lịch riêng.
+                            Hiện workshop chưa có ca lịch mới mở. Vui lòng quay lại sau hoặc khám phá workshop khác cùng làng nghề.
                           </p>
                         )}
                       </div>
@@ -805,7 +810,8 @@ export const WorkshopDetailPage: React.FC<WorkshopDetailPageProps> = ({
                         disabled={
                           isSubmittingBooking ||
                           !selectedSession ||
-                          selectedSession.remaining_seats < (workshop.min_participants || 1)
+                          selectedSession.remaining_seats <
+                            (selectedSession.booked_participants > 0 ? 1 : workshop.min_participants || 1)
                         }
                         onClick={handleBookNow}
                       >
@@ -813,8 +819,9 @@ export const WorkshopDetailPage: React.FC<WorkshopDetailPageProps> = ({
                           {isSubmittingBooking
                             ? 'Đang gửi yêu cầu...'
                             : !selectedSession ||
-                              selectedSession.remaining_seats < (workshop.min_participants || 1)
-                            ? 'Hiện hết suất trống'
+                              selectedSession.remaining_seats <
+                                (selectedSession.booked_participants > 0 ? 1 : workshop.min_participants || 1)
+                            ? 'Hiện chưa có suất trống'
                             : 'Đặt trải nghiệm ngay'}
                         </span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
@@ -825,7 +832,10 @@ export const WorkshopDetailPage: React.FC<WorkshopDetailPageProps> = ({
 
                       <div className="wd-trust-row">
                         <span className="wd-trust-item">
-                          <span className="wd-trust-check">✓</span> Hủy miễn phí trước 24h
+                          <span className="wd-trust-check">✓</span>{' '}
+                          {typeof workshop.refund_policy === 'string'
+                            ? workshop.refund_policy
+                            : workshop.refund_policy?.summary || 'Hoàn hủy linh hoạt theo chính sách làng nghề'}
                         </span>
                         <span className="wd-trust-item">
                           <span className="wd-trust-check">✓</span> Làng nghề xác nhận nhanh
@@ -1194,6 +1204,7 @@ export const WorkshopDetailPage: React.FC<WorkshopDetailPageProps> = ({
       </main>
 
       <Footer
+        onBackToHome={onBackToHome}
         onNavigateSection={(sec) => {
           if (sec === 'workshops') {
             onNavigateToWorkshops?.();

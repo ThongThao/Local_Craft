@@ -134,6 +134,11 @@ export const VillageDetailPage: React.FC<VillageDetailPageProps> = ({
       setIsFavorited(false);
       return;
     }
+    recommendationsApi.trackInteraction({
+      target_type: 'VILLAGE',
+      target_id: village.village_id,
+      action_type: 'VIEW',
+    });
     recommendationsApi
       .getFavorites('VILLAGE')
       .then((res) => {
@@ -226,6 +231,7 @@ export const VillageDetailPage: React.FC<VillageDetailPageProps> = ({
         quantity: productQty,
       });
       if (res.success) {
+        window.dispatchEvent(new CustomEvent('lc:cart-updated'));
         showToast(`Đã thêm "${activeProduct.product_name}" vào giỏ hàng!`);
         setActiveProduct(null);
       } else {

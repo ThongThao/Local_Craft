@@ -71,21 +71,29 @@ const classifyNotification = (notif: NotificationDto): NotifCategoryMeta => {
     };
   }
 
-  if (tType === 'BOOKING' || tType === 'WORKSHOP_BOOKING' || nType.startsWith('BOOKING_')) {
+  if (
+    tType === 'BOOKING' ||
+    tType === 'WORKSHOP_BOOKING' ||
+    tType === 'WORKSHOP_SESSION' ||
+    nType.startsWith('BOOKING_') ||
+    nType.startsWith('WORKSHOP_SESSION')
+  ) {
     const typeLabel =
       nType === 'BOOKING_CREATED'
         ? 'Đặt chỗ mới'
         : nType === 'BOOKING_CONFIRMED'
           ? 'Xác nhận lịch Workshop'
-          : nType === 'BOOKING_COMPLETED'
-            ? 'Hoàn thành Workshop'
+          : nType === 'BOOKING_CHECKED_IN' || nType === 'BOOKING_COMPLETED'
+            ? 'Đã check-in Workshop'
             : nType === 'BOOKING_CANCELLED'
               ? 'Hủy đặt chỗ'
               : nType === 'BOOKING_EXPIRED'
                 ? 'Hết hạn giữ chỗ'
                 : nType === 'BOOKING_NO_SHOW'
-                  ? 'Vắng mặt buổi học'
-                  : 'Cập nhật Workshop';
+                  ? 'Không tham gia buổi học'
+                  : nType.startsWith('WORKSHOP_SESSION')
+                    ? 'Thay đổi lịch Workshop'
+                    : 'Cập nhật Workshop';
     return {
       key: 'WORKSHOP',
       label: 'Workshop',
@@ -164,10 +172,30 @@ const getTargetNavigationInfo = (
       canNavigate: true,
     };
   }
-  if (tType === 'BOOKING' || tType === 'WORKSHOP_BOOKING') {
+  if (tType === 'BOOKING' || tType === 'WORKSHOP_BOOKING' || tType === 'WORKSHOP_SESSION' || nType.startsWith('WORKSHOP_SESSION')) {
     return {
-      label: notif.target_id ? 'Xem chi tiết đặt chỗ Workshop' : 'Xem lịch sử Workshop',
-      targetName: notif.target_id ? `Đặt chỗ #${notif.target_id}` : 'Lịch sử Workshop',
+      label:
+        (tType === 'BOOKING' || tType === 'WORKSHOP_BOOKING') && notif.target_id
+          ? 'Xem chi tiết đặt chỗ Workshop'
+          : 'Xem lịch sử Workshop',
+      targetName:
+        (tType === 'BOOKING' || tType === 'WORKSHOP_BOOKING') && notif.target_id
+          ? `Đặt chỗ #${notif.target_id}`
+          : 'Lịch sử Workshop',
+      canNavigate: true,
+    };
+  }
+  if (tType === 'SUPPORT_REQUEST' || nType.includes('SUPPORT')) {
+    return {
+      label: 'Xem phản hồi hỗ trợ',
+      targetName: 'Yêu cầu hỗ trợ của tôi',
+      canNavigate: true,
+    };
+  }
+  if (tType === 'REVIEW' || nType.includes('REVIEW')) {
+    return {
+      label: 'Xem đánh giá & phản hồi nghệ nhân',
+      targetName: 'Đánh giá của bạn',
       canNavigate: true,
     };
   }
@@ -538,6 +566,8 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
     const tType = (notif.target_type || '').toUpperCase();
     const nType = (notif.notification_type || '').toUpperCase();
     const tId = notif.target_id ? Number(notif.target_id) : null;
+    const textHint = `${notif.title || ''} ${notif.message || ''}`.toLowerCase();
+    const isWorkshopHint = textHint.includes('workshop') || textHint.includes('đặt chỗ') || textHint.includes('buổi học');
 
     if (tType === 'ORDER') {
       if (tId && tId > 0 && onSelectOrder) {
@@ -548,8 +578,13 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       return;
     }
 
-    if (tType === 'BOOKING' || tType === 'WORKSHOP_BOOKING') {
-      if (tId && tId > 0 && onSelectBooking) {
+    if (
+      tType === 'BOOKING' ||
+      tType === 'WORKSHOP_BOOKING' ||
+      tType === 'WORKSHOP_SESSION' ||
+      nType.startsWith('WORKSHOP_SESSION')
+    ) {
+      if ((tType === 'BOOKING' || tType === 'WORKSHOP_BOOKING') && tId && tId > 0 && onSelectBooking) {
         onSelectBooking(tId);
       } else {
         onNavigateToProfile?.('workshops');
@@ -557,8 +592,18 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
       return;
     }
 
+    if (tType === 'SUPPORT_REQUEST' || nType.includes('SUPPORT')) {
+      onNavigateToProfile?.('support');
+      return;
+    }
+
+    if (tType === 'REVIEW' || nType.includes('REVIEW')) {
+      onNavigateToProfile?.(isWorkshopHint ? 'workshops' : 'orders');
+      return;
+    }
+
     if (tType === 'REFUND' || nType === 'ADMIN_REFUND_REQUEST') {
-      onNavigateToProfile?.(isAdmin ? 'profile' : 'orders');
+      onNavigateToProfile?.(isAdmin ? 'profile' : isWorkshopHint ? 'workshops' : 'orders');
       return;
     }
 

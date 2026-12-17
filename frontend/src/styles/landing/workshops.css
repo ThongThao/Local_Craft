@@ -167,21 +167,52 @@
 
 @media (max-width: 1024px) {
   .workshops-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 }
 
 @media (max-width: 768px) {
-  .workshop-thumb-col {
-    width: 100% !important;
-    height: 200px !important;
+  .workshops-section {
+    padding: 48px 0;
   }
 
-  .workshop-content-col {
-    width: 100% !important;
+  .workshops-container {
+    padding: 0 16px;
+    gap: 24px;
+  }
+
+  .workshops-title {
+    font-size: clamp(24px, 6.5vw, 32px);
+  }
+
+  .workshops-desc {
+    font-size: 14.5px;
   }
 
   .workshop-card {
-    flex-direction: column !important;
+    flex-direction: column;
+    min-height: auto;
+    border-radius: 16px;
+  }
+
+  .workshop-thumb-col {
+    width: 100%;
+    min-width: 0;
+    height: 195px;
+  }
+
+  .workshop-content-col {
+    width: 100%;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .workshop-title {
+    font-size: 16.5px;
+  }
+
+  .workshop-price-val {
+    font-size: 17px;
   }
 }

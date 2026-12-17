@@ -236,12 +236,73 @@
 
 @media (max-width: 1024px) {
   .products-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
   }
 }
 
 @media (max-width: 768px) {
+  .products-section {
+    padding: 48px 0;
+  }
+
+  .products-container {
+    padding: 0 16px;
+    gap: 24px;
+  }
+
+  .products-header {
+    gap: 16px;
+  }
+
+  .products-title {
+    font-size: clamp(24px, 6.5vw, 32px);
+  }
+
+  .products-description {
+    font-size: 14.5px;
+  }
+
+  .filter-tabs-pills {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border-radius: 14px;
+    padding: 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filter-tabs-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-tab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
   .products-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .product-image-stage {
+    height: 215px;
+  }
+
+  .product-card-body {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .product-card-title {
+    font-size: 16px;
+  }
+
+  .product-price {
+    font-size: 16px;
   }
 }

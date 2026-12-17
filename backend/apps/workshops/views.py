@@ -644,7 +644,7 @@ class WorkshopSessionRescheduleView(generics.GenericAPIView):
             # Re-verify attendance under lock
             has_attended = WorkshopBooking.objects.filter(
                 session=locked_session,
-                status__in=[WorkshopBooking.BookingStatus.COMPLETED, WorkshopBooking.BookingStatus.NO_SHOW]
+                status__in=[WorkshopBooking.BookingStatus.CHECKED_IN, WorkshopBooking.BookingStatus.NO_SHOW]
             ).exists()
             if has_attended:
                 return api_error(
@@ -867,17 +867,17 @@ class WorkshopSummaryView(generics.GenericAPIView):
             total_participants=Coalesce(
                 Sum('participant_count', filter=Q(status__in=[
                     WorkshopBooking.BookingStatus.CONFIRMED,
-                    WorkshopBooking.BookingStatus.COMPLETED,
+                    WorkshopBooking.BookingStatus.CHECKED_IN,
                     WorkshopBooking.BookingStatus.PENDING,
                 ])), 0
             ),
             pending_count=Count('booking_id', filter=Q(status=WorkshopBooking.BookingStatus.PENDING)),
             confirmed_count=Count('booking_id', filter=Q(status=WorkshopBooking.BookingStatus.CONFIRMED)),
-            completed_count=Count('booking_id', filter=Q(status=WorkshopBooking.BookingStatus.COMPLETED)),
+            completed_count=Count('booking_id', filter=Q(status=WorkshopBooking.BookingStatus.CHECKED_IN)),
             no_show_count=Count('booking_id', filter=Q(status=WorkshopBooking.BookingStatus.NO_SHOW)),
             cancelled_count=Count('booking_id', filter=Q(status=WorkshopBooking.BookingStatus.CANCELLED)),
             attended_participants=Coalesce(
-                Sum('participant_count', filter=Q(status=WorkshopBooking.BookingStatus.COMPLETED)), 0
+                Sum('participant_count', filter=Q(status=WorkshopBooking.BookingStatus.CHECKED_IN)), 0
             ),
             no_show_participants=Coalesce(
                 Sum('participant_count', filter=Q(status=WorkshopBooking.BookingStatus.NO_SHOW)), 0
@@ -885,7 +885,8 @@ class WorkshopSummaryView(generics.GenericAPIView):
             total_booking_value=Coalesce(
                 Sum('total_amount', filter=Q(status__in=[
                     WorkshopBooking.BookingStatus.CONFIRMED,
-                    WorkshopBooking.BookingStatus.COMPLETED,
+                    WorkshopBooking.BookingStatus.CHECKED_IN,
+                    WorkshopBooking.BookingStatus.NO_SHOW,
                     WorkshopBooking.BookingStatus.PENDING,
                 ])), Decimal('0.00')
             )

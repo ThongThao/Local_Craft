@@ -111,6 +111,8 @@ class CreateRefundRequestSerializer(serializers.Serializer):
             )
             if not paid_payment:
                 raise serializers.ValidationError('Đơn đặt chỗ này chưa được thanh toán để yêu cầu hoàn tiền.')
+            if booking.status == WorkshopBooking.BookingStatus.NO_SHOW:
+                raise serializers.ValidationError('Đơn đặt chỗ ở trạng thái Không tham gia không đủ điều kiện hoàn tiền.')
             if booking.status != WorkshopBooking.BookingStatus.CANCELLED:
                 raise serializers.ValidationError('Vui lòng hủy đặt chỗ trước khi gửi yêu cầu hoàn tiền.')
             from .refund_services import calculate_workshop_refund_amount
@@ -213,7 +215,7 @@ class CreatePaymentSerializer(serializers.Serializer):
                 booking = WorkshopBooking.objects.select_related('session').get(pk=booking_id, user=user)
                 if booking.status in [
                     WorkshopBooking.BookingStatus.CANCELLED,
-                    WorkshopBooking.BookingStatus.COMPLETED,
+                    WorkshopBooking.BookingStatus.CHECKED_IN,
                     WorkshopBooking.BookingStatus.NO_SHOW,
                 ]:
                     raise serializers.ValidationError("Đơn đặt chỗ này không ở trạng thái có thể thanh toán.")

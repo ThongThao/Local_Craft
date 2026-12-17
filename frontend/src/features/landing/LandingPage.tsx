@@ -23,6 +23,7 @@ import {
 
 interface LandingPageProps {
   onNavigateToLogin?: () => void;
+  onNavigateToRegister?: () => void;
   onNavigateToProfile?: (subTab?: 'profile' | 'workshops' | 'orders' | 'favorites') => void;
   onNavigateToExplore?: (section?: FooterSectionKey, search?: string) => void;
   onSelectVillage?: (slugOrId: string | number) => void;
@@ -39,6 +40,7 @@ interface LandingPageProps {
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onNavigateToLogin,
+  onNavigateToRegister,
   onNavigateToProfile,
   onNavigateToExplore,
   onSelectVillage,
@@ -182,7 +184,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     if (!getAccessToken()) {
       setArtisanModalOpen(false);
       showToast('Vui lòng đăng ký tài khoản vai trò Làng nghề và hoàn tất hồ sơ khởi tạo làng nghề.');
-      onNavigateToLogin?.();
+      (onNavigateToRegister || onNavigateToLogin)?.();
       return;
     }
     setIsSubmittingArtisan(true);
@@ -192,7 +194,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       if (!roles.includes('CRAFT_VILLAGE') && !roles.includes('ADMIN')) {
         setArtisanModalOpen(false);
         showToast('Vui lòng tạo tài khoản với vai trò Làng nghề để khởi tạo hồ sơ làng nghề gửi Quản trị viên phê duyệt.');
-        onNavigateToLogin?.();
+        (onNavigateToRegister || onNavigateToLogin)?.();
         return;
       }
       const slugBase = artisanForm.name

@@ -48,7 +48,7 @@ const classifyOrder = (order: OrderDto): Exclude<OrderFilterKey, 'ALL'> => {
   if (st === 'CANCELLED') return 'CANCELLED';
   if (st === 'COMPLETED' || st === 'DELIVERED') return 'COMPLETED';
   if (st === 'SHIPPED') return 'SHIPPED';
-  if (st === 'CONFIRMED' || st === 'PROCESSING') return 'CONFIRMED';
+  if (st === 'CONFIRMED' || st === 'PROCESSING' || st === 'CANCEL_REQUESTED') return 'CONFIRMED';
   const pm = (order.payment_method || 'VNPAY').toUpperCase();
   if (order.payment_status !== 'PAID' && pm !== 'COD') {
     return 'UNPAID';

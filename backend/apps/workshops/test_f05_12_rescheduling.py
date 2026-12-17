@@ -358,7 +358,7 @@ class WorkshopReschedulingF0512Tests(TestCase):
             participant_count=1,
             unit_price=Decimal('250000.00'),
             total_amount=Decimal('250000.00'),
-            status=WorkshopBooking.BookingStatus.COMPLETED,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
         )
 
         self.client.force_authenticate(user=self.mgr_a)
@@ -734,11 +734,11 @@ class WorkshopReschedulingF0512Tests(TestCase):
 
         # Now test F05.09 attendance check-in: session.start_at - 60 mins <= now <= end_at + 24 hrs
         attendance_url = f"/api/v1/bookings/{booking.booking_id}/attendance/"
-        attend_res = self.client.post(attendance_url, {"status": "COMPLETED"}, format='json')
+        attend_res = self.client.post(attendance_url, {"status": "CHECKED_IN"}, format='json')
         self.assertEqual(attend_res.status_code, status.HTTP_200_OK)
 
         booking.refresh_from_db()
-        self.assertEqual(booking.status, WorkshopBooking.BookingStatus.COMPLETED)
+        self.assertEqual(booking.status, WorkshopBooking.BookingStatus.CHECKED_IN)
 
     def test_24_regression_f05_10_cancellation_after_reschedule(self):
         """TC25: Hủy Session F05.10 sau khi đổi lịch vẫn hoạt động chuẩn xác."""

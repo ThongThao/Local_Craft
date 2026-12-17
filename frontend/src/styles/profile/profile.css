@@ -3841,9 +3841,76 @@
   }
 }
 
-@media (max-width: 640px) {
-  .fav-grid {
+@media (max-width: 960px) {
+  /* Convert left sidebar into a sleek sticky horizontal pill tab bar */
+  .profile-master-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .profile-nav-sidebar {
+    position: sticky;
+    top: 64px;
+    z-index: 40;
+    padding: 10px 12px;
+    border-radius: 14px;
+    gap: 0;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+  }
+
+  .profile-nav-heading {
+    display: none;
+  }
+
+  .profile-subtabs-bar {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .profile-subtabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .profile-tab-item {
+    width: auto;
+    flex-shrink: 0;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    background: #f6f3ed;
+    border-color: rgba(23, 61, 53, 0.08);
+  }
+
+  .profile-tab-item.active {
+    background: #002720;
+    color: #fcf9f3;
+    border-color: #002720;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-form-card,
+  .profile-security-card,
+  .pref-section-card,
+  .poh-card,
+  .pbh-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+
+  .pref-craft-grid,
+  .pref-budget-grid,
+  .fav-grid,
+  .poh-detail-grid,
+  .profile-record-meta-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .fav-item-card.is-list {

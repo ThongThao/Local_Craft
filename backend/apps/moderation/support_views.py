@@ -72,33 +72,25 @@ def _serialize_support_request(req: SupportRequest, include_user_details: bool =
 
 def _notify_admins_new_support(req: SupportRequest) -> None:
     try:
-        admin_users = User.objects.filter(
-            user_roles__role__role_code=Role.RoleCode.ADMIN,
-            status=User.UserStatus.ACTIVE,
-        ).distinct()
+        from apps.notifications.services import NotificationService
         cat_label = CATEGORY_LABELS.get(req.category, req.category)
-        notifications = [
-            Notification(
-                user=admin,
-                notification_type='SUPPORT_REQUEST_CREATED',
-                title=f'Yêu cầu hỗ trợ mới ({req.ticket_code})',
-                message=(
-                    f'{req.user.full_name or req.user.email} vừa gửi yêu cầu "{cat_label}": '
-                    f'{req.subject}'
-                ),
-                target_type='SUPPORT_REQUEST',
-                target_id=req.request_id,
-            )
-            for admin in admin_users
-        ]
-        if notifications:
-            Notification.objects.bulk_create(notifications)
+        NotificationService.notify_admins(
+            notification_type='SUPPORT_REQUEST_CREATED',
+            title=f'Yêu cầu hỗ trợ mới ({req.ticket_code})',
+            message=(
+                f'{req.user.full_name or req.user.email} vừa gửi yêu cầu "{cat_label}": '
+                f'{req.subject}'
+            ),
+            target_type='SUPPORT_REQUEST',
+            target_id=req.request_id,
+        )
     except Exception:
         pass
 
 
 def _notify_user_support_updated(req: SupportRequest, applied_email: bool = False) -> None:
     try:
+        from apps.notifications.services import NotificationService
         if applied_email:
             title = f'Đã cập nhật email mới ({req.ticket_code})'
             msg = (
@@ -119,7 +111,7 @@ def _notify_user_support_updated(req: SupportRequest, applied_email: bool = Fals
         else:
             return
 
-        Notification.objects.create(
+        NotificationService.notify_user(
             user=req.user,
             notification_type='SUPPORT_REQUEST_UPDATED',
             title=title,

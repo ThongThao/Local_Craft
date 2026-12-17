@@ -97,7 +97,11 @@ def _build_transaction_series(range_key: str, now):
             ) + sum(
                 Decimal(str(b['total_amount'] or 0))
                 for b in day_bookings
-                if b['status'] in (WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED)
+                if b['status'] in (
+                WorkshopBooking.BookingStatus.CONFIRMED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
+                WorkshopBooking.BookingStatus.NO_SHOW,
+            )
             )
             series.append({
                 'label': day.strftime('%d/%m'),
@@ -149,7 +153,11 @@ def _build_transaction_series(range_key: str, now):
             ) + sum(
                 Decimal(str(b['total_amount'] or 0))
                 for b in mo_bookings
-                if b['status'] in (WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED)
+                if b['status'] in (
+                WorkshopBooking.BookingStatus.CONFIRMED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
+                WorkshopBooking.BookingStatus.NO_SHOW,
+            )
             )
             series.append({
                 'label': f'T{mo:02d}/{str(yr)[2:]}',
@@ -191,7 +199,11 @@ def _build_transaction_series(range_key: str, now):
         ) + sum(
             Decimal(str(b['total_amount'] or 0))
             for b in b_bookings
-            if b['status'] in (WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED)
+            if b['status'] in (
+                WorkshopBooking.BookingStatus.CONFIRMED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
+                WorkshopBooking.BookingStatus.NO_SHOW,
+            )
         )
         series.append({
             'label': b_end.strftime('%d/%m'),
@@ -300,7 +312,11 @@ class AdminDashboardView(APIView):
         ).count()
         monthly_success_bookings = WorkshopBooking.objects.filter(
             created_at__gte=last_30d,
-            status__in=[WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED],
+            status__in=[
+                WorkshopBooking.BookingStatus.CONFIRMED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
+                WorkshopBooking.BookingStatus.NO_SHOW,
+            ],
         ).count()
         monthly_successful_transactions = monthly_success_orders + monthly_success_bookings
 
@@ -312,7 +328,11 @@ class AdminDashboardView(APIView):
         prev_success_bookings = WorkshopBooking.objects.filter(
             created_at__gte=prev_30d,
             created_at__lt=last_30d,
-            status__in=[WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED],
+            status__in=[
+                WorkshopBooking.BookingStatus.CONFIRMED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
+                WorkshopBooking.BookingStatus.NO_SHOW,
+            ],
         ).count()
         transaction_growth_pct = _pct_growth(
             monthly_successful_transactions, prev_success_orders + prev_success_bookings
@@ -326,7 +346,11 @@ class AdminDashboardView(APIView):
         )
         paid_booking_rev = (
             WorkshopBooking.objects.filter(
-                status__in=[WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED]
+                status__in=[
+                WorkshopBooking.BookingStatus.CONFIRMED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
+                WorkshopBooking.BookingStatus.NO_SHOW,
+            ]
             ).aggregate(total=Sum('total_amount'))['total']
             or Decimal('0')
         )
@@ -342,7 +366,11 @@ class AdminDashboardView(APIView):
         monthly_booking_rev = (
             WorkshopBooking.objects.filter(
                 created_at__gte=last_30d,
-                status__in=[WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED],
+                status__in=[
+                WorkshopBooking.BookingStatus.CONFIRMED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
+                WorkshopBooking.BookingStatus.NO_SHOW,
+            ],
             ).aggregate(total=Sum('total_amount'))['total']
             or Decimal('0')
         )
@@ -360,7 +388,11 @@ class AdminDashboardView(APIView):
             WorkshopBooking.objects.filter(
                 created_at__gte=prev_30d,
                 created_at__lt=last_30d,
-                status__in=[WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED],
+                status__in=[
+                WorkshopBooking.BookingStatus.CONFIRMED,
+                WorkshopBooking.BookingStatus.CHECKED_IN,
+                WorkshopBooking.BookingStatus.NO_SHOW,
+            ],
             ).aggregate(total=Sum('total_amount'))['total']
             or Decimal('0')
         )
@@ -471,9 +503,13 @@ class AdminDashboardView(APIView):
             for b in extra_bookings:
                 st = (
                     'SUCCESS'
-                    if b.status in (WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED)
+                    if b.status in (
+                        WorkshopBooking.BookingStatus.CONFIRMED,
+                        WorkshopBooking.BookingStatus.CHECKED_IN,
+                        WorkshopBooking.BookingStatus.NO_SHOW,
+                    )
                     else 'FAILED'
-                    if b.status in (WorkshopBooking.BookingStatus.CANCELLED, WorkshopBooking.BookingStatus.NO_SHOW)
+                    if b.status == WorkshopBooking.BookingStatus.CANCELLED
                     else 'PENDING'
                 )
                 recent_tx_items.append({
@@ -885,7 +921,7 @@ class AdminUserDetailUpdateView(APIView):
                 b.status
                 in (
                     WorkshopBooking.BookingStatus.CONFIRMED,
-                    WorkshopBooking.BookingStatus.COMPLETED,
+                    WorkshopBooking.BookingStatus.CHECKED_IN,
                     WorkshopBooking.BookingStatus.NO_SHOW,
                 )
                 or has_paid_payment
@@ -951,7 +987,11 @@ class AdminUserDetailUpdateView(APIView):
                 'amount': float(b.total_amount or 0),
                 'status': b.status,
                 'payment_status': 'PAID'
-                if b.status in (WorkshopBooking.BookingStatus.CONFIRMED, WorkshopBooking.BookingStatus.COMPLETED)
+                if b.status in (
+                    WorkshopBooking.BookingStatus.CONFIRMED,
+                    WorkshopBooking.BookingStatus.CHECKED_IN,
+                    WorkshopBooking.BookingStatus.NO_SHOW,
+                )
                 else 'UNPAID',
                 'created_at': b.created_at.isoformat(),
             })

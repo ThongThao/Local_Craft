@@ -56,6 +56,7 @@ export class ApiError extends Error {
 
 interface RequestOptions extends RequestInit {
   requiresAuth?: boolean;
+  optionalAuth?: boolean;
 }
 
 // Single-flight refresh lock so parallel 401 requests only call /auth/token/refresh/ once
@@ -102,7 +103,7 @@ export async function apiClient<T = any>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<ApiResponse<T>> {
-  const { requiresAuth = true, headers = {}, ...restOptions } = options;
+  const { requiresAuth = true, optionalAuth = false, headers = {}, ...restOptions } = options;
 
   const url = `${BASE_URL}${API_PREFIX}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
@@ -123,6 +124,11 @@ export async function apiClient<T = any>(
         window.dispatchEvent(new CustomEvent('auth:unauthorized'));
       }
       throw new ApiError('Chưa đăng nhập. Vui lòng đăng nhập để tiếp tục.', 401);
+    }
+  } else if (optionalAuth) {
+    const token = getAccessToken();
+    if (token) {
+      requestHeaders['Authorization'] = `Bearer ${token}`;
     }
   }
 

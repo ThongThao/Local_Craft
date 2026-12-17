@@ -85,8 +85,11 @@ const getBookingStatusMeta = (
 ): { label: string; className: 'pending' | 'confirmed' | 'failed' } => {
   switch ((status || 'PENDING').toUpperCase()) {
     case 'CONFIRMED':
-    case 'COMPLETED':
       return { label: 'Đã xác nhận', className: 'confirmed' };
+    case 'CHECKED_IN':
+      return { label: 'Đã check-in', className: 'confirmed' };
+    case 'NO_SHOW':
+      return { label: 'Không tham gia', className: 'failed' };
     case 'CANCELLED':
     case 'EXPIRED':
       return { label: 'Đã hủy', className: 'failed' };

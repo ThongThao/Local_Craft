@@ -4,6 +4,7 @@ import Footer, { FooterSectionKey } from '@/components/layout/Footer';
 import Modal from '@/components/ui/Modal';
 import Pagination from '@/components/ui/Pagination';
 import FloatingActionBubbles from '@/components/ui/FloatingActionBubbles';
+import VietnamVillagesMap from '@/components/ui/VietnamVillagesMap';
 import {
   matchProvinceName,
   normalizeVnText,
@@ -21,6 +22,8 @@ import {
   CraftStoryDto,
   ArtisanDto,
   UserPreferencesDto,
+  PersonalizedRecommendationsDto,
+  RecommendedItemDto,
 } from '@/services/api';
 
 export type ExploreSectionTarget = FooterSectionKey;
@@ -51,7 +54,7 @@ interface ExplorePageProps {
 }
 
 type FilterType = 'all' | 'villages' | 'products' | 'workshops' | 'artisans';
-type RecTab = 'all' | 'products' | 'workshops' | 'nearby';
+type RecTab = 'all' | 'workshops' | 'products' | 'villages';
 type DropdownKey = 'location' | 'type' | 'budget' | null;
 
 const PRICE_MIN_BOUND = 0;
@@ -225,6 +228,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
   const [selectedVillageFilter, setSelectedVillageFilter] = useState<number | null>(initialVillageId);
   const [activeRecTab, setActiveRecTab] = useState<RecTab>('all');
+  const [recData, setRecData] = useState<PersonalizedRecommendationsDto | null>(null);
+  const [isLoadingRecs, setIsLoadingRecs] = useState<boolean>(false);
+  const [recShowAll, setRecShowAll] = useState<boolean>(false);
+  const [dismissedRecKeys, setDismissedRecKeys] = useState<Set<string>>(new Set());
 
   // Expanded view toggles & section pagination
   const [showAllVillages, setShowAllVillages] = useState<boolean>(false);
@@ -510,139 +517,132 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   }, [allStories, selectedLocation, selectedVillageFilter, appliedSearch, villageProvinceMap]);
 
   // Curated recommendations feed combining real products & workshops
-  type RecommendationCardItem =
-    | { kind: 'product'; badgeText: string; badgeTone: 'forest' | 'clay'; data: ProductDto }
-    | { kind: 'workshop'; badgeText: string; badgeTone: 'forest' | 'clay'; data: WorkshopDto };
-
-  const recommendationItems = useMemo<RecommendationCardItem[]>(() => {
-    const preferredProvinces = (userPrefs?.preferred_provinces || []).map((p) => p.toLowerCase());
-    const preferredCategories = (userPrefs?.preferred_categories || []).map((c) => c.toLowerCase());
-    const preferredActivities = (userPrefs?.preferred_activities || []).map((a) => a.toLowerCase());
-    const prefMinBudget =
-      userPrefs?.min_budget !== null && userPrefs?.min_budget !== undefined
-        ? Number(userPrefs.min_budget)
-        : null;
-    const prefMaxBudget =
-      userPrefs?.max_budget !== null && userPrefs?.max_budget !== undefined
-        ? Number(userPrefs.max_budget)
-        : null;
-
-    const scoreProduct = (p: ProductDto): number => {
-      let score = 0;
-      if (preferredCategories.some((c) => (p.category_name || '').toLowerCase().includes(c))) score += 3;
-      if (preferredProvinces.some((prov) => (p.village_province || '').toLowerCase().includes(prov))) score += 2;
-      const price = Number(p.base_price || 0);
-      if (prefMinBudget !== null && prefMaxBudget !== null && price >= prefMinBudget && price <= prefMaxBudget) {
-        score += 2;
-      } else if (prefMaxBudget !== null && price <= prefMaxBudget) {
-        score += 1;
-      }
-      const pText = `${p.product_name || ''} ${p.category_name || ''} ${p.description || ''}`.toLowerCase();
-      if (
-        preferredActivities.some(
-          (a) =>
-            a.includes('mua') ||
-            a.includes('sưu tầm') ||
-            a.includes('quà') ||
-            (a.length >= 3 && pText.includes(a))
-        )
-      ) {
-        score += 1;
-      }
-      return score;
-    };
-
-    const scoreWorkshop = (w: WorkshopDto): number => {
-      let score = 0;
-      if (preferredCategories.some((c) => (w.category_name || '').toLowerCase().includes(c))) score += 3;
-      if (preferredProvinces.some((prov) => (w.village_province || '').toLowerCase().includes(prov))) score += 2;
-      const price = Number(w.price_per_person || 0);
-      if (prefMinBudget !== null && prefMaxBudget !== null && price >= prefMinBudget && price <= prefMaxBudget) {
-        score += 2;
-      } else if (prefMaxBudget !== null && price <= prefMaxBudget) {
-        score += 1;
-      }
-      const wText = `${w.workshop_name || ''} ${w.category_name || ''} ${w.description || ''}`.toLowerCase();
-      if (
-        preferredActivities.some(
-          (a) =>
-            a.includes('workshop') ||
-            a.includes('trải nghiệm') ||
-            a.includes('thực hành') ||
-            a.includes('nặn') ||
-            a.includes('nhuộm') ||
-            a.includes('dệt') ||
-            a.includes('tham quan') ||
-            a.includes('làng nghề') ||
-            (a.length >= 3 && wText.includes(a))
-        )
-      ) {
-        score += 2;
-      }
-      return score;
-    };
-
-    const sortedProducts = [...filteredProducts].sort((a, b) => scoreProduct(b) - scoreProduct(a));
-    const sortedWorkshops = [...filteredWorkshops].sort((a, b) => scoreWorkshop(b) - scoreWorkshop(a));
-
-    const productCards: RecommendationCardItem[] = sortedProducts.map((p) => {
-      const score = scoreProduct(p);
-      return {
-        kind: 'product',
-        badgeText: score > 0 ? `Phù hợp sở thích · ${p.category_name}` : `Gợi ý · ${p.category_name}`,
-        badgeTone: 'forest',
-        data: p,
-      };
-    });
-
-    const workshopCards: RecommendationCardItem[] = sortedWorkshops.map((w) => {
-      const seats = w.remaining_seats ?? 0;
-      const score = scoreWorkshop(w);
-      return {
-        kind: 'workshop',
-        badgeText:
-          score > 0
-            ? seats > 0
-              ? `Hợp gu · Còn ${seats} chỗ`
-              : 'Phù hợp sở thích của bạn'
-            : seats > 0
-              ? `Workshop · Còn ${seats} chỗ`
-              : 'Trải nghiệm thủ công',
-        badgeTone: 'clay',
-        data: w,
-      };
-    });
-
-    if (activeRecTab === 'products') {
-      return productCards.slice(0, 4);
-    }
-    if (activeRecTab === 'workshops') {
-      return workshopCards.slice(0, 4);
-    }
-    if (activeRecTab === 'nearby') {
-      if (preferredProvinces.length > 0) {
-        const nearbyCombined = [...productCards, ...workshopCards].filter((item) => {
-          const prov =
-            item.kind === 'product'
-              ? item.data.village_province || villageProvinceMap.get(item.data.village) || ''
-              : item.data.village_province || villageProvinceMap.get(item.data.village) || item.data.location_address;
-          return preferredProvinces.some((tp) => prov.toLowerCase().includes(tp));
+  // Fetch Hybrid AI Recommendations from Backend (ZERO client-side scoring!)
+  const fetchPersonalizedRecs = useCallback(
+    async (refresh = false) => {
+      setIsLoadingRecs(true);
+      try {
+        const res = await recommendationsApi.getPersonalized({
+          limit: 8,
+          refresh,
         });
-        if (nearbyCombined.length > 0) return nearbyCombined.slice(0, 4);
+        if (res.success && res.data) {
+          setRecData(res.data);
+          if (refresh) {
+            setDismissedRecKeys(new Set());
+            showToast('Đã làm mới danh sách gợi ý cá nhân hóa!');
+          }
+        }
+      } catch {
+        // Keep previous recommendations on transient failure
+      } finally {
+        setIsLoadingRecs(false);
       }
-      // Do not hardcode Hà Nội: show filtered results for the selected region or all available items
-      return [...productCards, ...workshopCards].slice(0, 4);
-    }
+    },
+    []
+  );
 
-    // Interleave products and workshops like the design (P, W, P, W)
-    const interleaved: RecommendationCardItem[] = [];
-    const maxLen = Math.max(productCards.length, workshopCards.length);
-    for (let i = 0; i < maxLen && interleaved.length < 4; i++) {
-      if (productCards[i]) interleaved.push(productCards[i]);
-      if (workshopCards[i] && interleaved.length < 4) interleaved.push(workshopCards[i]);
+  useEffect(() => {
+    fetchPersonalizedRecs(false);
+  }, [fetchPersonalizedRecs, isLoggedIn, userPrefs]);
+
+  // Track SEARCH behavior when authenticated user searches
+  useEffect(() => {
+    const q = appliedSearch.trim();
+    if (q.length >= 2 && getAccessToken()) {
+      recommendationsApi.trackInteraction({
+        target_type: 'PRODUCT',
+        target_id: 0,
+        action_type: 'SEARCH',
+        metadata: { query: q },
+      });
     }
-    return interleaved;
-  }, [filteredProducts, filteredWorkshops, activeRecTab, userPrefs, villageProvinceMap]);
+  }, [appliedSearch]);
+
+  const handleDismissRecommendation = async (
+    e: React.MouseEvent,
+    item: RecommendedItemDto
+  ) => {
+    e.stopPropagation();
+    const key = `${item.target_type}:${item.id}`;
+    setDismissedRecKeys((prev) => new Set(prev).add(key));
+    if (getAccessToken()) {
+      try {
+        await recommendationsApi.submitFeedback({
+          target_type: item.target_type,
+          target_id: item.id,
+          feedback_type: 'NOT_INTERESTED',
+        });
+      } catch {
+        // Ignore
+      }
+    }
+    showToast('Đã ẩn mục này khỏi danh sách gợi ý của bạn.');
+  };
+
+  const handleOpenRecommendedItem = (item: RecommendedItemDto) => {
+    if (getAccessToken()) {
+      recommendationsApi
+        .submitFeedback({
+          target_type: item.target_type,
+          target_id: item.id,
+          feedback_type: 'CLICKED',
+        })
+        .catch(() => {});
+    }
+    if (item.target_type === 'PRODUCT') {
+      if (onSelectProduct) {
+        onSelectProduct(item.slug || item.id);
+      } else {
+        const found = allProducts.find((p) => p.product_id === item.id);
+        if (found) handleOpenProductModal(found);
+      }
+    } else if (item.target_type === 'WORKSHOP') {
+      if (onSelectWorkshop) {
+        onSelectWorkshop(item.slug || item.id);
+      } else {
+        const found = allWorkshops.find((w) => w.workshop_id === item.id);
+        if (found) handleOpenWorkshopModal(found);
+      }
+    } else if (item.target_type === 'VILLAGE') {
+      if (onSelectVillage) {
+        onSelectVillage(item.slug || item.id);
+      } else {
+        onNavigateToVillages?.();
+      }
+    }
+  };
+
+  const visibleRecommendationItems = useMemo<RecommendedItemDto[]>(() => {
+    if (!recData) return [];
+    const source =
+      activeRecTab === 'workshops'
+        ? recData.workshops
+        : activeRecTab === 'products'
+          ? recData.products
+          : activeRecTab === 'villages'
+            ? recData.villages
+            : recData.for_you;
+    const filtered = (source || []).filter(
+      (item) => !dismissedRecKeys.has(`${item.target_type}:${item.id}`)
+    );
+    return filtered.slice(0, recShowAll ? 8 : 4);
+  }, [recData, activeRecTab, dismissedRecKeys, recShowAll]);
+
+  const totalTabRecCount = useMemo(() => {
+    if (!recData) return 0;
+    const source =
+      activeRecTab === 'workshops'
+        ? recData.workshops
+        : activeRecTab === 'products'
+          ? recData.products
+          : activeRecTab === 'villages'
+            ? recData.villages
+            : recData.for_you;
+    return (source || []).filter(
+      (item) => !dismissedRecKeys.has(`${item.target_type}:${item.id}`)
+    ).length;
+  }, [recData, activeRecTab, dismissedRecKeys]);
 
   // Dynamic regional stats derived from backend data
   const regionStats = useMemo(() => {
@@ -1492,77 +1492,125 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               <div className="explore-section-header">
                 <div className="explore-section-heading-group">
                   <div className="explore-section-eyebrow-row">
-                    <span className="explore-eyebrow">HỆ THỐNG GỢI Ý THÔNG MINH · DỰA TRÊN HỒ SƠ</span>
+                    <span className="explore-eyebrow">
+                      {recData?.meta?.mode === 'hybrid'
+                        ? 'HỆ THỐNG GỢI Ý AI HYBRID · SỞ THÍCH + HÀNH VI'
+                        : recData?.meta?.mode === 'initial_only' || recData?.meta?.mode === 'initial_only_privacy'
+                          ? 'HỆ THỐNG GỢI Ý AI · DỰA TRÊN SỞ THÍCH CỦA BẠN'
+                          : recData?.meta?.mode === 'behavior_only'
+                            ? 'HỆ THỐNG GỢI Ý AI · DỰA TRÊN HÀNH VI TRẢI NGHIỆM'
+                            : 'HỆ THỐNG GỢI Ý AI · TINH HOA NỔI BẬT'}
+                    </span>
                     <span className="explore-profile-pill-dot" />
                     <span className="explore-profile-pill-name">{displayUserName}</span>
                   </div>
                   <h2 className="explore-section-title">Gợi ý dành cho bạn</h2>
                   <p className="explore-section-subtitle">
-                    Những sản phẩm và trải nghiệm phù hợp với sở thích của bạn.
+                    Đề xuất cá nhân hóa Workshop, Sản phẩm thủ công và Làng nghề phù hợp nhất với bạn.
                   </p>
                 </div>
 
-                <div className="explore-pill-tabs" role="tablist" aria-label="Lọc gợi ý">
-                  {[
-                    { id: 'all' as RecTab, label: 'Tất cả' },
-                    { id: 'products' as RecTab, label: 'Sản phẩm thủ công' },
-                    { id: 'workshops' as RecTab, label: 'Workshop thực hành' },
-                    { id: 'nearby' as RecTab, label: 'Gần bạn' },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeRecTab === tab.id}
-                      className={`explore-pill-tab ${activeRecTab === tab.id ? 'active' : ''}`}
-                      onClick={() => setActiveRecTab(tab.id)}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <div className="explore-pill-tabs" role="tablist" aria-label="Lọc gợi ý">
+                    {[
+                      { id: 'all' as RecTab, label: 'Dành cho bạn' },
+                      { id: 'workshops' as RecTab, label: 'Workshop gợi ý' },
+                      { id: 'products' as RecTab, label: 'Sản phẩm hợp gu' },
+                      { id: 'villages' as RecTab, label: 'Khám phá Làng nghề' },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeRecTab === tab.id}
+                        className={`explore-pill-tab ${activeRecTab === tab.id ? 'active' : ''}`}
+                        onClick={() => {
+                          setActiveRecTab(tab.id);
+                          setRecShowAll(false);
+                        }}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="explore-btn-soft"
+                    onClick={() => fetchPersonalizedRecs(true)}
+                    disabled={isLoadingRecs}
+                    title="Làm mới danh sách gợi ý AI"
+                    style={{ padding: '7px 13px', fontSize: 12.5 }}
+                  >
+                    {isLoadingRecs ? 'Đang làm mới...' : '↻ Làm mới'}
+                  </button>
                 </div>
               </div>
 
-              {isLoading ? (
+              {isLoadingRecs && visibleRecommendationItems.length === 0 ? (
                 renderSkeletonGrid(4, 'explore-grid-4')
-              ) : recommendationItems.length === 0 ? (
+              ) : visibleRecommendationItems.length === 0 ? (
                 <div className="explore-empty-box">
-                  <h3 className="explore-empty-title">Chưa tìm thấy gợi ý phù hợp bộ lọc</h3>
+                  <h3 className="explore-empty-title">Chưa có gợi ý phù hợp trong mục này</h3>
                   <p className="explore-empty-desc">
-                    Hãy thử nới rộng ngân sách hoặc chọn khu vực khác để khám phá thêm tinh hoa thủ công.
+                    Hãy bấm Làm mới hoặc cập nhật sở thích trong Hồ sơ cá nhân để nhận đề xuất mới nhất.
                   </p>
-                  <button type="button" className="explore-btn-soft" onClick={handleResetFilters}>
-                    Xem tất cả di sản
+                  <button
+                    type="button"
+                    className="explore-btn-soft"
+                    onClick={() => fetchPersonalizedRecs(true)}
+                  >
+                    Làm mới gợi ý
                   </button>
                 </div>
               ) : (
-                <div className="explore-grid-4">
-                  {recommendationItems.map((item) => {
-                    if (item.kind === 'product') {
-                      const p = item.data;
-                      const isFav = favoriteKeys.has(`PRODUCT:${p.product_id}`);
+                <>
+                  <div className="explore-grid-4">
+                    {visibleRecommendationItems.map((item) => {
+                      const isFav = favoriteKeys.has(`${item.target_type}:${item.id}`);
+                      const isWorkshop = item.target_type === 'WORKSHOP';
+                      const isVillage = item.target_type === 'VILLAGE';
+                      const badgeLabel = isWorkshop
+                        ? item.remaining_seats
+                          ? `Workshop · Còn ${item.remaining_seats} chỗ`
+                          : 'Workshop trải nghiệm'
+                        : isVillage
+                          ? `Làng nghề · ${item.location || 'Việt Nam'}`
+                          : `Sản phẩm · ${item.category_name || 'Thủ công'}`;
+
                       return (
-                        <article key={`rec-p-${p.product_id}`} className="explore-card">
+                        <article
+                          key={`rec-${item.target_type}-${item.id}`}
+                          className="explore-card"
+                        >
                           <div className="explore-card-media">
                             <img
-                              src={p.cover_image_url || FALLBACK_IMAGE}
-                              alt={p.product_name}
+                              src={item.image_url || FALLBACK_IMAGE}
+                              alt={item.title}
                               loading="lazy"
                             />
-                            <span className="explore-card-badge forest">
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z" />
-                              </svg>
-                              {item.badgeText}
+                            <span
+                              className={`explore-card-badge ${isWorkshop ? 'clay' : 'forest'}`}
+                            >
+                              {badgeLabel}
                             </span>
                             <button
                               type="button"
                               className={`explore-fav-btn ${isFav ? 'is-favorited' : ''}`}
-                              onClick={(e) => handleToggleFavorite(e, 'PRODUCT', p.product_id)}
+                              onClick={(e) =>
+                                handleToggleFavorite(e, item.target_type, item.id)
+                              }
                               title={isFav ? 'Bỏ lưu' : 'Lưu vào yêu thích'}
-                              aria-label="Lưu sản phẩm"
+                              aria-label="Lưu yêu thích"
                             >
-                              <svg width="15" height="15" viewBox="0 0 24 24" fill={isFav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.1">
+                              <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill={isFav ? 'currentColor' : 'none'}
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                              >
                                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                               </svg>
                             </button>
@@ -1572,101 +1620,104 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                             <div>
                               <div className="explore-card-meta-row">
                                 <span className="explore-card-meta-label">
-                                  {p.artisan_name || p.village_name}
+                                  {item.village_name || item.subtitle || 'LocalCraft'}
+                                  {item.location && !isVillage ? ` · ${item.location}` : ''}
                                 </span>
-                                <span className="explore-card-rating">
-                                  {p.average_rating
-                                    ? `★ ${p.average_rating.toFixed(1)}${p.review_count ? ` (${p.review_count})` : ''}`
-                                    : 'Chưa có đánh giá'}
-                                </span>
+                                {item.average_rating ? (
+                                  <span className="explore-card-rating">
+                                    ★ {item.average_rating.toFixed(1)}
+                                  </span>
+                                ) : isWorkshop && item.duration_minutes ? (
+                                  <span className="explore-card-duration-tag">
+                                    {formatDurationHours(item.duration_minutes)}
+                                  </span>
+                                ) : null}
                               </div>
-                              <h3 className="explore-card-title">{p.product_name}</h3>
+                              <h3 className="explore-card-title">{item.title}</h3>
+                              <p
+                                style={{
+                                  margin: '6px 0 0',
+                                  fontSize: 12,
+                                  color: '#5a6662',
+                                  lineHeight: 1.45,
+                                  background: '#faf7f1',
+                                  padding: '6px 8px',
+                                  borderRadius: 8,
+                                  border: '1px solid #efe7da',
+                                }}
+                              >
+                                {item.reason}
+                              </p>
                             </div>
 
-                            <div className="explore-card-footer">
+                            <div className="explore-card-footer" style={{ marginTop: 10 }}>
                               <div className="explore-price-block">
-                                <span className="explore-price-caption">Giá tác phẩm</span>
-                                <span className="explore-price-value">{formatVND(p.base_price)}</span>
+                                {isVillage ? (
+                                  <>
+                                    <span className="explore-price-caption">Di sản làng nghề</span>
+                                    <span className="explore-price-value" style={{ fontSize: 13 }}>
+                                      {item.product_count ?? 0} SP · {item.workshop_count ?? 0} WS
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <span className="explore-price-caption">
+                                      {isWorkshop ? 'Học phí' : 'Giá tác phẩm'}
+                                    </span>
+                                    <span className="explore-price-value">
+                                      {formatVND(item.price || 0)}
+                                      {isWorkshop && (
+                                        <span className="explore-price-unit">/người</span>
+                                      )}
+                                    </span>
+                                  </>
+                                )}
                               </div>
-                              <button
-                                type="button"
-                                className="explore-btn-soft"
-                                onClick={() => handleOpenProductModal(p)}
-                              >
-                                Xem chi tiết
-                              </button>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleDismissRecommendation(e, item)}
+                                  title="Không quan tâm mục này"
+                                  style={{
+                                    border: '1px solid #e2d8c7',
+                                    background: '#ffffff',
+                                    color: '#6b7672',
+                                    borderRadius: 8,
+                                    padding: '6px 8px',
+                                    fontSize: 11.5,
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  Ẩn
+                                </button>
+                                <button
+                                  type="button"
+                                  className="explore-btn-soft"
+                                  onClick={() => handleOpenRecommendedItem(item)}
+                                >
+                                  Xem chi tiết
+                                </button>
+                              </div>
                             </div>
                           </div>
                         </article>
                       );
-                    }
+                    })}
+                  </div>
 
-                    const w = item.data;
-                    const isFav = favoriteKeys.has(`WORKSHOP:${w.workshop_id}`);
-                    return (
-                      <article key={`rec-w-${w.workshop_id}`} className="explore-card">
-                        <div className="explore-card-media">
-                          <img
-                            src={w.cover_image_url || FALLBACK_IMAGE}
-                            alt={w.workshop_name}
-                            loading="lazy"
-                          />
-                          <span className="explore-card-badge clay">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                              <rect x="3" y="4" width="18" height="18" rx="2" />
-                              <line x1="16" y1="2" x2="16" y2="6" />
-                              <line x1="8" y1="2" x2="8" y2="6" />
-                            </svg>
-                            {item.badgeText}
-                          </span>
-                          <button
-                            type="button"
-                            className={`explore-fav-btn ${isFav ? 'is-favorited' : ''}`}
-                            onClick={(e) => handleToggleFavorite(e, 'WORKSHOP', w.workshop_id)}
-                            title={isFav ? 'Bỏ lưu' : 'Lưu vào yêu thích'}
-                            aria-label="Lưu workshop"
-                          >
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill={isFav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.1">
-                              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                            </svg>
-                          </button>
-                        </div>
-
-                        <div className="explore-card-body">
-                          <div>
-                            <div className="explore-card-meta-row">
-                              <span className="explore-card-meta-label">
-                                {w.village_name}
-                                {w.village_province ? `, ${w.village_province}` : ''}
-                              </span>
-                              <span className="explore-card-duration-tag">
-                                {formatDurationHours(w.duration_minutes)}
-                              </span>
-                            </div>
-                            <h3 className="explore-card-title">{w.workshop_name}</h3>
-                          </div>
-
-                          <div className="explore-card-footer">
-                            <div className="explore-price-block">
-                              <span className="explore-price-caption">Học phí</span>
-                              <span className="explore-price-value">
-                                {formatVND(w.price_per_person)}
-                                <span className="explore-price-unit">/người</span>
-                              </span>
-                            </div>
-                            <button
-                              type="button"
-                              className="explore-btn-soft"
-                              onClick={() => handleOpenWorkshopModal(w)}
-                            >
-                              Xem chi tiết
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
+                  {totalTabRecCount > 4 && (
+                    <div style={{ textAlign: 'center', marginTop: 18 }}>
+                      <button
+                        type="button"
+                        className="explore-btn-soft"
+                        onClick={() => setRecShowAll((prev) => !prev)}
+                      >
+                        {recShowAll ? 'Thu gọn gợi ý' : `Xem thêm (${totalTabRecCount - 4} gợi ý)`}
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </section>
@@ -2263,6 +2314,34 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               </div>
             </div>
 
+            {/* Interactive Leaflet Multi-Pin Vietnam Craft Villages Map */}
+            <VietnamVillagesMap
+              villages={
+                selectedLocation === 'all'
+                  ? allVillages
+                  : allVillages.filter((v) => matchesRegion(v.province, selectedLocation))
+              }
+              selectedRegion={selectedLocation}
+              onSelectVillage={(slugOrId) => onSelectVillage?.(slugOrId)}
+              onFilterByVillage={(v) => {
+                setSelectedVillageFilter(v.village_id);
+                setSelectedType('all');
+                const anchor =
+                  document.getElementById('lang-nghe') ||
+                  document.getElementById('explore-results-anchor');
+                if (anchor) {
+                  const y = anchor.getBoundingClientRect().top + window.scrollY - 92;
+                  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                }
+                showToast(`Đang lọc sản phẩm & workshop của ${v.village_name}`);
+              }}
+              onResetRegion={() => {
+                setSelectedLocation('all');
+                setSelectedVillageFilter(null);
+                showToast('Đã hiển thị toàn bộ làng nghề trên bản đồ Việt Nam.');
+              }}
+            />
+
             <div className="explore-grid-4">
               {regionStats.map((reg, idx) => {
                 const isSelected = selectedLocation === reg.id;
@@ -2276,15 +2355,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       setSelectedLocation(nextLoc);
                       setSelectedVillageFilter(null);
                       setSelectedType('all');
-                      const anchor = document.getElementById('lang-nghe') || document.getElementById('explore-results-anchor');
-                      if (anchor) {
-                        const y = anchor.getBoundingClientRect().top + window.scrollY - 92;
-                        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-                      }
                       showToast(
                         nextLoc === 'all'
-                          ? 'Đã hiển thị tất cả vùng di sản.'
-                          : `Đang lọc di sản thuộc ${reg.title}`
+                          ? 'Đã hiển thị tất cả vùng di sản trên bản đồ.'
+                          : `Đang hiển thị các làng nghề thuộc ${reg.title} trên bản đồ.`
                       );
                     }}
                   >

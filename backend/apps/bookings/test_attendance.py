@@ -137,14 +137,14 @@ class WorkshopAttendanceAPITests(TestCase):
         """Quản lý làng nghề xác nhận khách tham gia (CONFIRMED -> COMPLETED)."""
         self.client.force_authenticate(user=self.mgr_a)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data.get('success'))
-        self.assertEqual(response.data['data']['status'], 'COMPLETED')
+        self.assertEqual(response.data['data']['status'], 'CHECKED_IN')
 
         self.booking_confirmed.refresh_from_db()
-        self.assertEqual(self.booking_confirmed.status, WorkshopBooking.BookingStatus.COMPLETED)
+        self.assertEqual(self.booking_confirmed.status, WorkshopBooking.BookingStatus.CHECKED_IN)
 
     def test_attendance_confirm_to_no_show_success(self):
         """Quản lý làng nghề báo khách vắng mặt (CONFIRMED -> NO_SHOW)."""
@@ -166,7 +166,7 @@ class WorkshopAttendanceAPITests(TestCase):
 
         self.client.force_authenticate(user=self.mgr_a)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(response.data.get('success'))
@@ -179,19 +179,19 @@ class WorkshopAttendanceAPITests(TestCase):
 
         self.client.force_authenticate(user=self.mgr_a)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(response.data.get('success'))
 
     def test_attendance_reject_if_already_completed(self):
         """Chống xử lý lặp: Từ chối nếu booking đã COMPLETED."""
-        self.booking_confirmed.status = WorkshopBooking.BookingStatus.COMPLETED
+        self.booking_confirmed.status = WorkshopBooking.BookingStatus.CHECKED_IN
         self.booking_confirmed.save()
 
         self.client.force_authenticate(user=self.mgr_a)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('đã được xử lý điểm danh trước đó', response.data.get('message'))
@@ -223,7 +223,7 @@ class WorkshopAttendanceAPITests(TestCase):
         """Chống IDOR: Quản lý làng B không thể điểm danh booking của làng A."""
         self.client.force_authenticate(user=self.mgr_b)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertIn('không có quyền', response.data.get('message'))
@@ -232,14 +232,14 @@ class WorkshopAttendanceAPITests(TestCase):
         """Khách du lịch không có quyền tự điểm danh."""
         self.client.force_authenticate(user=self.tourist)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_attendance_reject_unauthenticated(self):
         """Từ chối khi chưa đăng nhập."""
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
@@ -247,10 +247,10 @@ class WorkshopAttendanceAPITests(TestCase):
         """Admin hệ thống có quyền hỗ trợ điểm danh."""
         self.client.force_authenticate(user=self.admin)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['data']['status'], 'COMPLETED')
+        self.assertEqual(response.data['data']['status'], 'CHECKED_IN')
 
     # -------------------------------------------------------------------------
     # 3. Time Window Tests
@@ -279,7 +279,7 @@ class WorkshopAttendanceAPITests(TestCase):
 
         self.client.force_authenticate(user=self.mgr_a)
         url = f'/api/v1/bookings/{early_booking.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('Chưa đến thời gian mở điểm danh', response.data.get('message'))
@@ -311,7 +311,7 @@ class WorkshopAttendanceAPITests(TestCase):
         response = self.client.post(url, {'status': 'NO_SHOW'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('Không thể báo vắng mặt trước khi buổi workshop chính thức bắt đầu', response.data.get('message'))
+        self.assertIn('Không thể báo không tham gia trước khi buổi workshop chính thức bắt đầu', response.data.get('message'))
 
     def test_attendance_reject_after_window_expired(self):
         """Từ chối điểm danh nếu buổi workshop đã kết thúc quá 24 giờ."""
@@ -337,7 +337,7 @@ class WorkshopAttendanceAPITests(TestCase):
 
         self.client.force_authenticate(user=self.mgr_a)
         url = f'/api/v1/bookings/{expired_booking.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('Thời hạn điểm danh cho buổi workshop này đã kết thúc', response.data.get('message'))
@@ -349,7 +349,7 @@ class WorkshopAttendanceAPITests(TestCase):
 
         self.client.force_authenticate(user=self.mgr_a)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('Không thể điểm danh cho ca workshop đã bị hủy', response.data.get('message'))
@@ -365,7 +365,7 @@ class WorkshopAttendanceAPITests(TestCase):
 
         self.client.force_authenticate(user=self.mgr_a)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
         self.session_active.refresh_from_db()
@@ -380,11 +380,73 @@ class WorkshopAttendanceAPITests(TestCase):
 
         self.client.force_authenticate(user=self.mgr_a)
         url = f'/api/v1/bookings/{self.booking_confirmed.pk}/attendance/'
-        response = self.client.post(url, {'status': 'COMPLETED'}, format='json')
+        response = self.client.post(url, {'status': 'CHECKED_IN'}, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
         self.booking_confirmed.refresh_from_db()
         self.payment.refresh_from_db()
         self.assertEqual(self.booking_confirmed.total_amount, initial_amount)
         self.assertEqual(self.payment.status, initial_payment_status)
+
+    def test_auto_no_show_when_session_completed_without_checkin(self):
+        """
+        Khi WorkshopSession kết thúc (chuyển COMPLETED):
+        - Booking CONFIRMED chưa check-in -> tự động chuyển NO_SHOW (tiền & sức chứa giữ nguyên)
+        - Booking CHECKED_IN -> giữ nguyên CHECKED_IN
+        - Booking CANCELLED -> giữ nguyên CANCELLED
+        """
+        from apps.workshops.services import sync_workshop_session_statuses
+
+        now = timezone.now()
+        ended_session = WorkshopSession.objects.create(
+            workshop=self.workshop_a,
+            start_at=now - timedelta(hours=3),
+            end_at=now - timedelta(minutes=10),
+            capacity=10,
+            booked_participants=4,
+            price_per_person=Decimal('250000.00'),
+            status=WorkshopSession.SessionStatus.OPEN,
+        )
+        bk_unattended = WorkshopBooking.objects.create(
+            booking_code='LC-AUTO-NS-01',
+            user=self.tourist,
+            session=ended_session,
+            participant_count=2,
+            unit_price=Decimal('250000.00'),
+            total_amount=Decimal('500000.00'),
+            status=WorkshopBooking.BookingStatus.CONFIRMED,
+        )
+        bk_checked_in = WorkshopBooking.objects.create(
+            booking_code='LC-AUTO-CI-01',
+            user=self.tourist,
+            session=ended_session,
+            participant_count=1,
+            unit_price=Decimal('250000.00'),
+            total_amount=Decimal('250000.00'),
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
+        )
+        bk_cancelled = WorkshopBooking.objects.create(
+            booking_code='LC-AUTO-CX-01',
+            user=self.tourist,
+            session=ended_session,
+            participant_count=1,
+            unit_price=Decimal('250000.00'),
+            total_amount=Decimal('250000.00'),
+            status=WorkshopBooking.BookingStatus.CANCELLED,
+        )
+
+        result = sync_workshop_session_statuses(workshop_id=self.workshop_a.workshop_id)
+        self.assertEqual(result['completed'], 1)
+        self.assertEqual(result['auto_no_show'], 1)
+
+        ended_session.refresh_from_db()
+        bk_unattended.refresh_from_db()
+        bk_checked_in.refresh_from_db()
+        bk_cancelled.refresh_from_db()
+
+        self.assertEqual(ended_session.status, WorkshopSession.SessionStatus.COMPLETED)
+        self.assertEqual(bk_unattended.status, WorkshopBooking.BookingStatus.NO_SHOW)
+        self.assertEqual(bk_checked_in.status, WorkshopBooking.BookingStatus.CHECKED_IN)
+        self.assertEqual(bk_cancelled.status, WorkshopBooking.BookingStatus.CANCELLED)
+
 

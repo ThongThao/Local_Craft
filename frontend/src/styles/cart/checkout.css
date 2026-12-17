@@ -975,4 +975,10 @@
     padding-left: 16px;
     padding-right: 16px;
   }
+
+  .chk-form-grid input,
+  .chk-form-grid select,
+  .chk-form-grid textarea {
+    font-size: 16px;
+  }
 }

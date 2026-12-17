@@ -28,7 +28,7 @@ type HistoryFilterKey =
   | 'ALL'
   | 'UNPAID'
   | 'CONFIRMED'
-  | 'COMPLETED'
+  | 'CHECKED_IN'
   | 'NO_SHOW'
   | 'CANCELLED';
 
@@ -52,7 +52,7 @@ const classifyBooking = (b: BookingDto): Exclude<HistoryFilterKey, 'ALL'> => {
   const st = (b.status || '').toUpperCase();
   if (st === 'NO_SHOW') return 'NO_SHOW';
   if (st === 'CANCELLED' || st === 'EXPIRED') return 'CANCELLED';
-  if (st === 'COMPLETED') return 'COMPLETED';
+  if (st === 'CHECKED_IN') return 'CHECKED_IN';
   if (st === 'CONFIRMED') return 'CONFIRMED';
   // Defensive client check: unpaid PENDING booking past start_at or expires_at is cancelled/expired
   const startMs = new Date(b.start_at).getTime();
@@ -95,7 +95,7 @@ const getHoldRemainingText = (expiresAt?: string | null, startAt?: string | null
 const getTerminalStatusLabel = (status?: string): string => {
   const st = (status || '').toUpperCase();
   if (st === 'EXPIRED') return 'Hết hạn giữ chỗ';
-  if (st === 'NO_SHOW') return 'Vắng mặt';
+  if (st === 'NO_SHOW') return 'Không tham gia';
   return 'Đã hủy';
 };
 
@@ -196,7 +196,7 @@ export const WorkshopBookingHistoryTab: React.FC<WorkshopBookingHistoryTabProps>
       ALL: baseFiltered.length,
       UNPAID: 0,
       CONFIRMED: 0,
-      COMPLETED: 0,
+      CHECKED_IN: 0,
       NO_SHOW: 0,
       CANCELLED: 0,
     };
@@ -335,8 +335,8 @@ export const WorkshopBookingHistoryTab: React.FC<WorkshopBookingHistoryTabProps>
     { key: 'ALL', label: `Tất cả (${counts.ALL})` },
     { key: 'UNPAID', label: `Chờ thanh toán (${counts.UNPAID})` },
     { key: 'CONFIRMED', label: `Đã xác nhận (${counts.CONFIRMED})` },
-    { key: 'COMPLETED', label: `Đã hoàn thành (${counts.COMPLETED})` },
-    ...(counts.NO_SHOW > 0 ? [{ key: 'NO_SHOW' as HistoryFilterKey, label: `Vắng mặt (${counts.NO_SHOW})` }] : []),
+    { key: 'CHECKED_IN', label: `Đã check-in (${counts.CHECKED_IN})` },
+    ...(counts.NO_SHOW > 0 ? [{ key: 'NO_SHOW' as HistoryFilterKey, label: `Không tham gia (${counts.NO_SHOW})` }] : []),
     { key: 'CANCELLED', label: `Đã hủy (${counts.CANCELLED})` },
   ];
 
@@ -484,13 +484,13 @@ export const WorkshopBookingHistoryTab: React.FC<WorkshopBookingHistoryTabProps>
                           <span>Đã xác nhận</span>
                         </span>
                       )}
-                      {state === 'COMPLETED' && (
+                      {state === 'CHECKED_IN' && (
                         <span className="pbh-status-badge completed">
                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
                             <circle cx="12" cy="12" r="10" />
                             <polyline points="9 12 11 14 15 10" />
                           </svg>
-                          <span>Đã hoàn thành</span>
+                          <span>Đã check-in</span>
                         </span>
                       )}
                       {(state === 'CANCELLED' || state === 'NO_SHOW') && (
@@ -530,8 +530,15 @@ export const WorkshopBookingHistoryTab: React.FC<WorkshopBookingHistoryTabProps>
                           </span>
                         );
                       })()}
-                      {state === 'COMPLETED' && (
-                        <span className="pbh-sub-chip">Đã thanh toán</span>
+                      {state === 'CHECKED_IN' && (
+                        <span className="pbh-sub-chip">
+                          {(booking.session_status || '').toUpperCase() === 'COMPLETED'
+                            ? 'Buổi workshop đã kết thúc · Đã thanh toán'
+                            : 'Đã check-in · Chờ buổi workshop kết thúc để đánh giá'}
+                        </span>
+                      )}
+                      {state === 'NO_SHOW' && (
+                        <span className="pbh-sub-chip hold">Không hoàn tiền</span>
                       )}
                       {state === 'CANCELLED' && booking.refund && (() => {
                         const rfSt = (booking.refund.status || '').toUpperCase();
@@ -688,7 +695,7 @@ export const WorkshopBookingHistoryTab: React.FC<WorkshopBookingHistoryTabProps>
                       );
                     })()}
 
-                    {state === 'COMPLETED' && (
+                    {state === 'CHECKED_IN' && (
                       <>
                         <button
                           type="button"
@@ -708,7 +715,7 @@ export const WorkshopBookingHistoryTab: React.FC<WorkshopBookingHistoryTabProps>
                             </svg>
                             <span>Xem đánh giá</span>
                           </button>
-                        ) : (
+                        ) : (booking.can_review ?? ((booking.session_status || '').toUpperCase() === 'COMPLETED')) ? (
                           <button
                             type="button"
                             className="pbh-btn clay"
@@ -719,7 +726,7 @@ export const WorkshopBookingHistoryTab: React.FC<WorkshopBookingHistoryTabProps>
                             </svg>
                             <span>Đánh giá trải nghiệm</span>
                           </button>
-                        )}
+                        ) : null}
                       </>
                     )}
 

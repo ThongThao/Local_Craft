@@ -1331,11 +1331,8 @@ export const AdminTransactionsScreen: React.FC<AdminTransactionsScreenProps> = (
               {/* STEP 2 ONLY: Show VietQR Bank Transfer Code */}
               {refundModalMode === 'COMPLETE_TRANSFER' ? (
                 <div
+                  className="adm-tx-qr-grid"
                   style={{
-                    display: 'grid',
-                    gridTemplateColumns: '216px minmax(0, 1fr)',
-                    gap: 16,
-                    alignItems: 'center',
                     padding: 16,
                     borderRadius: 14,
                     background: '#f5fbf8',

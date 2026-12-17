@@ -218,7 +218,7 @@ class WorkshopStatisticsF0511Tests(TestCase):
             participant_count=3,
             unit_price=Decimal("200000.00"),
             total_amount=Decimal("600000.00"),
-            status=WorkshopBooking.BookingStatus.COMPLETED,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
         )
         b_comp2 = WorkshopBooking.objects.create(
             booking_code="LC-COMP-02",
@@ -227,7 +227,7 @@ class WorkshopStatisticsF0511Tests(TestCase):
             participant_count=2,
             unit_price=Decimal("200000.00"),
             total_amount=Decimal("400000.00"),
-            status=WorkshopBooking.BookingStatus.COMPLETED,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
         )
         b_noshow = WorkshopBooking.objects.create(
             booking_code="LC-NOSHOW-01",
@@ -428,7 +428,7 @@ class WorkshopStatisticsF0511Tests(TestCase):
             participant_count=2,
             unit_price=Decimal("200000.00"),
             total_amount=Decimal("400000.00"),
-            status=WorkshopBooking.BookingStatus.COMPLETED,
+            status=WorkshopBooking.BookingStatus.CHECKED_IN,
         )
         # Mock created_at to 10 days ago
         WorkshopBooking.objects.filter(pk=b_old.pk).update(created_at=self.now - timedelta(days=10))

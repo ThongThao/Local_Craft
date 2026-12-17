@@ -35,6 +35,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     video.muted = false;
     const playPromise = video.play();
 
+    let cleanupInteraction: (() => void) | null = null;
     if (playPromise !== undefined) {
       playPromise.catch(() => {
         // Browser autoplay policy requires user gesture for sound:
@@ -48,6 +49,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             videoRef.current.muted = false;
             setIsMuted(false);
           }
+          cleanupInteraction?.();
+        };
+
+        cleanupInteraction = () => {
           window.removeEventListener('click', handleFirstInteraction);
           window.removeEventListener('keydown', handleFirstInteraction);
           window.removeEventListener('touchstart', handleFirstInteraction);
@@ -58,6 +63,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         window.addEventListener('touchstart', handleFirstInteraction, { once: true });
       });
     }
+    return () => {
+      cleanupInteraction?.();
+    };
   }, []);
 
   // Automatically mute audio when scrolling past the hero section

@@ -161,6 +161,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         setSelectedVariantId(defaultVariant ? defaultVariant.variant_id : null);
         setQuantity(1);
         setActiveTab('specs');
+        recommendationsApi.trackInteraction({
+          target_type: 'PRODUCT',
+          target_id: res.data.product_id,
+          action_type: 'VIEW',
+        });
       } else {
         setLoadError(res.message || 'Không tìm thấy thông tin sản phẩm.');
       }
@@ -261,6 +266,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         quantity,
       });
       if (res.success) {
+        window.dispatchEvent(new CustomEvent('lc:cart-updated'));
         showToast(`Đã thêm ${quantity} × "${product.product_name}" vào giỏ hàng!`);
       } else {
         showToast(res.message || 'Không thể thêm sản phẩm vào giỏ hàng.');
@@ -1103,8 +1109,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                             <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
                           </svg>
                           <span>
-                            {artisanInfo.product_count || 1} tác phẩm tuyển chọn &amp;{' '}
-                            {artisanInfo.workshop_count || 1} workshop truyền nghề trên LocalCraft
+                            {artisanInfo.product_count ?? 0} tác phẩm tuyển chọn &amp;{' '}
+                            {artisanInfo.workshop_count ?? 0} workshop truyền nghề trên LocalCraft
                           </span>
                         </span>
                       </div>

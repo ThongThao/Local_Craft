@@ -1216,4 +1216,116 @@ class TouristBusinessLogicAndRealtimeTests(TestCase):
         self.assertEqual(self.tourist.status, User.UserStatus.SUSPENDED)
         self.assertTrue(Order.objects.filter(pk=paid_ord.order_id).exists())
 
+    def test_07_order_cancel_pending_vs_confirmed_approve_and_reject(self):
+        """
+        Verify complete order cancellation & refund lifecycle:
+        1. Paid PENDING order -> immediate CANCELLED + Refund(REQUESTED) sent to Admin.
+        2. Paid CONFIRMED order -> CANCEL_REQUESTED + Refund(DRAFT, hidden from Admin):
+           - Village rejects cancel -> Order back to CONFIRMED & Refund becomes REJECTED.
+           - Village accepts cancel -> Order CANCELLED & Refund promoted DRAFT -> REQUESTED (visible to Admin).
+        """
+        from apps.orders.models import Order, OrderItem
+
+        # 1. Paid PENDING order cancels immediately and creates REQUESTED refund for Admin
+        self.client.force_authenticate(user=self.tourist)
+        pending_ord = Order.objects.create(
+            order_code='LC-PEND-IMM01',
+            user=self.tourist,
+            village=self.village,
+            subtotal=Decimal('500000.00'),
+            shipping_fee=Decimal('30000.00'),
+            total_amount=Decimal('530000.00'),
+            status=Order.OrderStatus.PENDING,
+            payment_method='VNPAY',
+            payment_status=Order.PaymentStatus.PAID,
+        )
+        OrderItem.objects.create(
+            order=pending_ord,
+            variant=self.variant,
+            quantity=1,
+            unit_price=Decimal('500000.00'),
+            line_total=Decimal('500000.00'),
+        )
+        pending_pay = Payment.objects.create(
+            payment_code='PAY-PEND-IMM01',
+            order=pending_ord,
+            payment_method='VNPAY',
+            amount=Decimal('530000.00'),
+            status=Payment.PaymentRecordStatus.SUCCESS,
+            paid_at=timezone.now(),
+        )
+        res_pend = self.client.post(
+            f'/api/v1/orders/{pending_ord.order_id}/cancel/',
+            {
+                'reason': 'Đổi ý khi đơn còn đang chờ xử lý',
+                'bank_name': 'MB Bank',
+                'bank_account_number': '0987654321',
+                'bank_account_holder': 'TRAN MINH KHOI',
+            },
+            format='json',
+        )
+        self.assertEqual(res_pend.status_code, 200)
+        pending_ord.refresh_from_db()
+        self.assertEqual(pending_ord.status, Order.OrderStatus.CANCELLED)
+        rf_pend = Refund.objects.get(payment=pending_pay)
+        self.assertEqual(rf_pend.status, Refund.RefundStatus.REQUESTED)
+
+        # 2. Paid CONFIRMED order -> CANCEL_REQUESTED + DRAFT refund -> Village REJECTS cancel -> CONFIRMED + REJECTED
+        conf_ord = Order.objects.create(
+            order_code='LC-CONF-REJ01',
+            user=self.tourist,
+            village=self.village,
+            subtotal=Decimal('500000.00'),
+            shipping_fee=Decimal('30000.00'),
+            total_amount=Decimal('530000.00'),
+            status=Order.OrderStatus.CONFIRMED,
+            payment_method='VNPAY',
+            payment_status=Order.PaymentStatus.PAID,
+        )
+        conf_pay = Payment.objects.create(
+            payment_code='PAY-CONF-REJ01',
+            order=conf_ord,
+            payment_method='VNPAY',
+            amount=Decimal('530000.00'),
+            status=Payment.PaymentRecordStatus.SUCCESS,
+            paid_at=timezone.now(),
+        )
+        res_req = self.client.post(
+            f'/api/v1/orders/{conf_ord.order_id}/cancel/',
+            {
+                'reason': 'Muốn hủy đơn đã xác nhận vì đặt trùng',
+                'bank_name': 'Vietcombank',
+                'bank_account_number': '1234567890',
+                'bank_account_holder': 'TRAN MINH KHOI',
+            },
+            format='json',
+        )
+        self.assertEqual(res_req.status_code, 200)
+        conf_ord.refresh_from_db()
+        self.assertEqual(conf_ord.status, Order.OrderStatus.CANCEL_REQUESTED)
+        rf_draft = Refund.objects.get(payment=conf_pay)
+        self.assertEqual(rf_draft.status, Refund.RefundStatus.DRAFT)
+
+        # Admin must NOT see DRAFT refunds in /api/v1/admin/transactions/ or /api/v1/payments/refunds/
+        self.client.force_authenticate(user=self.admin)
+        admin_tx = self.client.get('/api/v1/admin/transactions/')
+        self.assertEqual(admin_tx.status_code, 200)
+        admin_refund_ids = [r['refund_id'] for r in admin_tx.json()['data']['refunds']]
+        self.assertNotIn(rf_draft.refund_id, admin_refund_ids)
+        self.assertIn(rf_pend.refund_id, admin_refund_ids)
+
+        # Village/Admin rejects cancellation -> Order stays CONFIRMED & Refund becomes REJECTED
+        rej_res = self.client.patch(
+            f'/api/v1/orders/{conf_ord.order_id}/status/',
+            {'status': 'CONFIRMED', 'reject_note': 'Xưởng đã đóng gói xong và chuẩn bị giao hàng'},
+            format='json',
+        )
+        self.assertEqual(rej_res.status_code, 200)
+        conf_ord.refresh_from_db()
+        rf_draft.refresh_from_db()
+        self.assertEqual(conf_ord.status, Order.OrderStatus.CONFIRMED)
+        self.assertEqual(rf_draft.status, Refund.RefundStatus.REJECTED)
+        self.assertIn('đóng gói xong', rf_draft.admin_note or '')
+
+
 

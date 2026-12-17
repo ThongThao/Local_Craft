@@ -300,6 +300,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'bank_name': latest_refund.bank_name,
             'bank_account_number': latest_refund.bank_account_number,
             'bank_account_holder': latest_refund.bank_account_holder,
+            'transfer_proof_url': latest_refund.transfer_proof_url or '',
             'admin_note': latest_refund.admin_note,
             'requested_at': latest_refund.requested_at.isoformat() if latest_refund.requested_at else None,
             'processed_at': latest_refund.processed_at.isoformat() if latest_refund.processed_at else None,
@@ -501,6 +502,18 @@ class CreateOrderSerializer(serializers.Serializer):
                 ).upper()
                 if chosen_method not in SHIPPING_FEES:
                     chosen_method = Order.ShippingMethod.STANDARD
+                if chosen_method == Order.ShippingMethod.EXPRESS and village.province:
+                    import unicodedata
+                    def _norm_prov(s: str) -> str:
+                        n = unicodedata.normalize('NFD', s or '')
+                        n = ''.join(ch for ch in n if unicodedata.category(ch) != 'Mn')
+                        return n.replace('đ', 'd').replace('Đ', 'd').lower().strip()
+                    v_prov = _norm_prov(village.province).replace('thanh pho ', '').replace('tinh ', '').strip()
+                    addr_norm = _norm_prov(validated_data.get('shipping_address', ''))
+                    if v_prov and v_prov not in addr_norm:
+                        raise serializers.ValidationError(
+                            f"Giao hàng Hỏa tốc chỉ áp dụng trong cùng tỉnh/thành phố với {village.village_name} ({village.province})."
+                        )
                 v_shipping = SHIPPING_FEES[chosen_method]
                 v_total = v_subtotal + v_shipping
 

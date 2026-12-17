@@ -385,6 +385,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
         quantity: productQty,
       });
       if (res.success) {
+        window.dispatchEvent(new CustomEvent('lc:cart-updated'));
         showToast(`Đã thêm "${activeProduct.product_name}" vào giỏ hàng!`);
         setActiveProduct(null);
       } else {

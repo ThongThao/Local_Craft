@@ -85,9 +85,6 @@ def _mark_payment_succeeded(payment: Payment, provider_txn_id: str) -> dict:
         if payment.order.payment_status != Order.PaymentStatus.PAID:
             payment.order.payment_status = Order.PaymentStatus.PAID
             update_fields.append('payment_status')
-        if payment.order.status == Order.OrderStatus.PENDING:
-            payment.order.status = Order.OrderStatus.CONFIRMED
-            update_fields.append('status')
         if payment.order.expires_at is not None:
             payment.order.expires_at = None
             update_fields.append('expires_at')
@@ -102,7 +99,7 @@ def _mark_payment_succeeded(payment: Payment, provider_txn_id: str) -> dict:
                 title=f"Thanh toán thành công đơn {payment.order.order_code}",
                 message=(
                     f"Giao dịch {int(payment.amount):,}₫ qua {payment.payment_method} đã hoàn tất. "
-                    f"Đơn hàng của bạn đã được xác nhận gửi tới {payment.order.village.village_name if payment.order.village_id else 'làng nghề'}."
+                    f"Đơn hàng của bạn đang chờ {payment.order.village.village_name if payment.order.village_id else 'làng nghề'} xác nhận xử lý."
                 ),
                 target_type='ORDER',
                 target_id=payment.order_id,
@@ -126,10 +123,10 @@ def _mark_payment_succeeded(payment: Payment, provider_txn_id: str) -> dict:
             session.status == WorkshopSession.SessionStatus.CANCELLED
             or session.start_at <= now
         )
-        if booking.status in (
-            WorkshopBooking.BookingStatus.CANCELLED,
-            WorkshopBooking.BookingStatus.NO_SHOW,
-        ) or (not already_success and session_invalid):
+        if booking.status == WorkshopBooking.BookingStatus.NO_SHOW:
+            # NO_SHOW bookings are non-refundable and revenue is retained.
+            return {'refund_required': False, 'outcome': 'NO_SHOW_NO_REFUND'}
+        if booking.status == WorkshopBooking.BookingStatus.CANCELLED or (not already_success and session_invalid):
             reason = (
                 'Giao dịch VNPay hoàn tất sau khi phiên workshop đã bắt đầu hoặc bị hủy — chờ hoàn tiền.'
                 if session_invalid
@@ -325,7 +322,9 @@ class PaymentVerifyView(generics.GenericAPIView):
                         any_refund = True
 
         try:
-            NotificationService.notify_tourist_payment_success(payment)
+            for p in payments:
+                if p.status == Payment.PaymentRecordStatus.SUCCESS:
+                    NotificationService.notify_tourist_payment_success(p)
         except Exception:
             pass
 
@@ -798,7 +797,10 @@ class RefundPolicyListView(generics.GenericAPIView):
         workshop_id = request.query_params.get('workshop_id')
 
         if village_id:
-            vid = int(village_id)
+            try:
+                vid = int(village_id)
+            except (TypeError, ValueError):
+                return api_error(message="Tham số village_id không hợp lệ.", status_code=400)
             if applies_to == 'PRODUCT':
                 return api_success(data=get_product_refund_policy_summary(village_id=vid))
             if applies_to == 'WORKSHOP':

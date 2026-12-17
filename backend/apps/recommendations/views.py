@@ -6,11 +6,24 @@ from rest_framework import generics, permissions, status
 from apps.common.responses import api_success, api_error
 # pyrefly: ignore [missing-import]
 from apps.workshops.models import Workshop
-from .models import Favorite, UserPreference, UserInteraction
+from .engine import (
+    get_recommendations,
+    invalidate_user_recommendation_cache,
+)
+from .models import (
+    Favorite,
+    RecommendationFeedback,
+    UserInteraction,
+    UserPreference,
+)
 from .serializers import (
-    FavoriteSerializer,
-    UserPreferenceSerializer,
     AIRecommendationQuerySerializer,
+    FavoriteSerializer,
+    RecommendationFeedbackCreateSerializer,
+    RecommendationFeedbackSerializer,
+    UserInteractionCreateSerializer,
+    UserInteractionSerializer,
+    UserPreferenceSerializer,
 )
 
 
@@ -51,6 +64,7 @@ class FavoriteListToggleView(generics.GenericAPIView):
 
         if fav:
             fav.delete()
+            invalidate_user_recommendation_cache(request.user.user_id)
             return api_success(
                 data={'is_favorite': False},
                 message="Đã bỏ lưu khỏi danh sách yêu thích"
@@ -86,13 +100,16 @@ class FavoriteListToggleView(generics.GenericAPIView):
                     data={'is_favorite': True, 'favorite_id': fav.favorite_id},
                     message="Đã có trong danh sách yêu thích",
                 )
-            # Log interaction
-            UserInteraction.objects.create(
-                user=request.user,
-                target_type=target_type,
-                target_id=target_id,
-                action_type=UserInteraction.ActionType.FAVORITE,
-            )
+            # Log interaction (only if user allows behavior personalization)
+            pref = UserPreference.objects.filter(user=request.user).first()
+            if not pref or pref.allow_behavior_personalization:
+                UserInteraction.objects.create(
+                    user=request.user,
+                    target_type=target_type,
+                    target_id=target_id,
+                    action_type=UserInteraction.ActionType.FAVORITE,
+                )
+            invalidate_user_recommendation_cache(request.user.user_id)
             return api_success(
                 data={'is_favorite': True, 'favorite_id': fav.favorite_id},
                 message="Đã thêm vào danh sách yêu thích",
@@ -102,8 +119,8 @@ class FavoriteListToggleView(generics.GenericAPIView):
 
 class UserPreferenceView(generics.GenericAPIView):
     """
-    GET, PUT /api/v1/preferences/
-    Manage personalized craft interests & budget.
+    GET, POST, PUT /api/v1/preferences/ and /api/v1/recommendations/preferences/
+    Manage personalized craft interests, budget, and behavior-personalization privacy toggle.
     """
     permission_classes = [permissions.IsAuthenticated]
 
@@ -112,11 +129,18 @@ class UserPreferenceView(generics.GenericAPIView):
         serializer = UserPreferenceSerializer(pref)
         return api_success(data=serializer.data, message="Lấy sở thích cá nhân thành công")
 
+    def post(self, request):
+        return self._upsert_preferences(request)
+
     def put(self, request):
+        return self._upsert_preferences(request)
+
+    def _upsert_preferences(self, request):
         pref, _ = UserPreference.objects.get_or_create(user=request.user)
         serializer = UserPreferenceSerializer(pref, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        invalidate_user_recommendation_cache(request.user.user_id)
         return api_success(data=serializer.data, message="Cập nhật sở thích cá nhân thành công")
 
 
@@ -194,4 +218,185 @@ class AIRecommendationView(generics.GenericAPIView):
                 'total_matches': len(results),
             },
             message="Tìm kiếm gợi ý trải nghiệm thành công"
+        )
+
+
+def _parse_float_param(raw):
+    if raw is None or str(raw).strip() == '':
+        return None
+    try:
+        val = float(raw)
+        return val if val >= 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _parse_int_param(raw, default: int, min_val: int = 1, max_val: int = 50) -> int:
+    try:
+        v = int(raw)
+        return max(min_val, min(v, max_val))
+    except (TypeError, ValueError):
+        return default
+
+
+class HybridRecommendationView(generics.GenericAPIView):
+    """
+    GET /api/v1/recommendations/personalized/
+    GET /api/v1/recommendations/workshops/
+    GET /api/v1/recommendations/products/
+    GET /api/v1/recommendations/villages/
+    Supports both authenticated Tourists (hybrid scoring) and guests (cold-start quality ranking).
+    """
+    permission_classes = [permissions.AllowAny]
+    section = 'personalized'
+
+    def get(self, request):
+        limit = _parse_int_param(request.query_params.get('limit'), default=8, min_val=1, max_val=30)
+        page = _parse_int_param(request.query_params.get('page'), default=1, min_val=1, max_val=100)
+        location = (request.query_params.get('location') or '').strip()
+        min_budget = _parse_float_param(request.query_params.get('min_budget'))
+        max_budget = _parse_float_param(request.query_params.get('max_budget'))
+        refresh = str(request.query_params.get('refresh') or '').strip().lower() in ('1', 'true', 'yes')
+
+        data = get_recommendations(
+            request.user,
+            section=self.section,
+            limit=limit,
+            page=page,
+            location=location,
+            min_budget=min_budget,
+            max_budget=max_budget,
+            refresh=refresh,
+            log_impressions=True,
+        )
+        return api_success(data=data, message="Lấy danh sách gợi ý cá nhân hóa thành công.")
+
+
+class PersonalizedRecommendationView(HybridRecommendationView):
+    section = 'personalized'
+
+
+class WorkshopRecommendationView(HybridRecommendationView):
+    section = 'workshops'
+
+
+class ProductRecommendationView(HybridRecommendationView):
+    section = 'products'
+
+
+class VillageRecommendationView(HybridRecommendationView):
+    section = 'villages'
+
+
+class UserInteractionView(generics.GenericAPIView):
+    """
+    GET /api/v1/recommendations/interactions/ - List ONLY current user's own interactions (paginated).
+    POST /api/v1/recommendations/interactions/ - Record VIEW / SEARCH / CLICK interaction if privacy allows.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        qs = UserInteraction.objects.filter(user=request.user).order_by('-created_at')
+        action_type = (request.query_params.get('action_type') or '').strip().upper()
+        target_type = (request.query_params.get('target_type') or '').strip().upper()
+        if action_type in UserInteraction.ActionType.values:
+            qs = qs.filter(action_type=action_type)
+        if target_type in UserInteraction.TargetType.values:
+            qs = qs.filter(target_type=target_type)
+
+        page = _parse_int_param(request.query_params.get('page'), default=1, min_val=1, max_val=100)
+        limit = _parse_int_param(request.query_params.get('limit'), default=20, min_val=1, max_val=50)
+        total = qs.count()
+        start = (page - 1) * limit
+        rows = list(qs[start : start + limit])
+        return api_success(
+            data={
+                'results': UserInteractionSerializer(rows, many=True).data,
+                'pagination': {
+                    'page': page,
+                    'limit': limit,
+                    'total': total,
+                },
+            },
+            message="Lấy lịch sử tương tác thành công.",
+        )
+
+    def post(self, request):
+        serializer = UserInteractionCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        vd = serializer.validated_data
+
+        pref = UserPreference.objects.filter(user=request.user).first()
+        if pref and not pref.allow_behavior_personalization:
+            return api_success(
+                data={'recorded': False, 'reason': 'behavior_personalization_disabled'},
+                message="Cá nhân hóa theo hành vi đang tắt — không ghi nhận tương tác.",
+            )
+
+        interaction = UserInteraction.objects.create(
+            user=request.user,
+            target_type=vd['target_type'],
+            target_id=vd.get('target_id', 0),
+            action_type=vd['action_type'],
+            metadata=vd.get('metadata'),
+        )
+        invalidate_user_recommendation_cache(request.user.user_id)
+        return api_success(
+            data={
+                'recorded': True,
+                'interaction': UserInteractionSerializer(interaction).data,
+            },
+            message="Ghi nhận tương tác thành công.",
+            status_code=status.HTTP_201_CREATED,
+        )
+
+
+class RecommendationFeedbackView(generics.GenericAPIView):
+    """
+    GET /api/v1/recommendations/feedback/ - List current user's own feedback.
+    POST /api/v1/recommendations/feedback/ - Submit NOT_INTERESTED / CLICKED / HELPFUL / CONVERTED feedback.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        qs = RecommendationFeedback.objects.filter(user=request.user).order_by('-updated_at')[:100]
+        return api_success(
+            data=RecommendationFeedbackSerializer(qs, many=True).data,
+            message="Lấy danh sách phản hồi đề xuất thành công.",
+        )
+
+    def post(self, request):
+        serializer = RecommendationFeedbackCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        vd = serializer.validated_data
+
+        fb, created = RecommendationFeedback.objects.update_or_create(
+            user=request.user,
+            target_type=vd['target_type'],
+            target_id=vd['target_id'],
+            feedback_type=vd['feedback_type'],
+            defaults={'reason': vd.get('reason', '')},
+        )
+
+        # Also record CLICK interaction when user clicks a recommendation (if privacy allows)
+        if vd['feedback_type'] == RecommendationFeedback.FeedbackType.CLICKED:
+            pref = UserPreference.objects.filter(user=request.user).first()
+            if not pref or pref.allow_behavior_personalization:
+                UserInteraction.objects.create(
+                    user=request.user,
+                    target_type=vd['target_type'],
+                    target_id=vd['target_id'],
+                    action_type=UserInteraction.ActionType.CLICK,
+                    metadata={'source': 'recommendation'},
+                )
+
+        invalidate_user_recommendation_cache(request.user.user_id)
+        return api_success(
+            data=RecommendationFeedbackSerializer(fb).data,
+            message=(
+                "Đã ẩn mục này khỏi danh sách đề xuất của bạn."
+                if vd['feedback_type'] == RecommendationFeedback.FeedbackType.NOT_INTERESTED
+                else "Đã ghi nhận phản hồi đề xuất."
+            ),
+            status_code=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )

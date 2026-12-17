@@ -368,12 +368,14 @@ export const ArtisanDashboardPage: React.FC<ArtisanDashboardPageProps> = ({
               return 'Đã xác nhận';
             case 'PENDING':
               return 'Chờ xác nhận';
+            case 'CHECKED_IN':
+              return 'Đã check-in';
             case 'COMPLETED':
               return 'Hoàn thành';
             case 'CANCELLED':
               return 'Đã hủy';
             case 'NO_SHOW':
-              return 'Vắng mặt';
+              return 'Không tham gia';
             case 'EXPIRED':
               return 'Hết hạn';
             default:
