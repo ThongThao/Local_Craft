@@ -79,7 +79,7 @@ def _get_chatbot_embedder(model_name: str):
 @dataclass
 class RetrievedDoc:
     doc_id: str
-    source_type: str  # KNOWLEDGE | STORY | VILLAGE | WORKSHOP | PRODUCT
+    source_type: str  # KNOWLEDGE | STORY | VILLAGE | WORKSHOP | PRODUCT | SUPPORT
     title: str
     content: str
     url: str = ''
@@ -93,6 +93,103 @@ class RetrievedDoc:
             'url': self.url,
             'score': round(self.score, 4),
         }
+
+
+# Built-in LocalCraft platform support, onboarding, payment & refund policy knowledge
+_PLATFORM_SUPPORT_GUIDES: list[dict[str, str]] = [
+    {
+        'id': 'support:register-account',
+        'title': 'Hướng dẫn tạo tài khoản, xác thực OTP và đăng nhập LocalCraft',
+        'url': '/register',
+        'content': (
+            'Hướng dẫn tạo tài khoản và đăng ký trên LocalCraft: '
+            'Bước 1: Truy cập trang Đăng ký (/register) và chọn vai trò phù hợp: Du khách (mua sản phẩm, đặt workshop, lưu yêu thích) hoặc Làng nghề (quản lý hồ sơ làng nghề, sản phẩm và workshop). '
+            'Bước 2: Nhập họ tên, email, số điện thoại (9–15 chữ số), giới tính và mật khẩu tối thiểu 8 ký tự, sau đó đồng ý điều khoản. '
+            'Bước 3: Hệ thống gửi mã xác thực OTP gồm 6 chữ số về email của bạn; nhập mã OTP để kích hoạt tài khoản và đăng nhập ngay. '
+            'Nếu đã có tài khoản, truy cập trang Đăng nhập (/login). Nếu quên mật khẩu, chọn Quên mật khẩu (/forgot-password) để nhận mã OTP đặt lại mật khẩu mới.'
+        ),
+    },
+    {
+        'id': 'support:order-refund-policy',
+        'title': 'Chính sách hủy đơn hàng sản phẩm và hoàn tiền trên LocalCraft',
+        'url': '/profile',
+        'content': (
+            'Chính sách hủy đơn hàng và hoàn tiền đối với sản phẩm thủ công trên LocalCraft: '
+            '1) Nếu đơn hàng đang ở trạng thái Chờ xử lý (PENDING): bạn có thể hủy trực tiếp trong trang Hồ sơ > Lịch sử đơn hàng (/profile). Nếu đơn đã thanh toán VNPay, hệ thống sẽ tạo yêu cầu hoàn tiền gửi Quản trị viên xử lý. '
+            '2) Nếu đơn hàng đã được Làng nghề xác nhận (CONFIRMED): bạn gửi yêu cầu hủy đơn kèm lý do và thông tin tài khoản ngân hàng nhận hoàn tiền (tên ngân hàng, số tài khoản, tên chủ tài khoản). Làng nghề sẽ xem xét: nếu đồng ý hủy, đơn chuyển sang Đã hủy và yêu cầu hoàn tiền được chuyển tới Quản trị viên duyệt chuyển khoản kèm chứng từ; nếu làng nghề từ chối, đơn tiếp tục được xử lý bình thường. '
+            '3) Đơn hàng đã giao vận chuyển hoặc đã giao thành công không thể hủy trực tuyến; nếu gặp sự cố sản phẩm, hãy gửi yêu cầu hỗ trợ trong mục Hồ sơ > Hỗ trợ.'
+        ),
+    },
+    {
+        'id': 'support:workshop-refund-noshow',
+        'title': 'Chính sách hủy đặt chỗ Workshop, hoàn tiền và quy định Không tham gia (No-show)',
+        'url': '/workshops',
+        'content': (
+            'Chính sách hủy và hoàn tiền Workshop trải nghiệm trên LocalCraft: '
+            '1) Bạn chỉ có thể hủy đặt chỗ trước thời điểm buổi workshop bắt đầu trong mục Hồ sơ > Workshop đã đặt (/profile). '
+            '2) Mức hoàn tiền áp dụng theo chính sách hoàn tiền của từng workshop/làng nghề (mặc định: hủy trước giờ học từ 24 giờ trở lên được hoàn 100%, hủy trong vòng 24 giờ trước giờ học được hoàn 50% để hỗ trợ chi phí chuẩn bị nguyên liệu cho nghệ nhân). '
+            '3) Khi hủy lượt đặt đã thanh toán VNPay, bạn cần nhập lý do hủy và thông tin tài khoản ngân hàng (tên ngân hàng, số tài khoản, chủ tài khoản) để Quản trị viên duyệt và chuyển khoản hoàn tiền. '
+            '4) Quy định Không tham gia (NO_SHOW): nếu buổi workshop đã kết thúc mà bạn không đến check-in, lượt đặt tự động chuyển sang trạng thái Không tham gia, không được hoàn tiền và không thể gửi đánh giá.'
+        ),
+    },
+    {
+        'id': 'support:booking-workshop-checkin',
+        'title': 'Hướng dẫn đặt Workshop trải nghiệm và Check-in bằng mã QR',
+        'url': '/workshops',
+        'content': (
+            'Hướng dẫn đặt lịch Workshop và check-in tại xưởng thủ công: '
+            'Bước 1: Đăng nhập bằng tài khoản Du khách và chọn workshop yêu thích tại trang Workshop (/workshops). '
+            'Bước 2: Chọn ngày, ca học còn chỗ trống, số lượng người tham gia và điền thông tin liên hệ. '
+            'Bước 3: Hoàn tất thanh toán qua cổng VNPay trong vòng 30 phút (quá 30 phút chưa thanh toán, hệ thống tự hủy giữ chỗ để nhả ghế). '
+            'Bước 4: Sau khi thanh toán thành công, bạn nhận Vé điện tử kèm mã QR Check-in trong mục Hồ sơ > Workshop đã đặt (/profile). Vui lòng đến xưởng trước 15 phút để nghệ nhân xác nhận check-in.'
+        ),
+    },
+    {
+        'id': 'support:shopping-payment-shipping',
+        'title': 'Hướng dẫn mua sản phẩm thủ công, giỏ hàng, giao hàng và thanh toán (VNPay / COD)',
+        'url': '/cart',
+        'content': (
+            'Hướng dẫn đặt mua sản phẩm thủ công và thanh toán trên LocalCraft: '
+            'Bạn chọn phân loại sản phẩm tại trang Sản phẩm (/products), thêm vào Giỏ hàng (/cart) và tiến hành đặt hàng. '
+            'LocalCraft hỗ trợ 2 phương thức giao hàng: Giao tiêu chuẩn toàn quốc và Giao hỏa tốc (áp dụng khi địa chỉ nhận cùng tỉnh/thành phố với làng nghề). '
+            'Phương thức thanh toán gồm: Thanh toán khi nhận hàng (COD) hoặc Thanh toán trực tuyến qua VNPay (cần hoàn tất trong thời hạn giữ đơn). Nếu thanh toán VNPay thất bại hoặc chưa hoàn tất, bạn có thể thử thanh toán lại trong chi tiết đơn hàng.'
+        ),
+    },
+    {
+        'id': 'support:review-rules',
+        'title': 'Quy định viết đánh giá sản phẩm và trải nghiệm Workshop',
+        'url': '/profile',
+        'content': (
+            'Điều kiện gửi đánh giá trên LocalCraft để đảm bảo minh bạch: '
+            '1) Với sản phẩm thủ công: bạn có thể đánh giá kèm hình ảnh sau khi đơn hàng đã được giao thành công (DELIVERED hoặc COMPLETED). '
+            '2) Với Workshop trải nghiệm: bạn chỉ có thể gửi đánh giá khi đã được nghệ nhân xác nhận Đã check-in (CHECKED_IN) VÀ buổi workshop đã kết thúc (trạng thái phiên COMPLETED). '
+            '3) Khách ở trạng thái Không tham gia (NO_SHOW) hoặc đã hủy đặt chỗ sẽ không thể gửi đánh giá. Sau khi gửi, bạn có thể xem, chỉnh sửa hoặc xóa đánh giá của mình.'
+        ),
+    },
+    {
+        'id': 'support:village-partner-onboarding',
+        'title': 'Hướng dẫn đăng ký trở thành đối tác Làng nghề trên LocalCraft',
+        'url': '/village-onboarding',
+        'content': (
+            'Hướng dẫn đăng ký mở gian hàng và hồ sơ đối tác Làng nghề trên LocalCraft: '
+            'Bước 1: Truy cập trang Đăng ký (/register) và chọn vai trò Làng nghề, sau đó xác thực OTP qua email. '
+            'Bước 2: Hệ thống tự động chuyển sang trang Khởi tạo hồ sơ Làng nghề (/village-onboarding) để bạn điền tên làng nghề, địa chỉ, tọa độ bản đồ, mô tả di sản, ảnh bìa và thông tin liên hệ. '
+            'Bước 3: Sau khi gửi, hồ sơ ở trạng thái Chờ duyệt để Quản trị viên LocalCraft kiểm duyệt. Khi được phê duyệt (ACTIVE), bạn có quyền truy cập Cổng Quản lý Làng nghề để đăng bán sản phẩm, mở lịch workshop và quản lý đơn hàng.'
+        ),
+    },
+    {
+        'id': 'support:profile-preferences-contact',
+        'title': 'Hướng dẫn quản lý hồ sơ, sở thích AI cá nhân hóa và gửi yêu cầu hỗ trợ',
+        'url': '/profile',
+        'content': (
+            'Tại trang Hồ sơ cá nhân (/profile), bạn có thể: '
+            '1) Cập nhật họ tên, ảnh đại diện, số điện thoại, địa chỉ và đổi mật khẩu tài khoản. '
+            '2) Tùy chỉnh Sở thích trải nghiệm (loại hình thủ công, hoạt động yêu thích, tỉnh/thành phố, ngân sách) và bật/tắt cá nhân hóa dựa trên hành vi cho hệ thống gợi ý AI. '
+            '3) Theo dõi Lịch sử đơn hàng, Workshop đã đặt, Danh sách yêu thích và Thông báo realtime. '
+            '4) Khi cần trợ giúp về đơn hàng, hoàn tiền hoặc khiếu nại, bạn chọn mục Yêu cầu hỗ trợ ngay trong trang Hồ sơ (/profile) để gửi yêu cầu trực tiếp đến đội ngũ Quản trị viên LocalCraft.'
+        ),
+    },
+]
 
 
 @dataclass
@@ -285,6 +382,19 @@ def _collect_live_approved_documents() -> list[RetrievedDoc]:
             )
         )
 
+    # 6. Built-in LocalCraft Platform Support, Account, Payment & Refund Policies
+    for guide in _PLATFORM_SUPPORT_GUIDES:
+        docs.append(
+            RetrievedDoc(
+                doc_id=guide['id'],
+                source_type='SUPPORT',
+                title=guide['title'],
+                content=guide['content'],
+                url=guide['url'],
+                metadata={'category': 'platform_support'},
+            )
+        )
+
     return docs
 
 
@@ -394,6 +504,16 @@ def _detect_geo_filters(norm_query: str) -> tuple[set[str], set[str], bool]:
 def _detect_query_intents(norm_query: str) -> set[str]:
     """Detect explicit entity intent(s) from normalized Vietnamese query so links match what user asked."""
     intents: set[str] = set()
+    support_keywords = (
+        'tai khoan', 'dang ky', 'dang ki', 'dang nhap', 'mat khau', 'otp',
+        'hoan tien', 'hoan huy', 'huy don', 'huy dat', 'huy workshop', 'chinh sach',
+        'thanh toan', 'vnpay', 'cod', 'giao hang', 'van chuyen', 'phi ship',
+        'danh gia', 'review', 'check-in', 'checkin', 'khong tham gia', 'no-show', 'no show',
+        'ho tro', 'lien he', 'khieu nai', 'gio hang', 'doi tac', 'dang ky lang nghe',
+        'huong dan', 'lam sao', 'cach ', 'nhu the nao', 'ntn', 'the nao', 'bao mat', 'ho so',
+    )
+    if any(k in norm_query for k in support_keywords):
+        intents.add('SUPPORT')
     if any(k in norm_query for k in ('workshop', 'trai nghiem', 'hoc lam', 'lop hoc', 'dat cho', 'dat lich', 'gia ve', 'cuoi tuan', 'thuc hanh')):
         intents.add('WORKSHOP')
     if any(k in norm_query for k in ('san pham', 'mua ', 'dat mua', 'qua tang', 'gia ban', 'binh ', 'khan ', 'tuong ', 'tranh ', 'khay ', 'hop ', 'ao dai', 'lu xong')):
@@ -462,7 +582,9 @@ def retrieve_rag_context(
             if combined[idx_i] <= 0.03:
                 continue
             if intents:
-                if d.source_type in intents:
+                if 'SUPPORT' in intents and d.source_type == 'SUPPORT':
+                    adjusted[idx_i] += 0.28
+                elif d.source_type in intents:
                     adjusted[idx_i] += 0.18
                 elif 'VILLAGE' in intents and d.source_type in ('KNOWLEDGE', 'STORY'):
                     adjusted[idx_i] += 0.04
@@ -498,10 +620,10 @@ def retrieve_rag_context(
         title_key = _normalize_vi(doc.title)
         if title_key in seen_titles:
             continue
-        if doc.url and doc.url in seen_urls:
+        if doc.source_type != 'SUPPORT' and doc.url and doc.url in seen_urls:
             continue
         seen_titles.add(title_key)
-        if doc.url:
+        if doc.source_type != 'SUPPORT' and doc.url:
             seen_urls.add(doc.url)
         results.append(
             RetrievedDoc(

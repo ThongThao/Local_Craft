@@ -387,21 +387,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="navbar-actions">
           {isLoggedIn ? (
             /* Logged-in Header Controls (Synced from DB) */
-            <div
-              className="navbar-user-controls"
-              style={{
-                width: '100%',
-                height: '100%',
-                justifyContent: 'flex-start',
-                alignItems: 'center',
-                gap: 8,
-                display: 'inline-flex',
-              }}
-            >
+            <div className="navbar-user-controls">
               {/* Prominent 1-click portal button for CRAFT_VILLAGE browsing public pages */}
               {isCraftVillageRole && (
                 <button
                   type="button"
+                  className="navbar-village-portal-btn"
                   onClick={() =>
                     window.dispatchEvent(
                       new CustomEvent(
@@ -412,41 +403,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                     )
                   }
                   style={{
-                    height: 36,
-                    padding: '0 14px',
-                    borderRadius: 999,
-                    border: 'none',
                     background: isActiveCraftVillage ? '#002720' : '#984628',
-                    color: '#FCF9F3',
-                    fontSize: 12.5,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
                   }}
                 >
                   {isActiveCraftVillage ? 'Cổng Làng nghề →' : 'Hồ sơ Làng nghề →'}
                 </button>
               )}
 
-              {/* 1. Action / Search Trigger Button: 40x40 circle */}
+              {/* 1. Action / Search Trigger Button */}
               <div
                 onClick={onOpenSearch}
                 role="button"
                 tabIndex={0}
                 title="Tìm kiếm di sản & sản phẩm"
                 className="navbar-icon-button"
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 9999,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  display: 'flex',
-                  cursor: 'pointer',
-                }}
               >
                 <div
                   style={{
@@ -493,16 +463,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   tabIndex={0}
                   title={`Thông báo di sản (${unreadNotifCount} chưa đọc)`}
                   className="navbar-icon-button"
-                  style={{
-                    width: 40,
-                    height: 40,
-                    position: 'relative',
-                    borderRadius: 9999,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    display: 'inline-flex',
-                    cursor: 'pointer',
-                  }}
                 >
                   <div
                     style={{
@@ -690,20 +650,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
 
-              {/* 3. Vertical Divider Line: 9x24 */}
-              <div
-                style={{
-                  width: 9,
-                  height: 24,
-                  paddingLeft: 4,
-                  paddingRight: 4,
-                  flexDirection: 'column',
-                  justifyContent: 'flex-start',
-                  alignItems: 'flex-start',
-                  display: 'inline-flex',
-                }}
-              >
-                <div style={{ width: 1, height: 24, background: '#E6D8C5' }} />
+              {/* 3. Vertical Divider Line */}
+              <div className="navbar-vertical-divider">
+                <div className="navbar-divider-line" />
               </div>
 
               {/* 4. User Profile Pill Button (with Name from DB) */}
@@ -715,24 +664,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   tabIndex={0}
                   title="Tài khoản cá nhân"
                 >
-                  {/* User Avatar Circle: 32x32 */}
-                  <div
-                    style={{
-                      width: 32,
-                      height: 32,
-                      background: '#002720',
-                      borderRadius: 9999,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      display: 'flex',
-                      overflow: 'hidden',
-                    }}
-                  >
+                  {/* User Avatar Circle */}
+                  <div className="navbar-user-avatar-circle">
                     {avatarUrl ? (
                       <img
                         src={avatarUrl}
                         alt={displayName}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                     ) : (
                       <div
@@ -760,49 +697,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                     )}
                   </div>
 
-                  {/* Dynamic User Name from DB */}
-                  <div
-                    style={{
-                      flexDirection: 'column',
-                      justifyContent: 'flex-start',
-                      alignItems: 'center',
-                      display: 'inline-flex',
-                    }}
-                  >
-                    <div
-                      style={{
-                        textAlign: 'center',
-                        justifyContent: 'center',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        color: '#1C1C18',
-                        fontSize: 14,
-                        fontFamily: 'Manrope',
-                        fontWeight: '600',
-                        lineHeight: '20px',
-                        letterSpacing: 0.14,
-                        wordWrap: 'break-word',
-                        maxWidth: 160,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
+                  {/* Dynamic User Name from DB (hidden on mobile via CSS) */}
+                  <div className="navbar-user-name-wrap">
+                    <div className="navbar-user-name-text">
                       {displayName}
                     </div>
                   </div>
 
-                  {/* Dropdown Chevron Icon: 9 x 5.55 */}
-                  <div
-                    style={{
-                      flexDirection: 'column',
-                      justifyContent: 'flex-start',
-                      alignItems: 'center',
-                      display: 'inline-flex',
-                      transform: userDropdownOpen ? 'rotate(180deg)' : 'none',
-                      transition: 'transform 0.2s ease',
-                    }}
-                  >
+                  {/* Dropdown Chevron Icon (hidden on mobile via CSS) */}
+                  <div className={`navbar-chevron-box ${userDropdownOpen ? 'open' : ''}`}>
                     <svg
                       width="9"
                       height="5.55"
