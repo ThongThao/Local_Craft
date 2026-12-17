@@ -13,8 +13,18 @@ if not os.getenv('DJANGO_SECRET_KEY') or SECRET_KEY.startswith('localcraft-dev-i
 # Ensure strict hosts in production
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',')
+    for host in os.getenv('DJANGO_ALLOWED_HOSTS', '*').split(',')
     if host.strip()
+]
+
+# Reverse proxy / Coolify Traefik HTTPS support
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
 ]
 
 # Security enhancements

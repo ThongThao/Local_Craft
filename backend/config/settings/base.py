@@ -120,15 +120,33 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-# Database Configuration (MySQL)
+# Database Configuration (MySQL - supports Coolify Internal DATABASE_URL or individual DB_* vars)
+from urllib.parse import urlparse as _urlparse, unquote as _unquote
+
+_database_url = (os.getenv('DATABASE_URL') or os.getenv('MYSQL_URL') or '').strip()
+if _database_url:
+    _parsed_db = _urlparse(_database_url)
+    _db_name = _parsed_db.path.lstrip('/') or os.getenv('DB_NAME', 'localcraft_db')
+    _db_user = _unquote(_parsed_db.username or '') or os.getenv('DB_USER', 'localcraft_user')
+    _db_password = _unquote(_parsed_db.password or '') or os.getenv('DB_PASSWORD', '')
+    _db_host = _parsed_db.hostname or os.getenv('DB_HOST', '127.0.0.1')
+    _db_port = str(_parsed_db.port or os.getenv('DB_PORT', '3306'))
+else:
+    _db_name = os.getenv('DB_NAME', 'localcraft_db')
+    _db_user = os.getenv('DB_USER', 'localcraft_user')
+    _db_password = os.getenv('DB_PASSWORD', 'localcraft_secret_pass')
+    _db_host = os.getenv('DB_HOST', '127.0.0.1')
+    _db_port = os.getenv('DB_PORT', '3306')
+
 DATABASES = {
     'default': {
         'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.mysql'),
-        'NAME': os.getenv('DB_NAME', 'localcraft_db'),
-        'USER': os.getenv('DB_USER', 'localcraft_user'),
-        'PASSWORD': os.getenv('DB_PASSWORD', 'localcraft_secret_pass'),
-        'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-        'PORT': os.getenv('DB_PORT', '3306'),
+        'NAME': _db_name,
+        'USER': _db_user,
+        'PASSWORD': _db_password,
+        'HOST': _db_host,
+        'PORT': _db_port,
+        'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60')),
         'OPTIONS': {
             'charset': 'utf8mb4',
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
