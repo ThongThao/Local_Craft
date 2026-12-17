@@ -1,7 +1,7 @@
 # ==============================================================================
 # LocalCraft Backend - Production Dockerfile (Django + Gunicorn + CPU ML/RAG)
 # ==============================================================================
-FROM python:3.10-slim AS runtime
+FROM python:3.10-slim-bookworm AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -27,10 +27,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install CPU-only PyTorch first to avoid ~2.5GB CUDA packages on CPU VPS
+# Install CPU-only PyTorch via --extra-index-url (keeps PyPI available for transitive deps & ARM64)
 COPY requirements/ ./requirements/
-RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch \
-    && pip install --no-cache-dir -r requirements/production.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir --retries 5 --default-timeout 120 \
+        --extra-index-url https://download.pytorch.org/whl/cpu \
+        torch \
+    && pip install --no-cache-dir --retries 5 --default-timeout 120 \
+        --extra-index-url https://download.pytorch.org/whl/cpu \
+        -r requirements/production.txt
 
 # Copy backend source code
 COPY . .
