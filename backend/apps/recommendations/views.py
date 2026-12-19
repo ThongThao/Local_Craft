@@ -408,3 +408,58 @@ class RecommendationFeedbackView(generics.GenericAPIView):
             ),
             status_code=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+
+class RecommendationEvaluationView(generics.GenericAPIView):
+    """
+    GET /api/v1/recommendations/evaluation/compare/
+    Read-only Admin endpoint to run the AI Recommendation vs Popularity-Based Baseline
+    evaluation experiment (Precision@5) and return JSON metrics + per-user comparisons.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        from apps.common.permissions import IsAdmin
+        from .evaluation.popularity import PopularityWeights
+        from .evaluation.runner import run_full_experiment
+
+        if not IsAdmin().has_permission(request, self):
+            return api_error(message="Chỉ quản trị viên mới có quyền chạy đánh giá mô hình.", status_code=403)
+
+        mode = str(request.query_params.get('mode', 'both')).strip().lower()
+        if mode not in ('real', 'synthetic', 'both'):
+            return api_error(message="mode phải là 'real', 'synthetic' hoặc 'both'.", status_code=400)
+
+        item_type = str(request.query_params.get('item_type', 'both')).strip()
+        if item_type.upper() not in ('PRODUCT', 'WORKSHOP') and item_type.lower() != 'both':
+            return api_error(message="item_type phải là 'PRODUCT', 'WORKSHOP' hoặc 'both'.", status_code=400)
+
+        try:
+            seed = int(request.query_params.get('seed', 42))
+            num_users = max(5, min(60, int(request.query_params.get('num_users', 24))))
+            k = max(1, min(20, int(request.query_params.get('k', 5))))
+            holdout_ratio = max(0.1, min(0.5, float(request.query_params.get('holdout_ratio', 0.25))))
+            use_semantic = str(request.query_params.get('use_semantic', 'true')).lower() != 'false'
+            weights = PopularityWeights(
+                purchase_or_booking=float(request.query_params.get('w_purchase', 0.40)),
+                favorite=float(request.query_params.get('w_favorite', 0.25)),
+                review_count=float(request.query_params.get('w_review', 0.15)),
+                average_rating=float(request.query_params.get('w_rating', 0.20)),
+            )
+        except (TypeError, ValueError) as exc:
+            return api_error(message=f"Tham số đánh giá không hợp lệ: {exc}", status_code=400)
+
+        report = run_full_experiment(
+            mode=mode,
+            item_type=item_type,
+            seed=seed,
+            num_users=num_users,
+            k=k,
+            holdout_ratio=holdout_ratio,
+            weights=weights,
+            use_semantic=use_semantic,
+        )
+        return api_success(
+            data=report,
+            message="Chạy thực nghiệm so sánh AI Recommendation vs Popularity-Based thành công.",
+        )

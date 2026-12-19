@@ -1,0 +1,3933 @@
+{
+  "generated_at": "2026-12-19T11:39:51.987343+00:00",
+  "algorithm_version": "hybrid-ml-v3",
+  "config": {
+    "mode": "both",
+    "item_type": "both",
+    "k": 5,
+    "holdout_ratio": 0.25,
+    "seed": 42,
+    "num_synthetic_users": 24,
+    "popularity_weights": {
+      "purchase_or_booking": 0.4,
+      "favorite": 0.25,
+      "review_count": 0.15,
+      "average_rating": 0.2
+    },
+    "use_semantic": true
+  },
+  "results": {
+    "real": {
+      "PRODUCT": {
+        "mode": "real",
+        "is_synthetic": false,
+        "item_type": "PRODUCT",
+        "algorithm_version": "hybrid-ml-v3",
+        "dataset_stats": {
+          "eligible_catalog_items": 33,
+          "users_with_any_interaction": 8,
+          "evaluated_users_min_2_items": 8,
+          "total_held_out_pairs": 9,
+          "holdout_ratio": 0.25,
+          "semantic_active": true,
+          "cf_components": 4
+        },
+        "popularity_baseline_meta": {
+          "item_type": "PRODUCT",
+          "eligible_count": 31,
+          "available_signals": [
+            "purchase_or_booking",
+            "favorite",
+            "review_count",
+            "average_rating"
+          ],
+          "effective_weights": {
+            "purchase_or_booking": 0.4,
+            "favorite": 0.25,
+            "review_count": 0.15,
+            "average_rating": 0.2
+          }
+        },
+        "summary": {
+          "mode": "real",
+          "item_type": "PRODUCT",
+          "k": 5,
+          "evaluated_users": 8,
+          "users_with_at_least_k_candidates": 8,
+          "candidate_coverage_rate": 100.0,
+          "avg_eligible_candidates": 31.25,
+          "avg_ai_precision_at_k": 0.1,
+          "avg_popularity_precision_at_k": 0.125,
+          "absolute_difference": -0.025,
+          "relative_improvement_pct": -20.0,
+          "ai_wins": 2,
+          "popularity_wins": 3,
+          "ties": 3,
+          "ai_catalog_coverage_pct": 57.58,
+          "popularity_catalog_coverage_pct": 21.21
+        },
+        "per_user_results": [
+          {
+            "user_id": 3,
+            "user_label": "thaotran4321@gmail.com",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 28,
+            "relevant_item_ids": [
+              6,
+              31
+            ],
+            "ai_top_k_ids": [
+              11,
+              10,
+              14,
+              15,
+              30
+            ],
+            "ai_top_k_names": [
+              "Bộ Ấm Trà Men Rạn Cổ Truyền",
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Khăn Lụa Tơ Tằm Vạn Phúc Họa Tiết Sen",
+              "Áo Dài Lụa Tơ Tằm Thêu Tay Cao Cấp",
+              "Lư Xông Trầm Đồng Đúc Thủ Công Huế"
+            ],
+            "popularity_top_k_ids": [
+              25,
+              32,
+              31,
+              33,
+              26
+            ],
+            "popularity_top_k_names": [
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Chuông Đồng Phong Thủy Phường Đúc",
+              "Bộ 4 Tranh Tứ Quý Đông Hồ Khung Gỗ Sồi",
+              "Khay Trà Gỗ Hương Chạm Hoa Sen Hội An"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              31
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Mây tre đan",
+                "Đúc đồng",
+                "Điêu khắc gỗ",
+                "Đá mỹ nghệ",
+                "Gốm sứ & Men cổ",
+                "Lụa & Dệt thủ công"
+              ],
+              "provinces": [
+                "Đà Nẵng",
+                "Hồ Chí Minh",
+                "Hà Nội",
+                "Huế"
+              ],
+              "min_budget": 500000.0,
+              "max_budget": 1000000.0,
+              "train_items": 5,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 10,
+            "user_label": "eval.gom1@localcraft.vn",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 32,
+            "relevant_item_ids": [
+              32
+            ],
+            "ai_top_k_ids": [
+              10,
+              11,
+              8,
+              7,
+              13
+            ],
+            "ai_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà"
+            ],
+            "popularity_top_k_ids": [
+              25,
+              8,
+              32,
+              7,
+              31
+            ],
+            "popularity_top_k_names": [
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Chuông Đồng Phong Thủy Phường Đúc"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              32
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ & Men cổ"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Hải Dương"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 900000.0,
+              "train_items": 1,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 11,
+            "user_label": "eval.gom2@localcraft.vn",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 32,
+            "relevant_item_ids": [
+              33
+            ],
+            "ai_top_k_ids": [
+              13,
+              10,
+              11,
+              7,
+              8
+            ],
+            "ai_top_k_names": [
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà",
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản"
+            ],
+            "popularity_top_k_ids": [
+              25,
+              8,
+              7,
+              31,
+              33
+            ],
+            "popularity_top_k_names": [
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Chuông Đồng Phong Thủy Phường Đúc",
+              "Bộ 4 Tranh Tứ Quý Đông Hồ Khung Gỗ Sồi"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              33
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ & Men cổ"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Quảng Nam"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 1500000.0,
+              "train_items": 1,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 12,
+            "user_label": "eval.gom3@localcraft.vn",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 32,
+            "relevant_item_ids": [
+              32
+            ],
+            "ai_top_k_ids": [
+              32,
+              10,
+              11,
+              8,
+              7
+            ],
+            "ai_top_k_names": [
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng"
+            ],
+            "popularity_top_k_ids": [
+              25,
+              8,
+              32,
+              7,
+              31
+            ],
+            "popularity_top_k_names": [
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Chuông Đồng Phong Thủy Phường Đúc"
+            ],
+            "ai_relevant_hits": [
+              32
+            ],
+            "popularity_relevant_hits": [
+              32
+            ],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ & Men cổ",
+                "Tranh dân gian"
+              ],
+              "provinces": [
+                "Miền Bắc"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 1200000.0,
+              "train_items": 1,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 15,
+            "user_label": "eval.hue1@localcraft.vn",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 32,
+            "relevant_item_ids": [
+              30
+            ],
+            "ai_top_k_ids": [
+              30,
+              19,
+              18,
+              4,
+              6
+            ],
+            "ai_top_k_names": [
+              "Lư Xông Trầm Đồng Đúc Thủ Công Huế",
+              "Bộ Hương Trầm Ngũ Sắc Quà Tặng Cố Đô",
+              "Hộp Nụ Trầm Hương Tự Nhiên Thủy Xuân",
+              "Hộp Hương Trầm Thủy Xuân Cung Đình",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "popularity_top_k_ids": [
+              25,
+              8,
+              32,
+              7,
+              33
+            ],
+            "popularity_top_k_names": [
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Bộ 4 Tranh Tứ Quý Đông Hồ Khung Gỗ Sồi"
+            ],
+            "ai_relevant_hits": [
+              30
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Mây tre & Trầm hương",
+                "Đúc đồng truyền thống"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 900000.0,
+              "train_items": 1,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 16,
+            "user_label": "eval.hue2@localcraft.vn",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 32,
+            "relevant_item_ids": [
+              30
+            ],
+            "ai_top_k_ids": [
+              21,
+              20,
+              19,
+              18,
+              4
+            ],
+            "ai_top_k_names": [
+              "Giỏ Mây Tre Đan Thủ Công Eco",
+              "Chiếu Cói Hoa Văn Thủ Công Định Yên",
+              "Bộ Hương Trầm Ngũ Sắc Quà Tặng Cố Đô",
+              "Hộp Nụ Trầm Hương Tự Nhiên Thủy Xuân",
+              "Hộp Hương Trầm Thủy Xuân Cung Đình"
+            ],
+            "popularity_top_k_ids": [
+              25,
+              8,
+              32,
+              7,
+              33
+            ],
+            "popularity_top_k_names": [
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Bộ 4 Tranh Tứ Quý Đông Hồ Khung Gỗ Sồi"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Mây tre & Trầm hương"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế",
+                "Đồng Tháp"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 600000.0,
+              "train_items": 1,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 17,
+            "user_label": "eval.central1@localcraft.vn",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 31,
+            "relevant_item_ids": [
+              25
+            ],
+            "ai_top_k_ids": [
+              25,
+              29,
+              28,
+              13,
+              32
+            ],
+            "ai_top_k_names": [
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Đĩa Đá Cẩm Thạch Khắc Hoa Văn Chăm",
+              "Bộ Ấm Chén Đá Ngọc Mỹ Nghệ Đà Nẵng",
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)"
+            ],
+            "popularity_top_k_ids": [
+              25,
+              8,
+              32,
+              7,
+              31
+            ],
+            "popularity_top_k_names": [
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Chuông Đồng Phong Thủy Phường Đúc"
+            ],
+            "ai_relevant_hits": [
+              25
+            ],
+            "popularity_relevant_hits": [
+              25
+            ],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Điêu khắc gỗ mỹ nghệ",
+                "Đá mỹ nghệ"
+              ],
+              "provinces": [
+                "Quảng Nam",
+                "Đà Nẵng"
+              ],
+              "min_budget": 300000.0,
+              "max_budget": 1600000.0,
+              "train_items": 2,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 18,
+            "user_label": "eval.central2@localcraft.vn",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 31,
+            "relevant_item_ids": [
+              26
+            ],
+            "ai_top_k_ids": [
+              26,
+              29,
+              13,
+              28,
+              10
+            ],
+            "ai_top_k_names": [
+              "Khay Trà Gỗ Hương Chạm Hoa Sen Hội An",
+              "Đĩa Đá Cẩm Thạch Khắc Hoa Văn Chăm",
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà",
+              "Bộ Ấm Chén Đá Ngọc Mỹ Nghệ Đà Nẵng",
+              "Bình Hoa Gốm Men Ngọc Bát Tràng"
+            ],
+            "popularity_top_k_ids": [
+              8,
+              32,
+              7,
+              31,
+              33
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Chuông Đồng Phong Thủy Phường Đúc",
+              "Bộ 4 Tranh Tứ Quý Đông Hồ Khung Gỗ Sồi"
+            ],
+            "ai_relevant_hits": [
+              26
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Đá mỹ nghệ",
+                "Gốm sứ & Men cổ"
+              ],
+              "provinces": [
+                "Đà Nẵng",
+                "Quảng Nam"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 1000000.0,
+              "train_items": 2,
+              "held_out_items": 1
+            }
+          }
+        ]
+      },
+      "WORKSHOP": {
+        "mode": "real",
+        "is_synthetic": false,
+        "item_type": "WORKSHOP",
+        "algorithm_version": "hybrid-ml-v3",
+        "dataset_stats": {
+          "eligible_catalog_items": 17,
+          "users_with_any_interaction": 8,
+          "evaluated_users_min_2_items": 3,
+          "total_held_out_pairs": 3,
+          "holdout_ratio": 0.25,
+          "semantic_active": true,
+          "cf_components": 4
+        },
+        "popularity_baseline_meta": {
+          "item_type": "WORKSHOP",
+          "eligible_count": 16,
+          "available_signals": [
+            "purchase_or_booking",
+            "favorite",
+            "review_count",
+            "average_rating"
+          ],
+          "effective_weights": {
+            "purchase_or_booking": 0.4,
+            "favorite": 0.25,
+            "review_count": 0.15,
+            "average_rating": 0.2
+          }
+        },
+        "summary": {
+          "mode": "real",
+          "item_type": "WORKSHOP",
+          "k": 5,
+          "evaluated_users": 3,
+          "users_with_at_least_k_candidates": 3,
+          "candidate_coverage_rate": 100.0,
+          "avg_eligible_candidates": 15.0,
+          "avg_ai_precision_at_k": 0.2,
+          "avg_popularity_precision_at_k": 0.0,
+          "absolute_difference": 0.2,
+          "relative_improvement_pct": null,
+          "ai_wins": 3,
+          "popularity_wins": 0,
+          "ties": 0,
+          "ai_catalog_coverage_pct": 52.94,
+          "popularity_catalog_coverage_pct": 41.18
+        },
+        "per_user_results": [
+          {
+            "user_id": 3,
+            "user_label": "thaotran4321@gmail.com",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 13,
+            "relevant_item_ids": [
+              9
+            ],
+            "ai_top_k_ids": [
+              16,
+              11,
+              6,
+              1,
+              9
+            ],
+            "ai_top_k_names": [
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc",
+              "Workshop Se Hương Trầm Cố Đô Thủy Xuân",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Workshop Dệt Lụa & Nhuộm Màu Tự Nhiên Vạn Phúc"
+            ],
+            "popularity_top_k_ids": [
+              17,
+              16,
+              1,
+              6,
+              7
+            ],
+            "popularity_top_k_names": [
+              "Workshop In Tranh Dân Gian Đông Hồ Trên Giấy Điệp",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu"
+            ],
+            "ai_relevant_hits": [
+              9
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Mây tre đan",
+                "Đúc đồng",
+                "Điêu khắc gỗ",
+                "Đá mỹ nghệ",
+                "Gốm sứ & Men cổ",
+                "Lụa & Dệt thủ công"
+              ],
+              "provinces": [
+                "Đà Nẵng",
+                "Hồ Chí Minh",
+                "Hà Nội",
+                "Huế"
+              ],
+              "min_budget": 500000.0,
+              "max_budget": 1000000.0,
+              "train_items": 4,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 17,
+            "user_label": "eval.central1@localcraft.vn",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 16,
+            "relevant_item_ids": [
+              14
+            ],
+            "ai_top_k_ids": [
+              14,
+              8,
+              7,
+              2,
+              16
+            ],
+            "ai_top_k_names": [
+              "Workshop Chạm Khắc Gỗ Thủ Công Kim Bồng",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu",
+              "Se hương trầm hoàng cung và phối hương thảo mộc",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc"
+            ],
+            "popularity_top_k_ids": [
+              2,
+              17,
+              16,
+              5,
+              1
+            ],
+            "popularity_top_k_names": [
+              "Se hương trầm hoàng cung và phối hương thảo mộc",
+              "Workshop In Tranh Dân Gian Đông Hồ Trên Giấy Điệp",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc",
+              "Trải nghiệm nhuộm chân hương ngũ sắc & tạo dáng quạt hoa",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "ai_relevant_hits": [
+              14
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Điêu khắc gỗ mỹ nghệ",
+                "Đá mỹ nghệ"
+              ],
+              "provinces": [
+                "Quảng Nam",
+                "Đà Nẵng"
+              ],
+              "min_budget": 300000.0,
+              "max_budget": 1600000.0,
+              "train_items": 1,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 18,
+            "user_label": "eval.central2@localcraft.vn",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 16,
+            "relevant_item_ids": [
+              14
+            ],
+            "ai_top_k_ids": [
+              8,
+              7,
+              14,
+              6,
+              1
+            ],
+            "ai_top_k_names": [
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu",
+              "Workshop Chạm Khắc Gỗ Thủ Công Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "popularity_top_k_ids": [
+              2,
+              17,
+              16,
+              5,
+              1
+            ],
+            "popularity_top_k_names": [
+              "Se hương trầm hoàng cung và phối hương thảo mộc",
+              "Workshop In Tranh Dân Gian Đông Hồ Trên Giấy Điệp",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc",
+              "Trải nghiệm nhuộm chân hương ngũ sắc & tạo dáng quạt hoa",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "ai_relevant_hits": [
+              14
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": false,
+            "user_profile_summary": {
+              "categories": [
+                "Đá mỹ nghệ",
+                "Gốm sứ & Men cổ"
+              ],
+              "provinces": [
+                "Đà Nẵng",
+                "Quảng Nam"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 1000000.0,
+              "train_items": 1,
+              "held_out_items": 1
+            }
+          }
+        ]
+      }
+    },
+    "synthetic": {
+      "PRODUCT": {
+        "mode": "synthetic",
+        "is_synthetic": true,
+        "item_type": "PRODUCT",
+        "algorithm_version": "hybrid-ml-v3",
+        "seed": 42,
+        "dataset_stats": {
+          "eligible_catalog_items": 47,
+          "real_items_reused": 33,
+          "synthetic_items_added": 14,
+          "evaluated_users": 24,
+          "total_held_out_pairs": 38,
+          "holdout_ratio": 0.25,
+          "semantic_active": true,
+          "cf_components": 8
+        },
+        "provenance": {
+          "data_source": "synthetic_localcraft_eval_v1",
+          "seed": 42,
+          "real_villages_reused": 12,
+          "real_products_reused": 33,
+          "synthetic_products_added": 14,
+          "total_products": 47,
+          "real_workshops_reused": 17,
+          "synthetic_workshops_added": 12,
+          "total_workshops": 29,
+          "synthetic_users_generated": 24,
+          "synthetic_interactions_generated": 875,
+          "assumptions": [
+            "Reuses 12 authentic real CraftVillages plus real approved products and bookable workshops from MySQL (read-only).",
+            "Excludes placeholder test villages (name < 5 chars or repeated gibberish).",
+            "Generates 24 diverse tourist profiles with realistic Vietnamese craft categories, regions, and VND budgets.",
+            "Item popularity follows a skewed Zipf-like prior boosted for iconic villages (Bát Tràng, Vạn Phúc, Thủy Xuân).",
+            "All generated users and interactions are strictly in-memory and labeled is_synthetic=True; production MySQL is untouched."
+          ]
+        },
+        "validation_report": {
+          "all_passed": true,
+          "checks": {
+            "1_schema_validation": {
+              "passed": true,
+              "error_count": 0
+            },
+            "2_relationship_validation": {
+              "passed": true,
+              "error_count": 0
+            },
+            "3_business_rule_validation": {
+              "passed": true,
+              "error_count": 0
+            },
+            "4_geographical_validation": {
+              "passed": true,
+              "error_count": 0
+            },
+            "5_duplicate_detection": {
+              "passed": true,
+              "error_count": 0
+            },
+            "6_statistical_validation": {
+              "passed": true,
+              "product_price_vnd": {
+                "min": 180000.0,
+                "median": 620000.0,
+                "max": 2850000.0
+              },
+              "workshop_price_vnd": {
+                "min": 150000.0,
+                "median": 380000.0,
+                "max": 560000.0
+              },
+              "item_interaction_std": 5.74,
+              "user_activity_std": 10.23
+            },
+            "7_recommendation_validation": {
+              "passed": true,
+              "users_ready_for_product_eval": 24,
+              "users_ready_for_workshop_eval": 24,
+              "total_users": 24
+            }
+          },
+          "issues": []
+        },
+        "popularity_baseline_meta": {
+          "item_type": "PRODUCT",
+          "eligible_count": 41,
+          "available_signals": [
+            "purchase_or_booking",
+            "favorite",
+            "review_count",
+            "average_rating"
+          ],
+          "effective_weights": {
+            "purchase_or_booking": 0.4,
+            "favorite": 0.25,
+            "review_count": 0.15,
+            "average_rating": 0.2
+          }
+        },
+        "summary": {
+          "mode": "synthetic",
+          "item_type": "PRODUCT",
+          "k": 5,
+          "evaluated_users": 24,
+          "users_with_at_least_k_candidates": 24,
+          "candidate_coverage_rate": 100.0,
+          "avg_eligible_candidates": 42.67,
+          "avg_ai_precision_at_k": 0.1083,
+          "avg_popularity_precision_at_k": 0.05,
+          "absolute_difference": 0.0583,
+          "relative_improvement_pct": 116.67,
+          "ai_wins": 10,
+          "popularity_wins": 6,
+          "ties": 8,
+          "ai_catalog_coverage_pct": 91.49,
+          "popularity_catalog_coverage_pct": 19.15
+        },
+        "per_user_results": [
+          {
+            "user_id": 90001,
+            "user_label": "SYN-U01 (Gốm Hà Nội - Tiết kiệm)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 41,
+            "relevant_item_ids": [
+              1,
+              32
+            ],
+            "ai_top_k_ids": [
+              1041,
+              11,
+              8,
+              13,
+              1043
+            ],
+            "ai_top_k_names": [
+              "Đĩa Trang Trí Gốm Hoa Lam Chu Đậu Họa Tiết Cúc Đại Đóa",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền",
+              "Bình Hoa Gốm Men Tro Củi Độc Bản",
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng"
+            ],
+            "popularity_top_k_ids": [
+              1043,
+              32,
+              6,
+              9,
+              2
+            ],
+            "popularity_top_k_names": [
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu",
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              32
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Hải Dương"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 600000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90002,
+            "user_label": "SYN-U02 (Gốm sưu tầm - Cao cấp)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 41,
+            "relevant_item_ids": [
+              1034,
+              1037
+            ],
+            "ai_top_k_ids": [
+              10,
+              1033,
+              12,
+              11,
+              1034
+            ],
+            "ai_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Bình Hút Lộc Hoa Lam Chu Đậu",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền",
+              "Bình Hút Lộc Men Rạn Cổ Bát Tràng Đắp Nổi"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "ai_relevant_hits": [
+              1034
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Hải Dương",
+                "Quảng Nam"
+              ],
+              "min_budget": 400000.0,
+              "max_budget": 2000000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90003,
+            "user_label": "SYN-U03 (Hương trầm & Đúc đồng Huế)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 42,
+            "relevant_item_ids": [
+              4,
+              1035
+            ],
+            "ai_top_k_ids": [
+              19,
+              1035,
+              4,
+              5,
+              1045
+            ],
+            "ai_top_k_names": [
+              "Bộ Hương Trầm Ngũ Sắc Quà Tặng Cố Đô",
+              "Hộp Hương Trầm Tự Nhiên Thủy Xuân Huế (100 Nén)",
+              "Hộp Hương Trầm Thủy Xuân Cung Đình",
+              "Hộp đốt hương trầm khảm bạc hoa văn truyền thống",
+              "Lư Xông Trầm Đồng Đúc Thủ Công Phường Đúc Huế"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              19
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Bộ Hương Trầm Ngũ Sắc Quà Tặng Cố Đô"
+            ],
+            "ai_relevant_hits": [
+              1035,
+              4
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.4,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Hương trầm",
+                "Đúc đồng"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 850000.0,
+              "activity_tier": "high",
+              "train_items": 5,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90004,
+            "user_label": "SYN-U04 (Lụa tơ tằm Bắc-Nam)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 41,
+            "relevant_item_ids": [
+              16,
+              1037
+            ],
+            "ai_top_k_ids": [
+              1037,
+              16,
+              1046,
+              1033,
+              7
+            ],
+            "ai_top_k_names": [
+              "Khăn Choàng Lụa Tơ Tằm Vạn Phúc Dệt Vân Hoa Chìm",
+              "Khăn Choàng Lãnh Mỹ A Nhuộm Mặc Nưa",
+              "Khăn Lụa Lãnh Mỹ A Tân Châu Nhuộm Trái Mặc Nưa",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "ai_relevant_hits": [
+              1037,
+              16
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.4,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "An Giang"
+              ],
+              "min_budget": 300000.0,
+              "max_budget": 1500000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90005,
+            "user_label": "SYN-U05 (Hội An Gốm & Mộc)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 41,
+            "relevant_item_ids": [
+              1039,
+              1044
+            ],
+            "ai_top_k_ids": [
+              1043,
+              1044,
+              11,
+              25,
+              7
+            ],
+            "ai_top_k_names": [
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Hộp Đựng Trà Gỗ Mít Chạm Hoa Văn Kim Bồng Hội An",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền",
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng"
+            ],
+            "popularity_top_k_ids": [
+              1043,
+              32,
+              6,
+              9,
+              2
+            ],
+            "popularity_top_k_names": [
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu",
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây"
+            ],
+            "ai_relevant_hits": [
+              1044
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Điêu khắc gỗ"
+              ],
+              "provinces": [
+                "Quảng Nam",
+                "Đà Nẵng"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 750000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90006,
+            "user_label": "SYN-U06 (Đá mỹ nghệ Miền Trung)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 43,
+            "relevant_item_ids": [
+              26
+            ],
+            "ai_top_k_ids": [
+              29,
+              27,
+              26,
+              1043,
+              13
+            ],
+            "ai_top_k_names": [
+              "Đĩa Đá Cẩm Thạch Khắc Hoa Văn Chăm",
+              "Tượng Đá Cẩm Thạch Non Nước Để Bàn",
+              "Khay Trà Gỗ Hương Chạm Hoa Sen Hội An",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "ai_relevant_hits": [
+              26
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Đá mỹ nghệ",
+                "Điêu khắc gỗ"
+              ],
+              "provinces": [
+                "Đà Nẵng",
+                "Quảng Nam"
+              ],
+              "min_budget": 300000.0,
+              "max_budget": 1200000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90007,
+            "user_label": "SYN-U07 (Tranh Đông Hồ & Văn hóa Bắc Bộ)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 41,
+            "relevant_item_ids": [
+              9,
+              1041
+            ],
+            "ai_top_k_ids": [
+              1033,
+              11,
+              13,
+              1034,
+              7
+            ],
+            "ai_top_k_names": [
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền",
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà",
+              "Bình Hút Lộc Men Rạn Cổ Bát Tràng Đắp Nổi",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng"
+            ],
+            "popularity_top_k_ids": [
+              1033,
+              6,
+              9,
+              19,
+              13
+            ],
+            "popularity_top_k_names": [
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu",
+              "Bộ Hương Trầm Ngũ Sắc Quà Tặng Cố Đô",
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              9
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Tranh dân gian",
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Bắc Ninh",
+                "Hà Nội"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 650000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90008,
+            "user_label": "SYN-U08 (Sơn mài Bình Dương)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 43,
+            "relevant_item_ids": [
+              3,
+              22
+            ],
+            "ai_top_k_ids": [
+              23,
+              3,
+              22,
+              1040,
+              9
+            ],
+            "ai_top_k_names": [
+              "Hộp Đựng Trang Sức Sơn Mài Khảm Xà Cừ",
+              "Khay Trà Sơn Mài Khảm Trai Chu Đậu",
+              "Tranh Sơn Mài Khảm Trứng Phong Cảnh Làng Quê",
+              "Khay Trà Sơn Mài Khảm Trai Tương Bình Hiệp",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "ai_relevant_hits": [
+              3,
+              22
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.4,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Sơn mài"
+              ],
+              "provinces": [
+                "Bình Dương",
+                "Miền Nam"
+              ],
+              "min_budget": 350000.0,
+              "max_budget": 1400000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90009,
+            "user_label": "SYN-U09 (Mây tre & Chiếu cói Miền Tây)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 43,
+            "relevant_item_ids": [
+              4,
+              15
+            ],
+            "ai_top_k_ids": [
+              21,
+              1039,
+              18,
+              1037,
+              2
+            ],
+            "ai_top_k_names": [
+              "Giỏ Mây Tre Đan Thủ Công Eco",
+              "Chiếu Lác Hoa Văn Cổ Truyền Làng Định Yên (1m6x2m)",
+              "Hộp Nụ Trầm Hương Tự Nhiên Thủy Xuân",
+              "Khăn Choàng Lụa Tơ Tằm Vạn Phúc Dệt Vân Hoa Chìm",
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              9
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Mây tre",
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Đồng Tháp",
+                "An Giang"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 650000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90010,
+            "user_label": "SYN-U10 (Du khách Huế ngân sách 200k-500k)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 43,
+            "relevant_item_ids": [
+              1033
+            ],
+            "ai_top_k_ids": [
+              1036,
+              18,
+              6,
+              1035,
+              13
+            ],
+            "ai_top_k_names": [
+              "Nụ Trầm Hương Nguyên Chất Kèm Thác Khói Gốm Huế",
+              "Hộp Nụ Trầm Hương Tự Nhiên Thủy Xuân",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Hộp Hương Trầm Tự Nhiên Thủy Xuân Huế (100 Nén)",
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1033,
+              32,
+              6,
+              9
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              1033
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Hương trầm",
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế",
+                "Quảng Nam"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 500000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90011,
+            "user_label": "SYN-U11 (Người yêu mộc & sơn mài)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 44,
+            "relevant_item_ids": [
+              26
+            ],
+            "ai_top_k_ids": [
+              23,
+              3,
+              1040,
+              25,
+              1044
+            ],
+            "ai_top_k_names": [
+              "Hộp Đựng Trang Sức Sơn Mài Khảm Xà Cừ",
+              "Khay Trà Sơn Mài Khảm Trai Chu Đậu",
+              "Khay Trà Sơn Mài Khảm Trai Tương Bình Hiệp",
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Hộp Đựng Trà Gỗ Mít Chạm Hoa Văn Kim Bồng Hội An"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Điêu khắc gỗ",
+                "Sơn mài"
+              ],
+              "provinces": [
+                "Quảng Nam",
+                "Bình Dương"
+              ],
+              "min_budget": 350000.0,
+              "max_budget": 1200000.0,
+              "activity_tier": "medium",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90012,
+            "user_label": "SYN-U12 (Sinh viên du lịch Bắc Bộ - Giá rẻ)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 44,
+            "relevant_item_ids": [
+              17
+            ],
+            "ai_top_k_ids": [
+              1042,
+              1037,
+              15,
+              2,
+              14
+            ],
+            "ai_top_k_names": [
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột Giấy Điệp Khung Gỗ",
+              "Khăn Choàng Lụa Tơ Tằm Vạn Phúc Dệt Vân Hoa Chìm",
+              "Áo Dài Lụa Tơ Tằm Thêu Tay Cao Cấp",
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây",
+              "Khăn Lụa Tơ Tằm Vạn Phúc Họa Tiết Sen"
+            ],
+            "popularity_top_k_ids": [
+              1043,
+              1033,
+              6,
+              19,
+              2
+            ],
+            "popularity_top_k_names": [
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Bộ Hương Trầm Ngũ Sắc Quà Tặng Cố Đô",
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Tranh dân gian",
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Bắc Ninh"
+              ],
+              "min_budget": 100000.0,
+              "max_budget": 450000.0,
+              "activity_tier": "low",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90013,
+            "user_label": "SYN-U13 (Khách tìm quà tặng cao cấp)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 42,
+            "relevant_item_ids": [
+              11,
+              24
+            ],
+            "ai_top_k_ids": [
+              22,
+              24,
+              14,
+              1040,
+              2
+            ],
+            "ai_top_k_names": [
+              "Tranh Sơn Mài Khảm Trứng Phong Cảnh Làng Quê",
+              "Khay Trà Sơn Mài Mài Nước Cổ Điển",
+              "Khăn Lụa Tơ Tằm Vạn Phúc Họa Tiết Sen",
+              "Khay Trà Sơn Mài Khảm Trai Tương Bình Hiệp",
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "ai_relevant_hits": [
+              24
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Đúc đồng",
+                "Sơn mài",
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế",
+                "Bình Dương",
+                "An Giang"
+              ],
+              "min_budget": 500000.0,
+              "max_budget": 2500000.0,
+              "activity_tier": "high",
+              "train_items": 5,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90014,
+            "user_label": "SYN-U14 (Gia đình trải nghiệm cuối tuần Hà Nội)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 41,
+            "relevant_item_ids": [
+              9,
+              1034
+            ],
+            "ai_top_k_ids": [
+              10,
+              2,
+              7,
+              13,
+              11
+            ],
+            "ai_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              32,
+              6,
+              9,
+              2
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu",
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              9
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Lụa dệt",
+                "Tranh dân gian"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Bắc Ninh"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 650000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90015,
+            "user_label": "SYN-U15 (Khám phá Di sản Miền Trung)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 43,
+            "relevant_item_ids": [
+              27
+            ],
+            "ai_top_k_ids": [
+              28,
+              27,
+              6,
+              19,
+              1036
+            ],
+            "ai_top_k_names": [
+              "Bộ Ấm Chén Đá Ngọc Mỹ Nghệ Đà Nẵng",
+              "Tượng Đá Cẩm Thạch Non Nước Để Bàn",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Bộ Hương Trầm Ngũ Sắc Quà Tặng Cố Đô",
+              "Nụ Trầm Hương Nguyên Chất Kèm Thác Khói Gốm Huế"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "ai_relevant_hits": [
+              27
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Hương trầm",
+                "Đúc đồng",
+                "Đá mỹ nghệ"
+              ],
+              "provinces": [
+                "Miền Trung"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 950000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90016,
+            "user_label": "SYN-U16 (Khám phá Miền Nam & Tây Nam Bộ)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 44,
+            "relevant_item_ids": [
+              17
+            ],
+            "ai_top_k_ids": [
+              23,
+              20,
+              24,
+              1040,
+              22
+            ],
+            "ai_top_k_names": [
+              "Hộp Đựng Trang Sức Sơn Mài Khảm Xà Cừ",
+              "Chiếu Cói Hoa Văn Thủ Công Định Yên",
+              "Khay Trà Sơn Mài Mài Nước Cổ Điển",
+              "Khay Trà Sơn Mài Khảm Trai Tương Bình Hiệp",
+              "Tranh Sơn Mài Khảm Trứng Phong Cảnh Làng Quê"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Mây tre",
+                "Sơn mài",
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Miền Nam"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 1200000.0,
+              "activity_tier": "medium",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90017,
+            "user_label": "SYN-U17 (Tín đồ Gốm Thanh Hà & Chu Đậu)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 44,
+            "relevant_item_ids": [
+              1
+            ],
+            "ai_top_k_ids": [
+              13,
+              1041,
+              10,
+              12,
+              11
+            ],
+            "ai_top_k_names": [
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà",
+              "Đĩa Trang Trí Gốm Hoa Lam Chu Đậu Họa Tiết Cúc Đại Đóa",
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Bình Hút Lộc Hoa Lam Chu Đậu",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1033,
+              32,
+              6,
+              9
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Quảng Nam",
+                "Hải Dương"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 800000.0,
+              "activity_tier": "medium",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90018,
+            "user_label": "SYN-U18 (Yêu thích Trầm hương & Thiền định)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 43,
+            "relevant_item_ids": [
+              9,
+              30
+            ],
+            "ai_top_k_ids": [
+              18,
+              1036,
+              19,
+              4,
+              5
+            ],
+            "ai_top_k_names": [
+              "Hộp Nụ Trầm Hương Tự Nhiên Thủy Xuân",
+              "Nụ Trầm Hương Nguyên Chất Kèm Thác Khói Gốm Huế",
+              "Bộ Hương Trầm Ngũ Sắc Quà Tặng Cố Đô",
+              "Hộp Hương Trầm Thủy Xuân Cung Đình",
+              "Hộp đốt hương trầm khảm bạc hoa văn truyền thống"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              9
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              9
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Hương trầm",
+                "Đúc đồng"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 900000.0,
+              "activity_tier": "high",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90019,
+            "user_label": "SYN-U19 (Sưu tầm Mỹ nghệ Đá & Gỗ)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 45,
+            "relevant_item_ids": [
+              1044
+            ],
+            "ai_top_k_ids": [
+              1038,
+              29,
+              25,
+              1044,
+              26
+            ],
+            "ai_top_k_names": [
+              "Tượng Tỳ Hưu Đá Cẩm Thạch Non Nước Chạm Tay",
+              "Đĩa Đá Cẩm Thạch Khắc Hoa Văn Chăm",
+              "Tượng Gỗ Nghệ Thuật Chạm Khắc Kim Bồng",
+              "Hộp Đựng Trà Gỗ Mít Chạm Hoa Văn Kim Bồng Hội An",
+              "Khay Trà Gỗ Hương Chạm Hoa Sen Hội An"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              1033,
+              32,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống"
+            ],
+            "ai_relevant_hits": [
+              1044
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Đá mỹ nghệ",
+                "Điêu khắc gỗ"
+              ],
+              "provinces": [
+                "Đà Nẵng",
+                "Quảng Nam"
+              ],
+              "min_budget": 350000.0,
+              "max_budget": 1500000.0,
+              "activity_tier": "low",
+              "train_items": 2,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90020,
+            "user_label": "SYN-U20 (Khách du lịch Lụa & Tranh truyền thống)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 43,
+            "relevant_item_ids": [
+              14,
+              1046
+            ],
+            "ai_top_k_ids": [
+              2,
+              9,
+              17,
+              15,
+              14
+            ],
+            "ai_top_k_names": [
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu",
+              "Túi Vải Lụa Thêu Hoa Văn Cung Đình",
+              "Áo Dài Lụa Tơ Tằm Thêu Tay Cao Cấp",
+              "Khăn Lụa Tơ Tằm Vạn Phúc Họa Tiết Sen"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              6,
+              9,
+              2
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu",
+              "Khăn Lụa Vạn Phúc Họa Tiết Mây"
+            ],
+            "ai_relevant_hits": [
+              14
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Lụa dệt",
+                "Tranh dân gian"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Bắc Ninh",
+                "An Giang"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 1200000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90021,
+            "user_label": "SYN-U21 (Yêu thích Thủ công Bền vững)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 44,
+            "relevant_item_ids": [
+              3
+            ],
+            "ai_top_k_ids": [
+              10,
+              1043,
+              7,
+              20,
+              11
+            ],
+            "ai_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng",
+              "Chiếu Cói Hoa Văn Thủ Công Định Yên",
+              "Bộ Ấm Trà Men Rạn Cổ Truyền"
+            ],
+            "popularity_top_k_ids": [
+              10,
+              1043,
+              32,
+              6,
+              9
+            ],
+            "popularity_top_k_names": [
+              "Bình Hoa Gốm Men Ngọc Bát Tràng",
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Mây tre",
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Đồng Tháp",
+                "Quảng Nam",
+                "Hà Nội"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 650000.0,
+              "activity_tier": "medium",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90022,
+            "user_label": "SYN-U22 (Du khách Miền Bắc đa sở thích)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 43,
+            "relevant_item_ids": [
+              1034,
+              1046
+            ],
+            "ai_top_k_ids": [
+              14,
+              9,
+              15,
+              1037,
+              1033
+            ],
+            "ai_top_k_names": [
+              "Khăn Lụa Tơ Tằm Vạn Phúc Họa Tiết Sen",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu",
+              "Áo Dài Lụa Tơ Tằm Thêu Tay Cao Cấp",
+              "Khăn Choàng Lụa Tơ Tằm Vạn Phúc Dệt Vân Hoa Chìm",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công"
+            ],
+            "popularity_top_k_ids": [
+              1043,
+              1033,
+              32,
+              6,
+              9
+            ],
+            "popularity_top_k_names": [
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Lụa dệt",
+                "Tranh dân gian"
+              ],
+              "provinces": [
+                "Miền Bắc"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 1000000.0,
+              "activity_tier": "high",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90023,
+            "user_label": "SYN-U23 (Người mới tìm hiểu Sơn mài & Đúc đồng)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 44,
+            "relevant_item_ids": [
+              30
+            ],
+            "ai_top_k_ids": [
+              23,
+              24,
+              3,
+              1040,
+              31
+            ],
+            "ai_top_k_names": [
+              "Hộp Đựng Trang Sức Sơn Mài Khảm Xà Cừ",
+              "Khay Trà Sơn Mài Mài Nước Cổ Điển",
+              "Khay Trà Sơn Mài Khảm Trai Chu Đậu",
+              "Khay Trà Sơn Mài Khảm Trai Tương Bình Hiệp",
+              "Chuông Đồng Phong Thủy Phường Đúc"
+            ],
+            "popularity_top_k_ids": [
+              1043,
+              1033,
+              32,
+              6,
+              9
+            ],
+            "popularity_top_k_names": [
+              "Đèn Ngủ Gốm Đất Nung Thanh Hà Hội An Chạm Thủng",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Sơn mài",
+                "Đúc đồng"
+              ],
+              "provinces": [
+                "Bình Dương",
+                "Thừa Thiên Huế"
+              ],
+              "min_budget": 300000.0,
+              "max_budget": 1000000.0,
+              "activity_tier": "low",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90024,
+            "user_label": "SYN-U24 (Khách quốc tế yêu trải nghiệm thực hành)",
+            "item_type": "PRODUCT",
+            "eligible_candidate_count": 41,
+            "relevant_item_ids": [
+              2,
+              6
+            ],
+            "ai_top_k_ids": [
+              13,
+              1033,
+              4,
+              18,
+              7
+            ],
+            "ai_top_k_names": [
+              "Đèn Xông Tinh Dầu Gốm Đất Nung Thanh Hà",
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Hộp Hương Trầm Thủy Xuân Cung Đình",
+              "Hộp Nụ Trầm Hương Tự Nhiên Thủy Xuân",
+              "Bộ Ấm Chén Men Rạn Cổ Bát Tràng"
+            ],
+            "popularity_top_k_ids": [
+              1033,
+              32,
+              6,
+              9,
+              19
+            ],
+            "popularity_top_k_names": [
+              "Bộ Ấm Chén Men Lam Bát Tràng Vẽ Hoa Sen Thủ Công",
+              "Tranh Dân Gian Đông Hồ Đám Cưới Chuột (Giấy Điệp)",
+              "Ống hương quế tự nhiên sấy nắng truyền thống",
+              "Khăn Choàng Đũi Tơ Tằm Nhuộm Củ Nâu",
+              "Bộ Hương Trầm Ngũ Sắc Quà Tặng Cố Đô"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              6
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Hương trầm",
+                "Tranh dân gian"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Thừa Thiên Huế",
+                "Quảng Nam"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 700000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          }
+        ]
+      },
+      "WORKSHOP": {
+        "mode": "synthetic",
+        "is_synthetic": true,
+        "item_type": "WORKSHOP",
+        "algorithm_version": "hybrid-ml-v3",
+        "seed": 42,
+        "dataset_stats": {
+          "eligible_catalog_items": 29,
+          "real_items_reused": 17,
+          "synthetic_items_added": 12,
+          "evaluated_users": 24,
+          "total_held_out_pairs": 38,
+          "holdout_ratio": 0.25,
+          "semantic_active": true,
+          "cf_components": 8
+        },
+        "provenance": {
+          "data_source": "synthetic_localcraft_eval_v1",
+          "seed": 42,
+          "real_villages_reused": 12,
+          "real_products_reused": 33,
+          "synthetic_products_added": 14,
+          "total_products": 47,
+          "real_workshops_reused": 17,
+          "synthetic_workshops_added": 12,
+          "total_workshops": 29,
+          "synthetic_users_generated": 24,
+          "synthetic_interactions_generated": 875,
+          "assumptions": [
+            "Reuses 12 authentic real CraftVillages plus real approved products and bookable workshops from MySQL (read-only).",
+            "Excludes placeholder test villages (name < 5 chars or repeated gibberish).",
+            "Generates 24 diverse tourist profiles with realistic Vietnamese craft categories, regions, and VND budgets.",
+            "Item popularity follows a skewed Zipf-like prior boosted for iconic villages (Bát Tràng, Vạn Phúc, Thủy Xuân).",
+            "All generated users and interactions are strictly in-memory and labeled is_synthetic=True; production MySQL is untouched."
+          ]
+        },
+        "validation_report": {
+          "all_passed": true,
+          "checks": {
+            "1_schema_validation": {
+              "passed": true,
+              "error_count": 0
+            },
+            "2_relationship_validation": {
+              "passed": true,
+              "error_count": 0
+            },
+            "3_business_rule_validation": {
+              "passed": true,
+              "error_count": 0
+            },
+            "4_geographical_validation": {
+              "passed": true,
+              "error_count": 0
+            },
+            "5_duplicate_detection": {
+              "passed": true,
+              "error_count": 0
+            },
+            "6_statistical_validation": {
+              "passed": true,
+              "product_price_vnd": {
+                "min": 180000.0,
+                "median": 620000.0,
+                "max": 2850000.0
+              },
+              "workshop_price_vnd": {
+                "min": 150000.0,
+                "median": 380000.0,
+                "max": 560000.0
+              },
+              "item_interaction_std": 5.74,
+              "user_activity_std": 10.23
+            },
+            "7_recommendation_validation": {
+              "passed": true,
+              "users_ready_for_product_eval": 24,
+              "users_ready_for_workshop_eval": 24,
+              "total_users": 24
+            }
+          },
+          "issues": []
+        },
+        "popularity_baseline_meta": {
+          "item_type": "WORKSHOP",
+          "eligible_count": 25,
+          "available_signals": [
+            "purchase_or_booking",
+            "favorite",
+            "review_count",
+            "average_rating"
+          ],
+          "effective_weights": {
+            "purchase_or_booking": 0.4,
+            "favorite": 0.25,
+            "review_count": 0.15,
+            "average_rating": 0.2
+          }
+        },
+        "summary": {
+          "mode": "synthetic",
+          "item_type": "WORKSHOP",
+          "k": 5,
+          "evaluated_users": 24,
+          "users_with_at_least_k_candidates": 24,
+          "candidate_coverage_rate": 100.0,
+          "avg_eligible_candidates": 24.88,
+          "avg_ai_precision_at_k": 0.1583,
+          "avg_popularity_precision_at_k": 0.0667,
+          "absolute_difference": 0.0917,
+          "relative_improvement_pct": 137.5,
+          "ai_wins": 11,
+          "popularity_wins": 2,
+          "ties": 11,
+          "ai_catalog_coverage_pct": 100.0,
+          "popularity_catalog_coverage_pct": 34.48
+        },
+        "per_user_results": [
+          {
+            "user_id": 90001,
+            "user_label": "SYN-U01 (Gốm Hà Nội - Tiết kiệm)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              1023,
+              1025
+            ],
+            "ai_top_k_ids": [
+              6,
+              1023,
+              1017,
+              1025,
+              9
+            ],
+            "ai_top_k_names": [
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Vuốt Bàn Xoay & Vẽ Men Lam Bát Tràng (2.5 Giờ)",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Dệt Lụa & Nhuộm Màu Tự Nhiên Vạn Phúc"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              1026,
+              6,
+              4
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Kỹ thuật mài nước sơn ta và khảm xà cừ"
+            ],
+            "ai_relevant_hits": [
+              1023,
+              1025
+            ],
+            "popularity_relevant_hits": [
+              1023,
+              1025
+            ],
+            "ai_precision_at_k": 0.4,
+            "popularity_precision_at_k": 0.4,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Hải Dương"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 600000.0,
+              "activity_tier": "high",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90002,
+            "user_label": "SYN-U02 (Gốm sưu tầm - Cao cấp)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 23,
+            "relevant_item_ids": [
+              1,
+              1021
+            ],
+            "ai_top_k_ids": [
+              1,
+              1017,
+              9,
+              3,
+              14
+            ],
+            "ai_top_k_names": [
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Workshop Vuốt Bàn Xoay & Vẽ Men Lam Bát Tràng (2.5 Giờ)",
+              "Workshop Dệt Lụa & Nhuộm Màu Tự Nhiên Vạn Phúc",
+              "Dệt lụa tơ tằm cổ truyền & Nhuộm lá tự nhiên",
+              "Workshop Chạm Khắc Gỗ Thủ Công Kim Bồng"
+            ],
+            "popularity_top_k_ids": [
+              1026,
+              1,
+              4,
+              16,
+              5
+            ],
+            "popularity_top_k_names": [
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Kỹ thuật mài nước sơn ta và khảm xà cừ",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc",
+              "Trải nghiệm nhuộm chân hương ngũ sắc & tạo dáng quạt hoa"
+            ],
+            "ai_relevant_hits": [
+              1
+            ],
+            "popularity_relevant_hits": [
+              1
+            ],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Hải Dương",
+                "Quảng Nam"
+              ],
+              "min_budget": 400000.0,
+              "max_budget": 2000000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90003,
+            "user_label": "SYN-U03 (Hương trầm & Đúc đồng Huế)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 23,
+            "relevant_item_ids": [
+              1,
+              4
+            ],
+            "ai_top_k_ids": [
+              7,
+              1020,
+              12,
+              1023,
+              10
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu",
+              "Trải Nghiệm Chạm Khắc Đá Mini Lưu Niệm Non Nước Đà Nẵng",
+              "Trải Nghiệm Dệt Chiếu Cói Sắc Màu Định Yên",
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Trải Nghiệm Nhuộm Lụa Lãnh Mỹ A Tân Châu"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              1026,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Hương trầm",
+                "Đúc đồng"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 850000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90004,
+            "user_label": "SYN-U04 (Lụa tơ tằm Bắc-Nam)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              3,
+              1022
+            ],
+            "ai_top_k_ids": [
+              3,
+              1028,
+              6,
+              1017,
+              7
+            ],
+            "ai_top_k_names": [
+              "Dệt lụa tơ tằm cổ truyền & Nhuộm lá tự nhiên",
+              "Workshop Nhuộm Lụa Mặc Nưa Truyền Thống Tân Châu An Giang",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Workshop Vuốt Bàn Xoay & Vẽ Men Lam Bát Tràng (2.5 Giờ)",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              1026,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "ai_relevant_hits": [
+              3
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "An Giang"
+              ],
+              "min_budget": 300000.0,
+              "max_budget": 1500000.0,
+              "activity_tier": "high",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90005,
+            "user_label": "SYN-U05 (Hội An Gốm & Mộc)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              16,
+              1017
+            ],
+            "ai_top_k_ids": [
+              1025,
+              8,
+              7,
+              6,
+              1
+            ],
+            "ai_top_k_names": [
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "popularity_top_k_ids": [
+              1025,
+              8,
+              6,
+              1,
+              4
+            ],
+            "popularity_top_k_names": [
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Kỹ thuật mài nước sơn ta và khảm xà cừ"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Điêu khắc gỗ"
+              ],
+              "provinces": [
+                "Quảng Nam",
+                "Đà Nẵng"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 750000.0,
+              "activity_tier": "high",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90006,
+            "user_label": "SYN-U06 (Đá mỹ nghệ Miền Trung)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 26,
+            "relevant_item_ids": [
+              14
+            ],
+            "ai_top_k_ids": [
+              14,
+              15,
+              1025,
+              8,
+              16
+            ],
+            "ai_top_k_names": [
+              "Workshop Chạm Khắc Gỗ Thủ Công Kim Bồng",
+              "Trải Nghiệm Điêu Khắc Đá Mỹ Nghệ Non Nước",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              6,
+              1
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "ai_relevant_hits": [
+              14
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Đá mỹ nghệ",
+                "Điêu khắc gỗ"
+              ],
+              "provinces": [
+                "Đà Nẵng",
+                "Quảng Nam"
+              ],
+              "min_budget": 300000.0,
+              "max_budget": 1200000.0,
+              "activity_tier": "medium",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90007,
+            "user_label": "SYN-U07 (Tranh Đông Hồ & Văn hóa Bắc Bộ)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 23,
+            "relevant_item_ids": [
+              1017,
+              1019
+            ],
+            "ai_top_k_ids": [
+              1024,
+              6,
+              1017,
+              8,
+              1025
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm In Tranh Ván Khắc Gỗ Đông Hồ Trên Giấy Điệp",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Workshop Vuốt Bàn Xoay & Vẽ Men Lam Bát Tràng (2.5 Giờ)",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An"
+            ],
+            "popularity_top_k_ids": [
+              1025,
+              8,
+              1026,
+              6,
+              4
+            ],
+            "popularity_top_k_names": [
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Kỹ thuật mài nước sơn ta và khảm xà cừ"
+            ],
+            "ai_relevant_hits": [
+              1017
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Tranh dân gian",
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Bắc Ninh",
+                "Hà Nội"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 650000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90008,
+            "user_label": "SYN-U08 (Sơn mài Bình Dương)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 26,
+            "relevant_item_ids": [
+              1022
+            ],
+            "ai_top_k_ids": [
+              1022,
+              10,
+              16,
+              7,
+              6
+            ],
+            "ai_top_k_names": [
+              "Workshop Vẽ Sơn Mài & Cẩn Vỏ Trứng Tương Bình Hiệp",
+              "Trải Nghiệm Nhuộm Lụa Lãnh Mỹ A Tân Châu",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              1026,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "ai_relevant_hits": [
+              1022
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Sơn mài"
+              ],
+              "provinces": [
+                "Bình Dương",
+                "Miền Nam"
+              ],
+              "min_budget": 350000.0,
+              "max_budget": 1400000.0,
+              "activity_tier": "medium",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90009,
+            "user_label": "SYN-U09 (Mây tre & Chiếu cói Miền Tây)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              3,
+              5
+            ],
+            "ai_top_k_ids": [
+              12,
+              9,
+              3,
+              5,
+              11
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm Dệt Chiếu Cói Sắc Màu Định Yên",
+              "Workshop Dệt Lụa & Nhuộm Màu Tự Nhiên Vạn Phúc",
+              "Dệt lụa tơ tằm cổ truyền & Nhuộm lá tự nhiên",
+              "Trải nghiệm nhuộm chân hương ngũ sắc & tạo dáng quạt hoa",
+              "Workshop Se Hương Trầm Cố Đô Thủy Xuân"
+            ],
+            "popularity_top_k_ids": [
+              1025,
+              8,
+              1026,
+              6,
+              1
+            ],
+            "popularity_top_k_names": [
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "ai_relevant_hits": [
+              3,
+              5
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.4,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Mây tre",
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Đồng Tháp",
+                "An Giang"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 650000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90010,
+            "user_label": "SYN-U10 (Du khách Huế ngân sách 200k-500k)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              11
+            ],
+            "ai_top_k_ids": [
+              8,
+              11,
+              1018,
+              2,
+              5
+            ],
+            "ai_top_k_names": [
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Se Hương Trầm Cố Đô Thủy Xuân",
+              "Trải Nghiệm Se Hương Trầm & Nhuộm Tăm Hoa Thủy Xuân Huế",
+              "Se hương trầm hoàng cung và phối hương thảo mộc",
+              "Trải nghiệm nhuộm chân hương ngũ sắc & tạo dáng quạt hoa"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              8,
+              1026,
+              6,
+              1
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "ai_relevant_hits": [
+              11
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Hương trầm",
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế",
+                "Quảng Nam"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 500000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90011,
+            "user_label": "SYN-U11 (Người yêu mộc & sơn mài)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              3
+            ],
+            "ai_top_k_ids": [
+              13,
+              14,
+              4,
+              1020,
+              1025
+            ],
+            "ai_top_k_names": [
+              "Workshop Mài Nước Sơn Mài & Khảm Trứng Bình Dương",
+              "Workshop Chạm Khắc Gỗ Thủ Công Kim Bồng",
+              "Kỹ thuật mài nước sơn ta và khảm xà cừ",
+              "Trải Nghiệm Chạm Khắc Đá Mini Lưu Niệm Non Nước Đà Nẵng",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              6,
+              1
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Điêu khắc gỗ",
+                "Sơn mài"
+              ],
+              "provinces": [
+                "Quảng Nam",
+                "Bình Dương"
+              ],
+              "min_budget": 350000.0,
+              "max_budget": 1200000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90012,
+            "user_label": "SYN-U12 (Sinh viên du lịch Bắc Bộ - Giá rẻ)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 27,
+            "relevant_item_ids": [
+              3
+            ],
+            "ai_top_k_ids": [
+              9,
+              3,
+              1019,
+              17,
+              1024
+            ],
+            "ai_top_k_names": [
+              "Workshop Dệt Lụa & Nhuộm Màu Tự Nhiên Vạn Phúc",
+              "Dệt lụa tơ tằm cổ truyền & Nhuộm lá tự nhiên",
+              "Workshop Dệt Lụa Khung Cửi Cổ & Nhuộm Màu Tự Nhiên Vạn Phúc",
+              "Workshop In Tranh Dân Gian Đông Hồ Trên Giấy Điệp",
+              "Trải Nghiệm In Tranh Ván Khắc Gỗ Đông Hồ Trên Giấy Điệp"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              1026,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "ai_relevant_hits": [
+              3
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Tranh dân gian",
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Bắc Ninh"
+              ],
+              "min_budget": 100000.0,
+              "max_budget": 450000.0,
+              "activity_tier": "low",
+              "train_items": 2,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90013,
+            "user_label": "SYN-U13 (Khách tìm quà tặng cao cấp)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 23,
+            "relevant_item_ids": [
+              10,
+              1027
+            ],
+            "ai_top_k_ids": [
+              10,
+              1027,
+              9,
+              3,
+              1019
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm Nhuộm Lụa Lãnh Mỹ A Tân Châu",
+              "Trải Nghiệm Làm Khuôn Đất & Tìm Hiểu Đúc Đồng Phường Đúc Huế",
+              "Workshop Dệt Lụa & Nhuộm Màu Tự Nhiên Vạn Phúc",
+              "Dệt lụa tơ tằm cổ truyền & Nhuộm lá tự nhiên",
+              "Workshop Dệt Lụa Khung Cửi Cổ & Nhuộm Màu Tự Nhiên Vạn Phúc"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              1026,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "ai_relevant_hits": [
+              10,
+              1027
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.4,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Đúc đồng",
+                "Sơn mài",
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế",
+                "Bình Dương",
+                "An Giang"
+              ],
+              "min_budget": 500000.0,
+              "max_budget": 2500000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90014,
+            "user_label": "SYN-U14 (Gia đình trải nghiệm cuối tuần Hà Nội)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 24,
+            "relevant_item_ids": [
+              1,
+              3
+            ],
+            "ai_top_k_ids": [
+              9,
+              1017,
+              6,
+              3,
+              1
+            ],
+            "ai_top_k_names": [
+              "Workshop Dệt Lụa & Nhuộm Màu Tự Nhiên Vạn Phúc",
+              "Workshop Vuốt Bàn Xoay & Vẽ Men Lam Bát Tràng (2.5 Giờ)",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Dệt lụa tơ tằm cổ truyền & Nhuộm lá tự nhiên",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1026,
+              6,
+              1,
+              7
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu"
+            ],
+            "ai_relevant_hits": [
+              3,
+              1
+            ],
+            "popularity_relevant_hits": [
+              1
+            ],
+            "ai_precision_at_k": 0.4,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Lụa dệt",
+                "Tranh dân gian"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Bắc Ninh"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 650000.0,
+              "activity_tier": "high",
+              "train_items": 5,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90015,
+            "user_label": "SYN-U15 (Khám phá Di sản Miền Trung)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              2
+            ],
+            "ai_top_k_ids": [
+              15,
+              11,
+              1018,
+              2,
+              16
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm Điêu Khắc Đá Mỹ Nghệ Non Nước",
+              "Workshop Se Hương Trầm Cố Đô Thủy Xuân",
+              "Trải Nghiệm Se Hương Trầm & Nhuộm Tăm Hoa Thủy Xuân Huế",
+              "Se hương trầm hoàng cung và phối hương thảo mộc",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              6,
+              1,
+              7
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu"
+            ],
+            "ai_relevant_hits": [
+              2
+            ],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Hương trầm",
+                "Đúc đồng",
+                "Đá mỹ nghệ"
+              ],
+              "provinces": [
+                "Miền Trung"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 950000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90016,
+            "user_label": "SYN-U16 (Khám phá Miền Nam & Tây Nam Bộ)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              12,
+              1028
+            ],
+            "ai_top_k_ids": [
+              13,
+              4,
+              9,
+              10,
+              1021
+            ],
+            "ai_top_k_names": [
+              "Workshop Mài Nước Sơn Mài & Khảm Trứng Bình Dương",
+              "Kỹ thuật mài nước sơn ta và khảm xà cừ",
+              "Workshop Dệt Lụa & Nhuộm Màu Tự Nhiên Vạn Phúc",
+              "Trải Nghiệm Nhuộm Lụa Lãnh Mỹ A Tân Châu",
+              "Workshop Dệt Chiếu Lác & Đan Túi Cói Làng Định Yên Đồng Tháp"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              1026,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Mây tre",
+                "Sơn mài",
+                "Lụa dệt"
+              ],
+              "provinces": [
+                "Miền Nam"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 1200000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90017,
+            "user_label": "SYN-U17 (Tín đồ Gốm Thanh Hà & Chu Đậu)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              3,
+              7
+            ],
+            "ai_top_k_ids": [
+              7,
+              1023,
+              1,
+              1026,
+              14
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu",
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Chạm Khắc Gỗ Thủ Công Kim Bồng"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1026,
+              1,
+              7,
+              4
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu",
+              "Kỹ thuật mài nước sơn ta và khảm xà cừ"
+            ],
+            "ai_relevant_hits": [
+              7
+            ],
+            "popularity_relevant_hits": [
+              7
+            ],
+            "ai_precision_at_k": 0.2,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Quảng Nam",
+                "Hải Dương"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 800000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90018,
+            "user_label": "SYN-U18 (Yêu thích Trầm hương & Thiền định)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 23,
+            "relevant_item_ids": [
+              1,
+              6
+            ],
+            "ai_top_k_ids": [
+              1027,
+              1020,
+              12,
+              8,
+              1023
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm Làm Khuôn Đất & Tìm Hiểu Đúc Đồng Phường Đúc Huế",
+              "Trải Nghiệm Chạm Khắc Đá Mini Lưu Niệm Non Nước Đà Nẵng",
+              "Trải Nghiệm Dệt Chiếu Cói Sắc Màu Định Yên",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              1026,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              6
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Hương trầm",
+                "Đúc đồng"
+              ],
+              "provinces": [
+                "Thừa Thiên Huế"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 900000.0,
+              "activity_tier": "high",
+              "train_items": 6,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90019,
+            "user_label": "SYN-U19 (Sưu tầm Mỹ nghệ Đá & Gỗ)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 26,
+            "relevant_item_ids": [
+              1028
+            ],
+            "ai_top_k_ids": [
+              15,
+              8,
+              1025,
+              16,
+              7
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm Điêu Khắc Đá Mỹ Nghệ Non Nước",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              6,
+              1
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Đá mỹ nghệ",
+                "Điêu khắc gỗ"
+              ],
+              "provinces": [
+                "Đà Nẵng",
+                "Quảng Nam"
+              ],
+              "min_budget": 350000.0,
+              "max_budget": 1500000.0,
+              "activity_tier": "low",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90020,
+            "user_label": "SYN-U20 (Khách du lịch Lụa & Tranh truyền thống)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              1022
+            ],
+            "ai_top_k_ids": [
+              10,
+              17,
+              1024,
+              6,
+              1
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm Nhuộm Lụa Lãnh Mỹ A Tân Châu",
+              "Workshop In Tranh Dân Gian Đông Hồ Trên Giấy Điệp",
+              "Trải Nghiệm In Tranh Ván Khắc Gỗ Đông Hồ Trên Giấy Điệp",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              1026,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Lụa dệt",
+                "Tranh dân gian"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Bắc Ninh",
+                "An Giang"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 1200000.0,
+              "activity_tier": "medium",
+              "train_items": 4,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90021,
+            "user_label": "SYN-U21 (Yêu thích Thủ công Bền vững)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 26,
+            "relevant_item_ids": [
+              5
+            ],
+            "ai_top_k_ids": [
+              1017,
+              7,
+              8,
+              1025,
+              1021
+            ],
+            "ai_top_k_names": [
+              "Workshop Vuốt Bàn Xoay & Vẽ Men Lam Bát Tràng (2.5 Giờ)",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Dệt Chiếu Lác & Đan Túi Cói Làng Định Yên Đồng Tháp"
+            ],
+            "popularity_top_k_ids": [
+              1025,
+              8,
+              1026,
+              4,
+              16
+            ],
+            "popularity_top_k_names": [
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Kỹ thuật mài nước sơn ta và khảm xà cừ",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Mây tre",
+                "Gốm sứ"
+              ],
+              "provinces": [
+                "Đồng Tháp",
+                "Quảng Nam",
+                "Hà Nội"
+              ],
+              "min_budget": 150000.0,
+              "max_budget": 650000.0,
+              "activity_tier": "medium",
+              "train_items": 3,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90022,
+            "user_label": "SYN-U22 (Du khách Miền Bắc đa sở thích)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              16,
+              1024
+            ],
+            "ai_top_k_ids": [
+              7,
+              1017,
+              1019,
+              3,
+              1
+            ],
+            "ai_top_k_names": [
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu",
+              "Workshop Vuốt Bàn Xoay & Vẽ Men Lam Bát Tràng (2.5 Giờ)",
+              "Workshop Dệt Lụa Khung Cửi Cổ & Nhuộm Màu Tự Nhiên Vạn Phúc",
+              "Dệt lụa tơ tằm cổ truyền & Nhuộm lá tự nhiên",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ"
+            ],
+            "popularity_top_k_ids": [
+              1025,
+              8,
+              1026,
+              1,
+              4
+            ],
+            "popularity_top_k_names": [
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Kỹ thuật mài nước sơn ta và khảm xà cừ"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.0,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Lụa dệt",
+                "Tranh dân gian"
+              ],
+              "provinces": [
+                "Miền Bắc"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 1000000.0,
+              "activity_tier": "high",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          },
+          {
+            "user_id": 90023,
+            "user_label": "SYN-U23 (Người mới tìm hiểu Sơn mài & Đúc đồng)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 27,
+            "relevant_item_ids": [
+              6
+            ],
+            "ai_top_k_ids": [
+              1022,
+              16,
+              1027,
+              11,
+              2
+            ],
+            "ai_top_k_names": [
+              "Workshop Vẽ Sơn Mài & Cẩn Vỏ Trứng Tương Bình Hiệp",
+              "Workshop Khám Phá Nghệ Thuật Đúc Đồng Phường Đúc",
+              "Trải Nghiệm Làm Khuôn Đất & Tìm Hiểu Đúc Đồng Phường Đúc Huế",
+              "Workshop Se Hương Trầm Cố Đô Thủy Xuân",
+              "Se hương trầm hoàng cung và phối hương thảo mộc"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              1025,
+              8,
+              1026,
+              6
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Tò He & Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Chạm Khắc Gỗ Thủ Công Cơ Bản Làng Mộc Kim Bồng",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng"
+            ],
+            "ai_relevant_hits": [],
+            "popularity_relevant_hits": [
+              6
+            ],
+            "ai_precision_at_k": 0.0,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Sơn mài",
+                "Đúc đồng"
+              ],
+              "provinces": [
+                "Bình Dương",
+                "Thừa Thiên Huế"
+              ],
+              "min_budget": 300000.0,
+              "max_budget": 1000000.0,
+              "activity_tier": "low",
+              "train_items": 2,
+              "held_out_items": 1
+            }
+          },
+          {
+            "user_id": 90024,
+            "user_label": "SYN-U24 (Khách quốc tế yêu trải nghiệm thực hành)",
+            "item_type": "WORKSHOP",
+            "eligible_candidate_count": 25,
+            "relevant_item_ids": [
+              2,
+              8
+            ],
+            "ai_top_k_ids": [
+              8,
+              6,
+              1018,
+              1,
+              2
+            ],
+            "ai_top_k_names": [
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Trải Nghiệm Se Hương Trầm & Nhuộm Tăm Hoa Thủy Xuân Huế",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Se hương trầm hoàng cung và phối hương thảo mộc"
+            ],
+            "popularity_top_k_ids": [
+              1023,
+              8,
+              6,
+              1,
+              7
+            ],
+            "popularity_top_k_names": [
+              "Workshop Vẽ Gốm Hoa Lam Cổ Chu Đậu Hải Dương",
+              "Workshop Nặn Gốm Đất Nung Thanh Hà Hội An",
+              "Workshop Vuốt Gốm & Vẽ Men Lam Bát Tràng",
+              "Vuốt gốm và nung men hỏa biến trên bàn xoay cổ",
+              "Trải Nghiệm Vẽ Hoa Lam Gốm Cổ Chu Đậu"
+            ],
+            "ai_relevant_hits": [
+              8,
+              2
+            ],
+            "popularity_relevant_hits": [
+              8
+            ],
+            "ai_precision_at_k": 0.4,
+            "popularity_precision_at_k": 0.2,
+            "is_synthetic": true,
+            "user_profile_summary": {
+              "categories": [
+                "Gốm sứ",
+                "Hương trầm",
+                "Tranh dân gian"
+              ],
+              "provinces": [
+                "Hà Nội",
+                "Thừa Thiên Huế",
+                "Quảng Nam"
+              ],
+              "min_budget": 200000.0,
+              "max_budget": 700000.0,
+              "activity_tier": "high",
+              "train_items": 4,
+              "held_out_items": 2
+            }
+          }
+        ]
+      }
+    }
+  },
+  "synthetic_provenance": {
+    "data_source": "synthetic_localcraft_eval_v1",
+    "seed": 42,
+    "real_villages_reused": 12,
+    "real_products_reused": 33,
+    "synthetic_products_added": 14,
+    "total_products": 47,
+    "real_workshops_reused": 17,
+    "synthetic_workshops_added": 12,
+    "total_workshops": 29,
+    "synthetic_users_generated": 24,
+    "synthetic_interactions_generated": 875,
+    "assumptions": [
+      "Reuses 12 authentic real CraftVillages plus real approved products and bookable workshops from MySQL (read-only).",
+      "Excludes placeholder test villages (name < 5 chars or repeated gibberish).",
+      "Generates 24 diverse tourist profiles with realistic Vietnamese craft categories, regions, and VND budgets.",
+      "Item popularity follows a skewed Zipf-like prior boosted for iconic villages (Bát Tràng, Vạn Phúc, Thủy Xuân).",
+      "All generated users and interactions are strictly in-memory and labeled is_synthetic=True; production MySQL is untouched."
+    ]
+  },
+  "synthetic_validation": {
+    "all_passed": true,
+    "checks": {
+      "1_schema_validation": {
+        "passed": true,
+        "error_count": 0
+      },
+      "2_relationship_validation": {
+        "passed": true,
+        "error_count": 0
+      },
+      "3_business_rule_validation": {
+        "passed": true,
+        "error_count": 0
+      },
+      "4_geographical_validation": {
+        "passed": true,
+        "error_count": 0
+      },
+      "5_duplicate_detection": {
+        "passed": true,
+        "error_count": 0
+      },
+      "6_statistical_validation": {
+        "passed": true,
+        "product_price_vnd": {
+          "min": 180000.0,
+          "median": 620000.0,
+          "max": 2850000.0
+        },
+        "workshop_price_vnd": {
+          "min": 150000.0,
+          "median": 380000.0,
+          "max": 560000.0
+        },
+        "item_interaction_std": 5.74,
+        "user_activity_std": 10.23
+      },
+      "7_recommendation_validation": {
+        "passed": true,
+        "users_ready_for_product_eval": 24,
+        "users_ready_for_workshop_eval": 24,
+        "total_users": 24
+      }
+    },
+    "issues": []
+  }
+}

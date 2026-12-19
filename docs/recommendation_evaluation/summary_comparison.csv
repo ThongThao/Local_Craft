@@ -1,0 +1,5 @@
+﻿Mode,Item_Type,Evaluated_Users,Avg_Eligible_Candidates,Candidate_Coverage_Rate_Pct,Avg_AI_Precision_at_5,Avg_Popularity_Precision_at_5,Absolute_Difference,Relative_Improvement_Pct,AI_Wins,Popularity_Wins,Ties,AI_Catalog_Coverage_Pct,Popularity_Catalog_Coverage_Pct
+Real DB (Read-Only),PRODUCT,8,31.25,100.0,0.1,0.125,-0.025,-20.0,2,3,3,57.58,21.21
+Real DB (Read-Only),WORKSHOP,3,15.0,100.0,0.2,0.0,0.2,N/A,3,0,0,52.94,41.18
+Synthetic (Seed=42),PRODUCT,24,42.67,100.0,0.1083,0.05,0.0583,116.67,10,6,8,91.49,19.15
+Synthetic (Seed=42),WORKSHOP,24,24.88,100.0,0.1583,0.0667,0.0917,137.5,11,2,11,100.0,34.48
